@@ -20,6 +20,21 @@ Office Garden biến bảng task (Linear, Jira hoặc API riêng) thành một v
 
 > English: [README.md](README.md)
 
+## Dành cho ai
+
+**Một văn phòng ảo cho các startup từ 6 đến 20 người.**
+
+Ở quy mô đó, ai cũng nên biết ai. Vậy mà những ngày làm từ xa, văn phòng tách hai nơi và hàng đống task nối đuôi nhau cứ lặng lẽ biến đồng nghiệp thành một cái tên trong danh sách chat. Office Garden cho cả đội một góc nhỏ, ấm áp để *ở cạnh nhau*: thấy ai đang làm gì, đi lại bàn nhau chào một câu, rồi cùng chơi.
+
+Mọi thứ xoay quanh một mục tiêu: **cho mọi người một lý do để quay lại mỗi ngày.**
+
+- 🌱 **Nhịp mỗi ngày:** nhiệm vụ ngày, quẻ xăm hôm nay, chú pet đang chờ bạn, luống rau chín trong lúc bạn làm việc.
+- 🎮 **Game nhanh với đồng nghiệp:** một ván rắn 2 phút giờ nghỉ trưa, phục thù ở Võ đài, một ván Splendor hay cờ vua.
+- 🏆 **Những thành tích nhỏ mà ai cũng thấy:** điểm Công Đức, danh hiệu tuần và bảng xếp hạng.
+- 💬 **Tương tác thật, không phải thêm một cái dashboard:** bong bóng chat, cảm xúc, ôm nhau, đêm karaoke và bức tường ảnh photobooth lưu kỷ niệm cả đội.
+
+Không họp, không giám sát, không áp lực. Chỉ là một nơi cả đội thật sự muốn mở ra.
+
 ## Chạy thử trong 1 phút
 
 Chỉ muốn xem qua? Mở [bản chơi thử](https://gnas-design.github.io/office-garden/). Muốn tự chạy thì cần Node.js 21.7 trở lên. Không cần tài khoản hay API key.

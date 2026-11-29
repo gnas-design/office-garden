@@ -20,6 +20,21 @@ Office Garden turns a task board (Linear, Jira, or any custom API) into a small 
 
 > Tiếng Việt: [README.vi.md](README.vi.md)
 
+## Who it's for
+
+**A virtual office for startups of 6 to 20 people.**
+
+At that size everyone should know everyone, but remote days, split offices and back-to-back tickets quietly turn teammates into avatars in a chat list. Office Garden gives the team one small, warm place to *be* together: see who is working on what, walk over to a desk, say hi, and play.
+
+It is built around one goal: **give people a reason to come back every day.**
+
+- 🌱 **Daily rhythm:** daily quests, a fortune stick of the day, a pet that misses you, crops that ripen while you work.
+- 🎮 **Quick games with coworkers:** a 2-minute snake run at lunch, a Fight Arena rematch, a round of Splendor or chess.
+- 🏆 **Small wins that show:** merit points, weekly titles and rankings everyone can see.
+- 💬 **Real interaction, not another dashboard:** chat bubbles, emotes, hugs, karaoke nights and a photobooth wall of team memories.
+
+No meetings, no tracking, no pressure. Just a place the team actually wants to open.
+
 ## Try it in one minute
 
 Just want a look? Open the [live demo](https://gnas-design.github.io/office-garden/). To run it yourself you need Node.js 21.7 or newer. No account, no API key.
