@@ -1,0 +1,8 @@
+// Cấu hình chỉ dùng cho test (getPlatformProxy, D1 local trong bộ nhớ). Không deploy.
+{
+  "name": "office-garden-pet-test",
+  "main": "../src/index.js",
+  "compatibility_date": "2026-10-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "office-garden-pet-test", "database_id": "00000000-0000-4000-8000-000000000000", "migrations_dir": "../migrations" }],
+  "vars": { "PET_AUD": "pet-dev", "FARM_DUNG": "1", "CONVEX_SITE_URL": "http://127.0.0.1:9", "ALLOWED_ORIGINS": "http://localhost:5173" }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "office-garden-pet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Vườn Pet, Nông Trại, ví Công Đức của Office Garden: Cloudflare Worker + D1.",
+  "scripts": {
+    "dev": "wrangler dev --port 8788",
+    "test": "node --test test/*.test.mjs",
+    "migrate:local": "wrangler d1 migrations apply DB --local",
+    "migrate": "wrangler d1 migrations apply DB --remote",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  },
+  "license": "AGPL-3.0-or-later"
+}

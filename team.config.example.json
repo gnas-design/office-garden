@@ -1,0 +1,31 @@
+{
+  "//": "Chép thành team.config.json (npm run setup làm hộ). match = email, tên đầy đủ hoặc tên hiển thị trên Linear / Jira (không phân biệt hoa thường). `npm run check` xem ai chưa khớp. Convex đọc file này lúc deploy.",
+  "admins": ["admin@example.com"],
+  "allowedDomains": [],
+  "selfSignupApproval": false,
+  "blockedMailboxes": ["all", "hr", "marketing", "admin", "info", "contact", "support", "noreply", "no-reply", "hello", "team", "office", "sales"],
+  "blockedOffices": [],
+  "blockedRoles": [],
+  "defaultRole": "dev",
+  "maxTasks": 500,
+  "onlyDeclared": true,
+  "onlyAssignedToMembers": true,
+  "maxTodoPerPerson": 10,
+  "overloadAt": 15,
+  "members": [
+    { "match": "admin@example.com", "name": "SangLN", "role": "pdm", "office": "SG" },
+    { "match": "minhthu@example.com", "name": "MinhThư", "role": "hop", "office": "SG" },
+    { "match": "khai@example.com", "name": "Khải", "role": "pm", "office": "HN" },
+    { "match": "yen@example.com", "name": "Yến", "role": "designer", "office": "SG" },
+    { "match": "kien@example.com", "name": "Kiên", "role": "dev", "office": "SG" },
+    { "match": "son@example.com", "name": "Sơn", "role": "dev", "office": "HN" },
+    { "match": "phong@example.com", "name": "Phong", "role": "qc", "office": "SG" },
+    { "match": "huyen@example.com", "name": "Huyền", "role": "mktm", "office": "HN" },
+    { "match": "Automation for Jira", "role": "ignore" }
+  ],
+  "statusMap": {
+    "Code Review": "review",
+    "Ready for QA": "review",
+    "Blocked": "in_progress"
+  }
+}

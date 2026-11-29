@@ -1,0 +1,34 @@
+Office Garden — Copyright (c) 2026 SangLN
+
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version. See LICENSE.
+
+If you run a modified version of Office Garden as a network service, the AGPL
+requires you to offer its users the corresponding source code. Please keep this
+NOTICE file and the copyright lines at the top of the source files.
+
+Third-party components (their own licenses apply)
+-------------------------------------------------
+- three.js (MIT) — loaded from cdn.jsdelivr.net via the import map in index.html.
+- Convex client (Apache-2.0) — npm package "convex".
+- esbuild (MIT), wrangler (MIT OR Apache-2.0), nodemailer (MIT-0) — npm.
+- pitchy 4.1.0 (MIT, Ian Johnson) and fft.js 4.0.4 (MIT, Fedor Indutny) —
+  bundled in src/karaoke/vendor/ (see the .LICENSE files next to them).
+- sql.js 1.10.3 (MIT) — demo only: scripts/demo/vendor/sql-wasm.wasm, the
+  loader is fetched from cdnjs.cloudflare.com.
+- Inter font (SIL OFL 1.1) — loaded from Google Fonts.
+
+Sounds and music
+----------------
+- sounds/boss/: 10 tracks by Kevin MacLeod (incompetech.com), licensed under
+  Creative Commons: By Attribution 4.0. Details: sounds/boss/CREDITS.md.
+- sounds/fight/: Kenney (CC0), Ville Nousiainen / XCVG (CC0), cicifyre (CC0),
+  VoiceBosch (CC BY-SA 4.0 — the edited files stay under CC BY-SA 4.0).
+  Details: sounds/fight/CREDITS.md.
+- All other sound effects and music are synthesized in code (Web Audio).
+
+Game names (Splendor, Snake, ...) are used descriptively; this project is not
+affiliated with their publishers.

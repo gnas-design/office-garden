@@ -1,0 +1,9 @@
+// Frontend Office Garden trên Cloudflare Workers (static assets). Build trước: `npm run build` (ra dist/, kèm dist/_headers).
+// Deploy: `npm run deploy:web`. Muốn dùng Cloudflare Pages thay thế: `npx wrangler pages deploy dist --project-name office-garden`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "office-garden",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./dist" },
+  "observability": { "enabled": false }
+}

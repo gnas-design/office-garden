@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (c) 2026 SangLN
+// Nhãn từng loại dòng sổ ví Công Đức (ledger.kind của Worker pet). Dùng chung: sổ ví Vườn Pet (src/pet/panels.js) và bảng 🪷 Công Đức ở cột nút phải (src/quest/dock.js).
+export const KIND_LABEL = { pet: 'Chăm pet', level: 'Quà lên cấp', race: 'Đua xe', import: 'Nhập tiền cũ', buy: 'Mua', adjust: 'Điều chỉnh', pile: 'Dọn chung', title: 'Chiến thần dọn phân', clean_own: 'Dọn phân pet mình', clean_help: 'Dọn phân giúp', shop: 'Cửa hàng Halloween',
+    farm_buy: 'Nông Trại · mua hạt', farm_sell: 'Nông Trại · bán nông sản', farm_poop_sell: 'Nông Trại · bán phân pet', farm_poop_buy: 'Nông Trại · mua phân pet', farm_help: 'Nông Trại · tưới hộ', farm_aid: 'Nông Trại · tưới / bắt sâu giùm', farm_clean: 'Nông Trại · dọn giùm', farm_clean_fee: 'Nông Trại · bị dọn giùm', farm_robot: 'Nông Trại · thuê rô-bốt', farm_expand: 'Nông Trại · mua ô đất', farm_merit: 'Nông Trại · thu Cây Công Đức', farm_merit_help: 'Nông Trại · hái giùm Cây Công Đức', quest: '📋 Nhiệm vụ hằng ngày 7/7', snow_freeze: '⛄ Ném tuyết · đóng băng đồng nghiệp', gift: '🎁 Quà tặng' };

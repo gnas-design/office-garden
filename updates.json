@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "id": "2026-11-28-chao-mung",
+      "date": "2026-11-28",
+      "area": "Văn phòng",
+      "icon": "👋",
+      "title": "Chào mừng tới Office Garden",
+      "tag": "new",
+      "kind": "new",
+      "body": "🏢 Bảng task của team thành văn phòng 3D: mỗi người một bàn, task là tờ giấy trên bàn\n🎮 Giờ nghỉ: Rắn, Võ đài, Splendor, cờ, Gym, Karaoke\n🐾 Vườn Pet và 🌾 Nông Trại: nuôi pet, trồng rau cùng đồng nghiệp",
+      "aha": true
+    },
+    {
+      "id": "2026-11-28-bang-cap-nhat",
+      "date": "2026-11-28",
+      "area": "Cập nhật",
+      "icon": "📢",
+      "title": "Bảng Cập nhật: sửa updates.json để báo tin cho team",
+      "tag": "improve",
+      "kind": "improve",
+      "body": "📝 Mỗi mục: id, date, area, icon, title, body (xuống dòng bằng \\n)\n🖼️ Có thể thêm ảnh thẻ trong thư mục updates/ (WebP 480×270)",
+      "aha": false
+    }
+  ]
+}

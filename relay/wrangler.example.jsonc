@@ -1,0 +1,20 @@
+// Bộ chuyển tiếp realtime của Office Garden (Cloudflare Worker + Durable Object). `npm run setup` chép file này thành wrangler.jsonc.
+// Secret (đặt bằng `npx wrangler secret put <TÊN>`): RELAY_HMAC (= biến Convex RELAY_HMAC), SNOW_SECRET (tuỳ chọn, = secret của Worker pet).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "office-garden-relay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  // Gói Free chỉ cho Durable Object lưu bằng SQLite (new_sqlite_classes).
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "vars": {
+    "CONVEX_SITE_URL": "https://<your-deployment>.convex.site",
+    "ALLOWED_ORIGINS": "https://<your-domain>",
+    // RELAY_AUD phải trùng biến Convex RELAY_AUD. LEGACY_AUTH "0": chỉ nhận vé relay. MIN_PROTO: client cũ hơn bị báo tải lại.
+    "RELAY_AUD": "relay-prod",
+    "LEGACY_AUTH": "0",
+    "MIN_PROTO": "0"
+  },
+  "observability": { "enabled": false }
+}

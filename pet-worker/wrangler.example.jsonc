@@ -1,0 +1,15 @@
+// Vườn Pet + Nông Trại + ví Công Đức (Cloudflare Worker + D1). `npm run setup` chép file này thành wrangler.jsonc và điền giá trị.
+// Secret (không ghi ở đây, đặt bằng `npx wrangler secret put <TÊN>`): PET_HMAC (= biến Convex PET_HMAC), TOP3_SECRET (= biến Convex TOP3_SECRET),
+// SNOW_SECRET (= secret SNOW_SECRET của relay, tuỳ chọn), YT_KEY (YouTube Data API cho Karaoke, tuỳ chọn), PET_HMAC_OLD (khi xoay khoá).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "office-garden-pet",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "office-garden-pet", "database_id": "<your-d1-database-id>", "migrations_dir": "migrations" }],
+  // PET_AUD phải trùng biến Convex PET_AUD. ALLOWED_ORIGINS: địa chỉ web của bạn (và localhost khi thử).
+  "vars": { "PET_AUD": "pet-prod", "FARM_DUNG": "1", "CONVEX_SITE_URL": "https://<your-deployment>.convex.site", "ALLOWED_ORIGINS": "http://localhost:5173,https://<your-domain>" },
+  // 00:00 giờ Việt Nam: chốt bảng ngày; thứ Năm 21:00 giờ Việt Nam: chốt + trao TOP 3 các game theo tuần.
+  "triggers": { "crons": ["0 17 * * *", "0 14 * * THU"] },
+  "observability": { "enabled": false }
+}

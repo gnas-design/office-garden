@@ -1,0 +1,15 @@
+# Bí mật / cấu hình riêng của từng bản cài (npm run setup tạo từ *.example)
+.env
+.env.*
+!.env.example
+team.config.json
+pet-worker/wrangler.jsonc
+relay/wrangler.jsonc
+.dev.vars
+# Bản build
+dist/
+demo-dist/
+.demo-build/
+node_modules/
+.wrangler/
+.DS_Store

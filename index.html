@@ -1,0 +1,167 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later · Copyright (c) 2026 SangLN -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Office Garden</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236366f1'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M16 9v14' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+ /* Màn tải lúc vào app (src/boot.js): CSS nằm ngay trong HTML để hiện tức thì, trước khi CSS / JS tải xong. */
+    #boot { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; font-family: Inter, system-ui, sans-serif; color: #e8ecf5;
+      background: radial-gradient(ellipse at 50% 35%, #2a3557 0%, #141a30 55%, #0b1020 100%); transition: opacity .35s ease; }
+    #boot.boot-out { opacity: 0; pointer-events: none; }
+    body:has(> .gate) #boot { display: none; } /* cổng đăng nhập / màn khoá đang hiện: nhường chỗ */
+    .boot-card { width: min(380px, calc(100vw - 48px)); display: grid; gap: 14px; text-align: center; }
+    .boot-brand { font-weight: 800; font-size: 26px; letter-spacing: -.02em; }
+    .boot-brand .logo { color: #f472b6; margin-right: 8px; display: inline-block; animation: boot-spin 2.4s ease-in-out infinite; }
+    .boot-brand em { font-style: normal; color: #60a5fa; }
+    .boot-sub { color: #8b93a7; font-size: 12px; margin-top: -8px; }
+    .boot-track { position: relative; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+    .boot-fill { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); transition: transform .4s ease-out; border-radius: 99px;
+      background: linear-gradient(90deg, #f472b6, #a78bfa 55%, #60a5fa); }
+    .boot-track::after { content: ''; position: absolute; inset: 0; width: 30%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .28), transparent);
+      animation: boot-shine 1.3s linear infinite; } /* vệt sáng chạy (luồng vẽ riêng): báo "vẫn đang làm" kể cả khi luồng chính bận */
+    .boot-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: #b6bdd0; }
+    .boot-pct { font-variant-numeric: tabular-nums; color: #8b93a7; }
+    .boot-help { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: rgba(15, 20, 38, .82); border: 1px solid rgba(255, 255, 255, .08); font-size: 13px; color: #b6bdd0; }
+    .boot-help[hidden] { display: none; }
+    .boot-btns { display: flex; gap: 8px; justify-content: center; }
+    .boot-btns button { font: inherit; font-weight: 700; padding: 8px 14px; border-radius: 10px; border: 0; cursor: pointer; background: #60a5fa; color: #0b1020; }
+    .boot-btns button.boot-retry { background: rgba(96, 165, 250, .18); color: #bfdbfe; border: 1px solid rgba(96, 165, 250, .4); }
+    .boot-btns button[hidden] { display: none; }
+    @keyframes boot-shine { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+    @keyframes boot-spin { 0%, 70% { transform: rotate(0); } 100% { transform: rotate(180deg); } }
+    @media (prefers-reduced-motion: reduce) { .boot-track::after, .boot-brand .logo { animation: none; } }
+ /* Trang Splendor riêng (#splendor / #splendor-xem, 7.15): màn "Đang vào bàn…" từ khung hình đầu, tông bàn; văn phòng không hiện. */
+    #splBoot { display: none; }
+    html.spl-route #boot, html.spl-route #stage { display: none; }
+    html.spl-route body { background: #0b1020; }
+    html.spl-route #splBoot { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; font-family: Inter, system-ui, sans-serif; color: #fde68a;
+      background: radial-gradient(ellipse at 30% 0%, rgba(250, 204, 21, .10), transparent 55%), linear-gradient(160deg, #0f1a2e, #0b1020 60%, #10182b); transition: opacity .28s ease; }
+    #splBoot.out { opacity: 0; pointer-events: none; }
+    .spl-boot-card { display: grid; gap: 14px; justify-items: center; text-align: center; width: min(360px, calc(100vw - 48px)); }
+    .spl-boot-title { font-size: 22px; font-weight: 800; letter-spacing: .01em; }
+    .spl-boot-spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(250, 204, 21, .2); border-top-color: #facc15; animation: spl-spin .9s linear infinite; }
+    .spl-boot-msg { font-size: 13px; color: #cbd5e1; min-height: 1.2em; }
+    #splBoot .spl-boot-btn { display: none; font: inherit; font-weight: 700; padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(250, 204, 21, .5); background: rgba(250, 204, 21, .12); color: #fde68a; cursor: pointer; }
+    #splBoot.err .spl-boot-btn { display: inline-block; } #splBoot.err .spl-boot-spin { display: none; }
+    @keyframes spl-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spl-boot-spin { display: none; } #splBoot { transition: none; } }
+  </style>
+  <script>if (/^#splendor(-xem)?$/.test(location.hash)) { document.documentElement.classList.add('spl-route'); document.title = 'Splendor · Office'; }</script>
+</head>
+<body>
+  <div id="splBoot" role="status" aria-live="polite"><div class="spl-boot-card"><div class="spl-boot-title">💎 Đang vào bàn Splendor…</div><div class="spl-boot-spin" aria-hidden="true"></div><div class="spl-boot-msg"></div><button type="button" class="spl-boot-btn" onclick="try { sessionStorage.setItem('spl-back', '1'); } catch (e) {} location.href = location.pathname + location.search">🏢 Về văn phòng</button></div></div>
+  <div id="stage"></div>
+
+  <div id="boot" role="progressbar" aria-label="Đang tải văn phòng" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="boot-card">
+      <div class="boot-brand"><span class="logo">◆</span>Office <em>Garden</em></div>
+      <div class="boot-sub">Văn phòng 3D đang mở cửa</div>
+      <div class="boot-track"><div class="boot-fill"></div></div>
+      <div class="boot-row"><span class="boot-step">Đang tải mã ứng dụng…</span><span class="boot-pct">0%</span></div>
+      <div class="boot-help" hidden><span class="boot-msg"></span><div class="boot-btns"><button type="button" class="boot-go" hidden>Vào luôn</button><button type="button" class="boot-retry">Tải lại</button></div></div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand"><span class="logo">◆</span>Office <em>Garden</em></div>
+    <div id="source" class="source"></div><!-- chip nguồn dữ liệu "● Linear · giờ" ngay phải logo (); điện thoại dọc ẩn -->
+    <div id="offices" class="offices"></div>
+    <div class="tools"><!-- góc phải: Cập nhật, Cài đặt, Tên, Toàn cảnh, cuối cùng nút nhạc Noel (🎵, src/season/xm-nhac.js, chỉ trong mùa) -->
+      <button id="meUpdates" class="ghost" title="Team vừa cập nhật gì">📢 Cập nhật</button>
+      <button id="meAdmin" class="ghost" title="Cài đặt khoá đăng nhập (chỉ admin)" hidden>⚙️ Cài đặt</button>
+      <button id="toggleNames" class="ghost on" title="Ẩn/hiện tên">Tên</button>
+      <button id="resetView" class="ghost" title="Về toàn cảnh">Toàn cảnh</button>
+    </div>
+  </header>
+
+  <aside class="sidebar panel collapsed">
+    <button class="side-toggle" id="sideToggle" title="Mở / thu gọn danh sách task">
+      <span class="side-icon">☰</span><span class="side-text">Dự án</span><b id="sideCount"></b><span class="side-chev">›</span>
+    </button>
+    <div class="side-head">
+      <h1>Task dự án (CTO)</h1>
+      <span class="muted">Chọn task để xem dây nối những người đã tham gia</span>
+    </div>
+    <div id="filters" class="filters"></div>
+    <ul id="taskList" class="tasklist"></ul>
+  </aside>
+
+ <!-- 🧭 Hàng nút khu (viên thuốc trên cùng ngay phải "≡ Dự án": 🎮 Game (menu trò chơi), ⛩️ Thiên Cảnh Đài, 🌾 Nông Trại, 🏋️ Gym, 🕹️ Game zone.
+       Bấm là nhân vật tự đi tới khu (main.js), khu đang đứng viền vàng. Thanh dưới không còn nút Game / Thiên Cảnh Đài. -->
+  <div id="zonebar" class="zonebar" hidden>
+    <span class="emote-wrap"><button id="meGames" title="Chọn trò chơi">🎮 Game</button>
+      <div id="gameMenu" class="game-menu" hidden>
+        <button id="meSplendor" title="Đi tới bàn Splendor (2–4 người)">💎 Splendor</button>
+        <button id="meRacer" title="Ngồi sofa chơi đua xe trên TV (1–2 người)">🏎️ Đua xe</button>
+        <button id="meKara" title="Tới Phòng Karaoke VIP (nửa phải Game Room): bấm một cây mic để hát">🎤 Karaoke VIP</button>
+        <button id="meArcade" title="Đi tới máy arcade chơi rắn">🐍 Rắn</button>
+        <button id="meBooth" title="Đi tới máy photobooth ở Café để tự sướng">📸 Photobooth</button>
+        <button id="meAlbum" title="Xem tất cả ảnh photobooth (album)">🖼️ Album ảnh</button>
+        <button id="meGym" title="Đi tới khu Gym (máy chạy bộ, ghế đẩy tạ, thảm yoga)">🏋️ Gym</button>
+        <button id="mePool" title="Nhảy xuống hồ bơi bơi qua bơi lại">🏊 Hồ bơi</button>
+        <button id="mePets" title="Qua cửa hông tới Vườn Pet: nhận nuôi và chăm một bé pet">🐾 Vườn Pet</button>
+        <button id="meFarm" title="Nông Trại Vui Vẻ phía tây Vườn Pet: nhận ruộng, gieo, tưới, thu hoạch, đua điểm tuần">🌾 Nông Trại</button>
+        <button id="meCoVua" title="Đi tới bàn cờ vua ở Am Học Hành (Thiên Cảnh Đài): chơi với máy hoặc với người">♟ Cờ vua (Thiên Cảnh Đài)</button>
+        <button id="meCoTuong" title="Đi tới bàn cờ tướng ở Am Học Hành, cạnh bàn cờ vua (Thiên Cảnh Đài)">🀄 Cờ tướng (Thiên Cảnh Đài)</button>
+        <button id="meCaro" title="Mở Sảnh Caro: nhiều bàn người với người, chơi ở đâu cũng được">❌⭕ Caro online</button>
+        <button id="meRing" title="Lên võ đài đấu với bot Rocky (đấm, đá, đỡ, kỹ năng, Nộ)">🥊 Võ đài</button>
+      </div></span>
+    <button id="zDen" title="Tự đi tới Thiên Cảnh Đài (qua Vườn Pet, lên thang cuốn)">⛩️ Thiên Cảnh Đài</button>
+    <button id="zFarm" title="Tự đi tới Nông Trại (phía tây Vườn Pet)">🌾 Nông Trại</button>
+    <button id="zGym" title="Tự đi tới Gym">🏋️ Gym</button>
+    <button id="zSmoke" title="Tới khu hút thuốc (phía đông văn phòng)">🚬 Hút thuốc</button>
+    <button id="zProj" title="Mở danh sách task dự án">📋 Dự án</button>
+  </div>
+
+
+  <aside id="detail" class="detail panel">
+    <button class="back" hidden aria-label="Quay lại">← Back</button>
+    <button class="close" aria-label="Đóng">✕</button>
+    <div id="detailBody"></div>
+  </aside>
+
+  <div class="zoombar panel">
+    <button id="zoomIn" title="Phóng to (+)">+</button>
+    <button id="zoomOut" title="Thu nhỏ (−)">−</button>
+    <button id="zoomFit" title="Xem toàn cảnh (0)">⤢</button>
+    <span class="sep"></span>
+    <button id="goCafe" title="Tới phòng Café &amp; Chill">☕</button>
+    <button id="goGame" title="Tới Game Room">🎮</button>
+  </div>
+
+ <!-- Thanh tên (mebar): hàng nút kiểu cột nút cạnh phải (.rd-btn của src/quest/dock.js): mỗi nút icon (<i>) trên, chữ (<span>) dưới; thẻ tên = avatar chữ cái đầu trên, tên dưới. -->
+  <div id="mebar" class="mebar" hidden>
+    <span class="me-card"><span class="me-av"><span class="me-dot"></span></span><b class="me-name"></b></span>
+    <button id="meFind" title="Đưa camera tới nhân vật của bạn"><i aria-hidden="true">📍</i><span>Tìm tôi</span></button>
+    <span class="emote-wrap"><button id="meEmote" title="Thả cảm xúc"><i aria-hidden="true">😊</i><span>Cảm xúc</span></button><div id="emoteMenu" class="emote-menu" hidden></div></span>
+    <button id="meAha" title="Hỏi Aha, trợ lý SangLN (robot bay trong văn phòng)" hidden><i aria-hidden="true">💡</i><span>Hỏi Aha</span></button>
+    <button id="meDance" title="Xuống sàn LED nhảy cùng mọi người (6 điệu luân phiên)" hidden><i aria-hidden="true">💃</i><span>Nhảy</span></button>
+    <button id="meSing" title="Hát karaoke ngay tại sofa" hidden><i aria-hidden="true">🎤</i><span>Hát</span></button>
+    <button id="meLogout" class="out" title="Đăng xuất"><i aria-hidden="true">🚪</i><span>Đăng xuất</span></button>
+    <button id="meRank" title="Xếp hạng: danh hiệu tuần và bảng xếp hạng mọi game"><i aria-hidden="true">🏆</i><span>Xếp hạng</span></button>
+  </div>
+
+  <div class="hint">Kéo: di chuyển · Cuộn / double-click: zoom · Click nhân vật để xem thông tin · Esc: bỏ chọn</div>
+
+  <script>
+    // Màn tải: mã app không về được sau 25 s (mạng / CDN lỗi) thì hiện nút Tải lại thay vì đứng mãi (src/boot.js bật __bootAlive khi chạy).
+    setTimeout(function () { var b = document.getElementById('boot'); if (window.__bootAlive || !b) return; var h = b.querySelector('.boot-help'); h.hidden = false;
+      h.querySelector('.boot-msg').textContent = 'Không tải được ứng dụng (mạng chậm hoặc lỗi). Thử tải lại nhé.'; h.querySelector('.boot-retry').onclick = function () { location.reload(); }; }, 25000);
+  </script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
