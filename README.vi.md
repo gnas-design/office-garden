@@ -2,6 +2,12 @@
 
 **Bảng task của bạn, thành một văn phòng 3D biết sống.**
 
+### [▶ Chơi thử ngay](https://gnas-design.github.io/office-garden/)
+
+*Chạy ngay trong trình duyệt: không cần đăng ký, dữ liệu mẫu.*
+
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE) [![Chơi thử](https://img.shields.io/badge/live_demo-GitHub_Pages-2ea44f)](https://gnas-design.github.io/office-garden/) [![Runs on Convex + Cloudflare free tier](https://img.shields.io/badge/runs_on-Convex_%2B_Cloudflare_free_tier-f38020)](docs/getting-started.md)
+
 Office Garden biến bảng task (Linear, Jira hoặc API riêng) thành một văn phòng 3D góc nghiêng nhỏ xinh. Mỗi đồng nghiệp là một nhân vật ngồi ở bàn, làm việc đúng vai của mình. Bấm vào một task, những sợi dây phát sáng nối tất cả những người từng làm task đó. Đăng nhập rồi đi dạo, chat, chụp ảnh photobooth, nuôi pet, làm nông trại, hát karaoke hoặc thách đồng nghiệp một ván game.
 
 [![Video giới thiệu, bấm để xem bản 3:52](docs/img/tour.gif)](https://github.com/gnas-design/office-garden/releases/download/v1.0.0/office-garden-feature-tour.mp4)
@@ -16,7 +22,7 @@ Office Garden biến bảng task (Linear, Jira hoặc API riêng) thành một v
 
 ## Chạy thử trong 1 phút
 
-Cần Node.js 21.7 trở lên. Không cần tài khoản hay API key.
+Chỉ muốn xem qua? Mở [bản chơi thử](https://gnas-design.github.io/office-garden/). Muốn tự chạy thì cần Node.js 21.7 trở lên. Không cần tài khoản hay API key.
 
 ```bash
 git clone https://github.com/gnas-design/office-garden.git
