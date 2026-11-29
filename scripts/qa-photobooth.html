@@ -5,6 +5,6 @@
 const sT = window.setTimeout; window.setTimeout = (f, ms, ...a) => sT(f, ms >= 300 ? ms / 8 : ms, ...a); // rút đếm ngược để QA nhanh (chỉ trang này)
 const { createPhotobooth } = await import('/src/photobooth.js');
 const client = { onUpdate() {}, mutation: async () => ({}), query: async () => null };
-window.pb = createPhotobooth({ client, token: 't', me: { name: 'Sang Le', email: 'qa@x', isAdmin: false }, onHung() {}, onFlash() {}, onAlbum() {}, duo: () => null });
+window.pb = createPhotobooth({ client, token: 't', me: { name: 'SangLN', email: 'qa@x', isAdmin: false }, onHung() {}, onFlash() {}, onAlbum() {}, duo: () => null });
 window.ready = true;
 </script>
