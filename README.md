@@ -4,6 +4,10 @@
 
 Office Garden turns a task board (Linear, Jira, or any custom API) into a small isometric 3D office. Every teammate is a character sitting at a desk, working according to their role. Click a task and glowing wires connect everyone who ever touched it. Log in, walk around, chat, take photobooth pictures, raise a pet, grow a farm, sing karaoke, or challenge a coworker to a game.
 
+[![Feature tour, click to watch the 3:52 video](docs/img/tour.gif)](https://github.com/gnas-design/office-garden/releases/download/v1.0.0/office-garden-feature-tour.mp4)
+
+🎬 **[Watch the 3:52 feature tour](https://github.com/gnas-design/office-garden/releases/download/v1.0.0/office-garden-feature-tour.mp4)** · [chapters](https://github.com/gnas-design/office-garden/releases/tag/v1.0.0)
+
 ![Office overview](docs/img/office-overview.png)
 ![Task wires between people](docs/img/task-wires.png)
 ![Game Room](docs/img/game-room.png)
@@ -15,7 +19,7 @@ Office Garden turns a task board (Linear, Jira, or any custom API) into a small 
 You need Node.js 21.7 or newer. No account, no API key.
 
 ```bash
-git clone <this-repo-url> office-garden
+git clone https://github.com/gnas-design/office-garden.git
 cd office-garden
 npm install
 npm run demo        # builds a static demo into demo-dist/ and serves it on http://127.0.0.1:5300

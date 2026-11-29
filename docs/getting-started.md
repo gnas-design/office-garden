@@ -11,7 +11,7 @@ This page gets Office Garden running on your machine with sample data. For a rea
 ## Run the demo
 
 ```bash
-git clone <this-repo-url> office-garden
+git clone https://github.com/gnas-design/office-garden.git
 cd office-garden
 npm install
 npm run demo          # builds demo-dist/ and serves it on http://127.0.0.1:5300 (next free port up to 5320; PORT=… to choose)

@@ -4,6 +4,10 @@
 
 Office Garden biến bảng task (Linear, Jira hoặc API riêng) thành một văn phòng 3D góc nghiêng nhỏ xinh. Mỗi đồng nghiệp là một nhân vật ngồi ở bàn, làm việc đúng vai của mình. Bấm vào một task, những sợi dây phát sáng nối tất cả những người từng làm task đó. Đăng nhập rồi đi dạo, chat, chụp ảnh photobooth, nuôi pet, làm nông trại, hát karaoke hoặc thách đồng nghiệp một ván game.
 
+[![Video giới thiệu, bấm để xem bản 3:52](docs/img/tour.gif)](https://github.com/gnas-design/office-garden/releases/download/v1.0.0/office-garden-feature-tour.mp4)
+
+🎬 **[Xem video giới thiệu 3:52](https://github.com/gnas-design/office-garden/releases/download/v1.0.0/office-garden-feature-tour.mp4)** · [mục lục chương](https://github.com/gnas-design/office-garden/releases/tag/v1.0.0)
+
 ![Toàn cảnh văn phòng](docs/img/office-overview.png)
 ![Dây nối người cùng task](docs/img/task-wires.png)
 ![Game Room](docs/img/game-room.png)
@@ -15,7 +19,7 @@ Office Garden biến bảng task (Linear, Jira hoặc API riêng) thành một v
 Cần Node.js 21.7 trở lên. Không cần tài khoản hay API key.
 
 ```bash
-git clone <địa-chỉ-repo> office-garden
+git clone https://github.com/gnas-design/office-garden.git
 cd office-garden
 npm install
 npm run demo        # build bản demo tĩnh vào demo-dist/ rồi mở http://127.0.0.1:5300
