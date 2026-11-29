@@ -13,83 +13,8 @@ export function teamMember(email) {
 
 // Admin = chỉ các email trong `admins` của team.config.json (hiện là 1 người). Admin được đặt lại mật khẩu cho người khác trong app.
 export const isAdmin = (email) => (teamConfig.admins || []).map(normEmail).includes(normEmail(email));
-// Tạm khoá đăng nhập: theo office / role trong team.config.json hoặc cờ `blocked` từng người. Admin không bao giờ bị khoá.
-// Không I/O: requireUser kiểm mỗi lần gọi hàm, nên cả phiên đang mở cũng bị chặn ngay sau khi deploy. Gỡ cờ là vào lại như cũ (phiên giữ nguyên).
-// Chữ theo chủ sản phẩm (30/10): lý do chung chung, không nhắc tên chủ sản phẩm / team / văn phòng.
-export const BLOCK_MSG = 'Máy chủ đang chạm trần hôm nay nên tạm thời chưa thể đăng nhập. Bạn quay lại sau nhé!';
-const BLOCK_OFFICES = (teamConfig.blockedOffices || []).map(String), BLOCK_ROLES = (teamConfig.blockedRoles || []).map(String);
-// Khoá theo giờ VN: `blockSchedule` có thì nhóm isBlocked chỉ bị chặn trong các khung [từ, tới của ngày `weekdays`
-// không có thì khoá cả ngày như trước. Giờ VN = UTC+7 cố định (không DST), tính bằng giờ máy chủ, không phụ thuộc máy khách.
-const SCHED = teamConfig.blockSchedule || null;
-const VN_MS = 7 * 3600e3, DAY_MS = 864e5;
-export const hm = (s) => { const [h, m] = String(s).split(':').map(Number); return (h * 60 + (m || 0)) * 60e3; };
-const sortW = (ws) => ws.map(([a, b]) => [hm(a), hm(b)]).sort((x, y) => x[0] - y[0]);
-// Luật khoá đang chạy (trang cài đặt admin)
-// - có bản ghi Convex `settings` (key 'ops') → theo bản ghi: mode 'off' = không khoá ai; danh sách miễn CHỈ lấy từ settings
-//   (cờ `blocked: false` trong config bị bỏ qua), cờ `blocked: true` từng người vẫn lấy từ config;
-// - không có bản ghi → theo team.config.json như trước (không có blockSchedule = khoá cả ngày, `allDay`).
-// Nhóm admin (`admins`) KHÔNG bao giờ lấy từ settings: dòng đầu isBlocked luôn kiểm theo config tĩnh.
-export const CONFIG_RULES = Object.freeze({
-  src: 'config', mode: 'schedule', allDay: !SCHED, offices: BLOCK_OFFICES, roles: BLOCK_ROLES, exempt: null,
-  weekdays: SCHED ? (SCHED.weekdays || [1, 2, 3, 4, 5]) : [], windows: SCHED ? sortW(SCHED.windows || []) : [],
-});
-export function opsRules(doc) {
-  if (!doc) return CONFIG_RULES;
-  return {
-    src: 'settings', mode: doc.mode, allDay: false, offices: doc.offices, roles: doc.roles, exempt: doc.exempt.map(normEmail),
-    weekdays: doc.weekdays, windows: sortW(doc.windows.map((w) => [w.from, w.to])),
-  };
-}
-export function isBlocked(email, rules = CONFIG_RULES) {
-  if (isAdmin(email)) return false;
-  if (rules.mode === 'off') return false;
-  const m = teamMember(email);
-  if (!m) return false;
-  if (rules.exempt ? rules.exempt.includes(normEmail(email)) : m.blocked === false) return false; // miễn (MKT Lead, binhdv@)
-  return m.blocked === true || rules.offices.includes(m.office) || rules.roles.includes(m.role);
-}
-// { closed, next }: closed = nhóm khoá đang bị chặn lúc `now`; next = ms tới lần đổi trạng thái kế (null = không đổi trong 8 ngày tới).
-// Khung liền nhau (vd 00:00–24:00 hai ngày liên tiếp) được gộp, nên `next` là lúc mở thật.
-export function blockClock(now, rules = CONFIG_RULES) {
-  if (rules.allDay) return { closed: true, next: null };
-  if (rules.mode === 'off') return { closed: false, next: null };
-  const local = now + VN_MS, day0 = Math.floor(local / DAY_MS) * DAY_MS, spans = [];
-  for (let d = -1; d < 8; d++) {
-    const base = day0 + d * DAY_MS;
-    if (rules.weekdays.includes(new Date(base).getUTCDay())) for (const [a, b] of rules.windows) {
-      const last = spans[spans.length - 1];
-      if (last && last[1] >= base + a) last[1] = Math.max(last[1], base + b); else spans.push([base + a, base + b]);
-    }
-  }
-  const cur = spans.find(([a, b]) => local >= a && local < b);
-  if (cur) return { closed: true, next: cur[1] - local };
-  const nx = spans.find(([a]) => a > local);
-  return { closed: false, next: nx ? nx[0] - local : null };
-}
-// Bị chặn lúc `now` chưa. now = null (query công khai, Convex cache theo args + dữ liệu đã đọc, không theo giờ): KHÔNG kiểm khoá
-// (điểm 2), app tự chặn qua auth:gate; mọi lượt ghi (mutation) và vé (action) vẫn bị chặn.
-export const blockedAt = (email, now, rules = CONFIG_RULES) => now != null && isBlocked(email, rules) && blockClock(now, rules).closed;
-// Mốc (ms) khung khoá kế bắt đầu với người thuộc nhóm khoá đang ngoài giờ khoá; null = không cắt hạn vé.
-export function blockCut(email, now, rules = CONFIG_RULES) {
-  if (!isBlocked(email, rules)) return null;
-  const c = blockClock(now, rules);
-  return !c.closed && c.next != null ? now + c.next : null;
-}
-// Hạn vé (relay, Vườn Pet) cho người thuộc nhóm khoá theo giờ (vé cấp ngoài
-// giờ khoá hết hạn ĐÚNG lúc khung khoá kế bắt đầu (`cut` từ auth:whoami, cùng lần đọc settings), không kéo dài tới 12 giờ.
-// Giới hạn chấp nhận: vé cấp TRƯỚC khi chủ sản phẩm đổi lịch vẫn giữ hạn cũ (≤ 12 giờ); lượt ghi Convex thì bị chặn ngay theo lịch mới.
-export function ticketExp(nowMs, ttlSec, cut) {
-  const exp = Math.floor(nowMs / 1000) + ttlSec;
-  return cut != null ? Math.min(exp, Math.floor(cut / 1000)) : exp;
-}
-// Ảnh hưởng của một bộ luật (máy chủ báo trước khi lưu): số thành viên bị khoá (không tính admin) và số giờ khoá của ngày nhiều nhất.
-export function blockImpact(rules) {
-  const people = (teamConfig.members || []).filter((r) => r.role !== 'ignore' && r.name && isBlocked(r.match, rules)).length;
-  if (rules.mode === 'off') return { people, hours: 0 };
-  if (rules.allDay) return { people, hours: 24 };
-  const hours = rules.weekdays.length ? rules.windows.reduce((s, [a, b]) => s + (b - a), 0) / 3600e3 : 0;
-  return { people, hours: Math.round(hours * 100) / 100 };
-}
+// Hạn vé relay / Vườn Pet (giây unix).
+export const ticketExp = (nowMs, ttlSec) => Math.floor(nowMs / 1000) + ttlSec;
 // Tìm thành viên theo tên hiển thị (nhãn trong app).
 export const teamMemberByName = (name) => (teamConfig.members || []).find((r) => r.role !== 'ignore' && r.name === name) || null;
 

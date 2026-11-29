@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 SangLN
-// ⛄ Ném Tuyết Văn Phòng bước 2: vé đóng băng do relay ký + POST /snow/freeze (+🪷), GET /snow/me, POST /admin/snow-cfg.
+// ⛄ Ném Tuyết Văn Phòng bước 2: vé đóng băng do relay ký + POST /snow/freeze (+🪷), GET /snow/me.
 // Thiết kế; 8e.
 // - N1: máy người chơi KHÔNG khai người bị ném: body chỉ có `tk` = vé relay ký bằng SNOW_SECRET (chung relay + Worker; chủ sản phẩm tự đặt, không có trong code)
 //   trên {by, to, at, nonce, exp}; relay chỉ ký khi đếm đủ 3 cú trúng trong 60 s mà cả hai đang bật ⛄. Chưa đặt SNOW_SECRET ⇒ 409 'tat' (tắt thưởng an toàn).
@@ -23,7 +23,7 @@ const TRIES = 2, backoff = () => new Promise((r) => setTimeout(r, 15 + Math.rand
 
 const hash = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`sn:${s}`)))].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
 
-// ---------- Cài đặt admin (kv 'snow-cfg', cache 60 s trong isolate như 'farm-event') ----------
+// ---------- Cấu hình (kv 'snow-cfg' nếu có, không thì mặc định; cache 60 s trong isolate như 'farm-event') ----------
 let CFG = { at: -1e15, v: null };
 async function cfgOf(db, now) {
   if (now - CFG.at > 60_000) CFG = { at: now, v: snowCfg(J((await db.prepare("SELECT v FROM kv WHERE k = 'snow-cfg'").first())?.v, null)) };
@@ -111,17 +111,7 @@ async function freeze(env, user, now, b) {
   return fail(409, 'busy');
 }
 
-// ---------- POST /admin/snow-cfg { cfg } (chỉ admin; Worker kẹp) ----------
-async function adminCfg(env, user, now, b) {
-  if (!user.admin) fail(403, 'admin');
-  const cfg = snowCfg(b?.cfg);
-  await env.DB.prepare("INSERT INTO kv (k, v) VALUES ('snow-cfg', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(cfg)).run();
-  CFG = { at: now, v: cfg };
-  return { now, cfg };
-}
-
 export const SNOW_ROUTES = {
   'GET /snow/me': (req, env, u, now) => me(env, u, now),
   'POST /snow/freeze': (req, env, u, now, b) => freeze(env, u, now, b),
-  'POST /admin/snow-cfg': (req, env, u, now, b) => adminCfg(env, u, now, b),
 };

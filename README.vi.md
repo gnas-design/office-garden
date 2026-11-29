@@ -42,7 +42,7 @@ Bản demo chạy hoàn toàn trong trình duyệt với dữ liệu mẫu (tên
 - Game: Rắn Công Sở (snake2048), Võ đài, Splendor, cờ vua, cờ tướng, caro, lô tô, Ném tuyết mùa Noel (đua xe có trong mã nhưng đang bảo trì)
 - Phòng Karaoke VIP, gym có boss tuần, hồ bơi
 - Vườn Pet (pet, trứng, dọn dẹp, Công Đức) và Nông Trại Vui Vẻ (trồng, chợ, thu hoạch, robot Win)
-- Nhiệm vụ hằng ngày, danh hiệu tuần, top 3, mùa lễ, bảng cập nhật trong app, trang cài đặt admin
+- Nhiệm vụ hằng ngày, danh hiệu tuần, top 3, mùa lễ, bảng cập nhật trong app, trang admin gửi quà Công Đức cả đội
 - Thân thiện máy yếu: tải chunk khi cần, có ngân sách lệnh vẽ và tam giác
 
 Danh sách đầy đủ kèm phím và luật: [docs/features.md](docs/features.md).

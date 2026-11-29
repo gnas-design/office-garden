@@ -4,8 +4,7 @@
 import { query, mutation, internalQuery, internalMutation } from './_generated/server';
 import { internal } from './_generated/api';
 import { v, ConvexError } from 'convex/values';
-import { teamMember, teamMemberByName, normEmail, isAdmin, signupKind, foldName, DEPTS, SIGNUP_DEPTS, SIGNUP_APPROVAL, canUse, mailEnabled, isBlocked, blockedAt, blockClock, blockCut, opsRules, BLOCK_MSG } from './lib/team.js';
-import { OPS_KEY, vnDay } from './lib/ops.js';
+import { teamMember, teamMemberByName, normEmail, isAdmin, signupKind, foldName, DEPTS, SIGNUP_DEPTS, SIGNUP_APPROVAL, canUse, mailEnabled } from './lib/team.js';
 
 const SESSION_DAYS = 30;
 // Đặt lại bởi admin: cửa sổ tạo mật khẩu mới và thời gian một yêu cầu còn hiệu lực.
@@ -71,23 +70,11 @@ export async function requireUser(ctx, token, now = null) {
 export async function requireFullUser(ctx, token) {
   return userOf(ctx, await validSession(ctx, token));
 }
-// Khoá theo giờ cần giờ thật: mutation dùng Date.now(); action truyền `now` vào internal query (args đổi mỗi lần nên không dính cache);
-// query công khai (t = null) KHÔNG kiểm khoá và KHÔNG đọc settings (Convex cache kết quả query theo args + dữ liệu đã đọc, không theo
-// giờ; đọc settings ở query thì mỗi lần chủ sản phẩm lưu làm mọi query chạy lại, app tự chặn bằng auth:gate.
-// Luật khoá (trang cài đặt admin): bản ghi `settings` nếu có, không thì
-// team.config.json. Chỉ đọc settings (1 bản ghi ≤ 1 KB) khi có giờ thật VÀ người gọi không phải admin.
-async function sessionCheck(ctx, token, now = null) {
+async function validSession(ctx, token) {
   const session = token && (await ctx.db.query('sessions').withIndex('by_token', (q) => q.eq('token', token)).unique());
   if (!session || session.expiresAt < Date.now()) throw new ConvexError('Chưa đăng nhập');
-  const t = now ?? (typeof ctx.db.insert === 'function' ? Date.now() : null);
-  if (t == null || isAdmin(session.email)) return { session, rules: null, t };
-  const rules = await loadRules(ctx);
-  if (blockedAt(session.email, t, rules)) throw new ConvexError(BLOCK_MSG); // tạm khoá: chặn cả phiên đang mở, không xoá phiên. Câu lỗi KHÔNG đổi (client nhận bằng BLOCK_RE)
-  return { session, rules, t };
+  return session;
 }
-const validSession = async (ctx, token, now = null) => (await sessionCheck(ctx, token, now)).session;
-// Luật khoá đang chạy. KHÔNG đọc settingsLog / settingsText ở đây (đường nóng).
-export const loadRules = async (ctx) => opsRules(await ctx.db.query('settings').withIndex('by_key', (q) => q.eq('key', OPS_KEY)).unique());
 async function userOf(ctx, session) {
   const user = await ctx.db.query('users').withIndex('by_email', (q) => q.eq('email', session.email)).unique();
   if (!user) throw new ConvexError('Chưa đăng nhập');
@@ -103,7 +90,6 @@ export const status = query({
   handler: async (ctx, { email }) => {
     const kind = signupKind(email);
     if (!kind) return { allowed: false };
- // Query công khai: không kiểm khoá, không đọc settings (điểm 2); createSession (mutation, giờ thật) chặn.
     const base = { allowed: true, inviteRequired: !!process.env.INVITE_CODE, emailLinks: mailEnabled() };
     if (!kind.member) return { ...base, selfDomain: true };
     const user = await ctx.db.query('users').withIndex('by_email', (q) => q.eq('email', normEmail(email))).unique();
@@ -144,37 +130,13 @@ export const checkSession = internalQuery({
   handler: async (ctx, { token, now }) => (await requireUser(ctx, token, now ?? null)).email,
 });
 
-// Cổng giờ khoá cho app (mutation nên luôn chạy với giờ thật, không cache): gọi lúc tải trang và tới mốc `next`.
-// { open, next, text?, notice? }: open = phiên này dùng được lúc này; next = ms tới lần đổi trạng thái (null = không đổi).
-// Đọc 1 bản ghi phiên; người không phải admin đọc thêm `settings`; đang khoá thì đọc thêm `settingsText` cho chữ màn khoá:
-// text (chữ dòng 2, có `HH:MM`) / notice (dòng nhắc, '' = không có) — null = app dùng chữ mặc định. Chữ chủ sản phẩm nhập CHỈ đi qua đây
-// không bao giờ vào ConvexError (bảo mật điểm 7); client hiện bằng textContent (điểm 6).
-export const gate = mutation({
-  args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const s = await ctx.db.query('sessions').withIndex('by_token', (q) => q.eq('token', token)).unique();
-    if (!s || s.expiresAt < Date.now() || isAdmin(s.email)) return { open: true, next: null }; // chưa đăng nhập: luồng đăng nhập cũ lo
-    const rules = await loadRules(ctx);
-    if (!isBlocked(s.email, rules)) return { open: true, next: null };
-    const now = Date.now(), c = blockClock(now, rules);
-    if (!c.closed) return { open: true, next: c.next };
-    const tx = rules.src === 'settings' ? await ctx.db.query('settingsText').withIndex('by_key', (q) => q.eq('key', OPS_KEY)).unique() : null;
-    return {
-      open: false, next: c.next, text: tx?.lockText || null,
-      notice: tx ? (tx.notice && vnDay(now) <= tx.noticeUntil ? tx.notice : '') : null,
-    };
-  },
-});
-
-// Dùng cho bộ chuyển tiếp realtime (HTTP action /relay-auth), relayAuth:ticket, petAuth:token: token hợp lệ -> {email, name, cut},
-// không thì ném lỗi. cut = mốc (ms) khung khoá kế bắt đầu với người thuộc nhóm khoá (hạn vé, lib/team.js ticketExp), tính từ CÙNG lần
-// đọc settings của sessionCheck (bảo mật điểm 8, không thêm runQuery).
+// Dùng cho bộ chuyển tiếp realtime (HTTP action /relay-auth), relayAuth:ticket, petAuth:token: token hợp lệ -> {email, name}, không thì ném lỗi.
 export const whoami = internalQuery({
-  args: { token: v.string(), now: v.optional(v.number()) }, // now: giờ thật từ action / http (khoá theo giờ, mục validSession)
-  handler: async (ctx, { token, now }) => {
-    const { session, rules, t } = await sessionCheck(ctx, token, now ?? null);
+  args: { token: v.string(), now: v.optional(v.number()) }, // now: lời gọi cũ vẫn gửi, không dùng
+  handler: async (ctx, { token }) => {
+    const session = await validSession(ctx, token);
     const user = session.name ? { email: session.email, name: session.name } : await userOf(ctx, session);
-    return { email: user.email, name: user.name, cut: rules ? blockCut(session.email, t, rules) : null };
+    return { email: user.email, name: user.name };
   },
 });
 
@@ -222,7 +184,6 @@ export const createUser = internalMutation({
 export const createSession = internalMutation({
   args: { email: v.string(), token: v.string() },
   handler: async (ctx, { email, token }) => {
-    if (!isAdmin(email) && blockedAt(email, Date.now(), await loadRules(ctx))) throw new ConvexError(BLOCK_MSG); // tạm khoá: không tạo phiên mới (mọi đường đăng nhập / kích hoạt đều qua đây)
     const now = Date.now();
     for (const s of await ctx.db.query('sessions').withIndex('by_email', (q) => q.eq('email', email)).collect()) if (s.expiresAt < now) await ctx.db.delete(s._id);
     await clearLimit(ctx, `signin:${email}`);

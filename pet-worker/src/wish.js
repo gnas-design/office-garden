@@ -3,13 +3,13 @@
 // 🎐 Bảng Nguyện Vọng ở Thiên Cảnh Đài (việc gấp; spec mục "Bảng Nguyện Vọng").
 // KHÔNG migration mới: dùng bảng `kv` (k, v) sẵn có.
 // - Thẻ: k = 'wish:<ms 13 chữ số>:<4 ký tự>', v = JSON { n: tên hiển thị người viết (từ token: không ẩn danh), t: nội dung đã làm sạch, c: màu giấy 0–4, at }. KHÔNG có email.
-// - Người viết: k = 'wishby:<k thẻ>', v = email (chỉ Worker so khớp để trả cờ `mine` / cho chủ thẻ tự gỡ; email chỉ admin thấy qua GET /admin/wishes).
+// - Người viết: k = 'wishby:<k thẻ>', v = email (chỉ Worker so khớp để trả cờ `mine` / cho chủ thẻ tự gỡ).
 // Ghi: MỘT batch 2 dòng (wishby có điều kiện trần ngày / 20 s + GUARD, rồi thẻ) ⇒ ≤ 2 dòng ghi D1 / thẻ. Đọc: 1 câu kiểm trước khi ghi.
 // GET /wishes: ≤ 60 thẻ mới nhất, cache trong isolate WISH.cacheMs (mỗi lần mở bảng ≤ 1 đọc D1, các isolate khác nhau có thể lệch vài giây).
 import { vnDay, dayStart } from './time.js';
 import { isTester } from './testers.js';
 
-export const WISH = { max: 140, perDay: 5, gapMs: 20_000, dupMs: 10 * 60_000, list: 60, adminList: 200, colors: 5, cacheMs: 5_000, nameMax: 40 };
+export const WISH = { max: 140, perDay: 5, gapMs: 20_000, dupMs: 10 * 60_000, list: 60, colors: 5, cacheMs: 5_000, nameMax: 40 };
 export class WishErr extends Error { constructor(status, code, extra) { super(code); this.status = status; this.code = code; this.extra = extra; this.wish = true; } }
 const fail = (status, code, extra) => { throw new WishErr(status, code, extra); };
 const GUARD = 'INSERT INTO txn_guard(ok) SELECT 0 WHERE changes() = 0';
@@ -84,13 +84,7 @@ export async function wishPost(env, user, body, now) {
   return { now, ok: true, wish: { ...view(k, v), mine: true }, left: WISH.perDay - 1 - mine.filter((m) => m.at >= d0).length };
 }
 
-// GET /admin/wishes: chỉ admin; ≤ 200 thẻ mới nhất kèm email người viết (xử lý lạm dụng).
-export async function wishAdminList(env, user) {
-  if (!user.admin) fail(403, 'admin');
-  const { results } = await env.DB.prepare("SELECT w.k AS k, w.v AS v, b.v AS e FROM kv w LEFT JOIN kv b ON b.k = 'wishby:' || w.k WHERE w.k >= 'wish:' AND w.k < 'wish;' ORDER BY w.k DESC LIMIT ?").bind(WISH.adminList).all();
-  return { list: results.map((r) => ({ ...view(r.k, J(r.v, {})), email: r.e || null })) };
-}
-// POST /wish-del { k }: chủ thẻ (email khớp wishby:<k>) hoặc admin; người khác 403. POST /admin/wish-del { k }: chỉ admin.
+// POST /wish-del { k }: chủ thẻ (email khớp wishby:<k>) hoặc admin; người khác 403.
 // Admin xoá thẻ + dòng người viết (1 batch 2 câu); chủ tự gỡ chỉ xoá dòng thẻ. Thẻ không còn ⇒ 200 gone: false (bấm hai lần không lỗi).
 export async function wishDel(env, user, body) {
   const k = body?.k;
@@ -105,12 +99,6 @@ export async function wishDel(env, user, body) {
     CACHE = { at: -1e15, rows: null };
     return { ok: true, gone: (r.meta?.changes || 0) > 0 };
   }
-  return delKey(env, k);
-}
-export async function wishAdminDel(env, user, body) {
-  if (!user.admin) fail(403, 'admin');
-  const k = body?.k;
-  if (typeof k !== 'string' || !KEY_RE.test(k)) fail(400, 'bad');
   return delKey(env, k);
 }
 async function delKey(env, k) {

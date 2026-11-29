@@ -2,7 +2,6 @@
 // Copyright (c) 2026 SangLN
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
-import { rulesFields, textFields, cfgV } from './lib/ops.js';
 
 export default defineSchema({
   // (Kiểu cũ) ảnh chụp cả board trong một bản ghi. Dữ liệu mới nằm ở boardTasks + boardMeta; bản ghi cũ bị xoá ở lần đồng bộ đầu sau khi chuyển.
@@ -319,12 +318,4 @@ export default defineSchema({
   }).index('by_email', ['email']),
   // Bộ đếm kho ảnh: MỘT bản ghi {count, bytes} cập nhật khi thêm/gỡ ảnh, để đo độ đầy mà không đọc cả bảng photos hay quét storage.
   photoStats: defineTable({ count: v.number(), bytes: v.number() }),
- // Trang cài đặt admin. Chỉ settings:save / settings:resetToConfig ghi.
-  // settings: MỘT bản ghi key 'ops' (luật khoá, ≤ 1 KB), đọc ở mọi lượt ghi / gate / whoami của người không phải admin. Không có bản ghi
-  // = theo team.config.json. Không đặt bộ đếm / dấu giờ chạy vào đây (mỗi lần ghi làm mọi hàm đã đọc chạy lại).
-  settings: defineTable({ key: v.string(), ...rulesFields, updatedAt: v.number(), updatedBy: v.string() }).index('by_key', ['key']),
-  // Chữ màn khoá / dòng nhắc (key 'ops'): chỉ auth:gate lúc đang khoá và settings:get đọc.
-  settingsText: defineTable({ key: v.string(), ...textFields }).index('by_key', ['key']),
-  // Nhật ký mỗi lần lưu (giá trị cũ / mới; null = config). Chỉ settings:log đọc (không bao giờ trong validSession).
-  settingsLog: defineTable({ at: v.number(), by: v.string(), prev: v.union(v.null(), cfgV), next: v.union(v.null(), cfgV) }),
 });

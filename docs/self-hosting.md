@@ -131,7 +131,7 @@ The build bundles and minifies with esbuild into `dist/` with hashed asset names
 3. **Right after the deploy**, open the site, enter the admin email and the invite code, and create the admin password (at least 8 characters, stored as a scrypt hash, 30-day session). Do this before you share the link.
 4. Give the invite code to your teammates privately; each one creates a password the same way. Change it later with `npx convex env set INVITE_CODE <new code> --prod`.
 5. Forgot password: "Ask admin to reset", the admin approves in the app. **Only approve a reset after confirming directly with that person** (in person or by a call), never because of a chat message or email alone.
-6. The admin sees a **Settings** button in the top bar: login lock schedule and locked groups, exempt people, lock-screen text, a log of the last 20 saves, team-wide merit gifts with a notice, snowball-fight settings and the wish cards.
+6. The admin sees a **Settings** button in the top bar: team-wide merit gifts with a one-time notice, and an About section. The snowball fight runs with its built-in defaults, and each author can take down their own wish card from the wish board.
 
 ## 7. Task data sources
 

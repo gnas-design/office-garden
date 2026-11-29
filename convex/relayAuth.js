@@ -19,8 +19,8 @@ export const ticket = action({
   handler: async (ctx, { token }) => {
     const secret = process.env.RELAY_HMAC, aud = process.env.RELAY_AUD || 'relay';
     if (!secret) throw new ConvexError('Relay chưa bật vé');
-    const now = Date.now(), { name, cut } = await ctx.runQuery(internal.auth.whoami, { token, now });
-    const iat = Math.floor(now / 1000), exp = ticketExp(now, TTL_SEC, cut); // nhóm khoá theo giờ: hết hạn đúng lúc khung khoá kế bắt đầu
+    const now = Date.now(), { name } = await ctx.runQuery(internal.auth.whoami, { token, now });
+    const iat = Math.floor(now / 1000), exp = ticketExp(now, TTL_SEC);
     const body = 'w1.' + b64u(enc.encode(JSON.stringify({ n: name, aud, iat, exp })));
     const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
     return { ticket: `${body}.${b64u(await crypto.subtle.sign('HMAC', key, enc.encode(body)))}`, exp };

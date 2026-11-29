@@ -26,8 +26,8 @@ export const token = action({
   handler: async (ctx, { token }) => {
     const secret = process.env.PET_HMAC, aud = process.env.PET_AUD;
     if (!secret || !aud) throw new ConvexError('Vườn Pet chưa bật');
-    const now = Date.now(), { email, name, cut } = await ctx.runQuery(internal.auth.whoami, { token, now });
-    const e = normEmail(email), iat = Math.floor(now / 1000), exp = ticketExp(now, TTL_SEC, cut); // nhóm khoá theo giờ: hết hạn đúng lúc khung khoá kế bắt đầu
+    const now = Date.now(), { email, name } = await ctx.runQuery(internal.auth.whoami, { token, now });
+    const e = normEmail(email), iat = Math.floor(now / 1000), exp = ticketExp(now, TTL_SEC);
     const petToken = await sign('v1.', { e, n: name, m: teamMember(e) ? 1 : 0, a: isAdmin(e) ? 1 : 0, aud, iat, exp }, secret);
     const roster = await sign('r1.', { emails: rosterEmails(), aud, iat, exp: iat + ROSTER_TTL_SEC }, secret);
     return { petToken, roster, exp };

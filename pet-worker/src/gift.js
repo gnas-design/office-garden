@@ -3,8 +3,8 @@
 // 🎁 Quà 🪷 của admin cho cả đội + 📣 thông báo một lần (spec mục "Quà admin và thông báo").
 // KHÔNG migration: sổ `ledger` có sẵn (kind 'gift' mới, cột kind không có CHECK), thông báo nằm ở `kv` khoá 'notice'.
 // - POST /admin/gift { id, amount, exclude: [email], dryRun, emails?, names?, notice? } (chỉ admin):
-//   người nhận = roster Worker đang giữ (kv 'roster', Convex ký từ team.config.json: rule có name, role ≠ ignore, có email; gồm người đang khoá
-// đăng nhập, gồm admin trừ `exclude`. `emails` (tuỳ chọn, script sinh từ team.config.json) phải nằm trong roster.
+//   người nhận = roster Worker đang giữ (kv 'roster', Convex ký từ team.config.json: rule có name, role ≠ ignore, có email;
+// gồm admin) trừ `exclude`. `emails` (tuỳ chọn, script sinh từ team.config.json) phải nằm trong roster.
 //   Mỗi người đúng MỘT dòng sổ kind 'gift', ref 'gift:<id>:<email>' (UNIQUE (kind, ref)) ⇒ chạy lại không cộng đôi. Không câu nào đọc trần
 //   ngày / tuần (trần pet ở players.daily, trần hốt phân / top / week cộng theo kind riêng) ⇒ quà nằm ngoài mọi trần.
 //   Ghi: MỘT db.batch 3–4 câu cho cả đội (json_each), không phụ thuộc số người (D1 Free ≤ 50 câu / lần gọi).

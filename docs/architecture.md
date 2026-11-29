@@ -36,7 +36,7 @@ Two modes are chosen at build time by `CONVEX_URL` in `src/config.js`: with a UR
 | `src/karaoke/`, `src/gym/`, `src/pet/`, `src/farm/` | Karaoke VIP, gym, Pet Garden, Happy Farm |
 | `src/season/` | Seasonal content (Christmas outfits, music, paired outfits) |
 | `src/aha/`, `src/admin-settings.js`, `src/updates.js` | Assistant robot, admin settings, updates panel (lazy chunks) |
-| `convex/` | Schema, auth, board, sync, crons, chat, people, scores, fight, photos, splendor (+ bots), board games (`co`), shrine (`den`, `thay`), gym, quests, settings, top 3, relay / pet tickets (`relayAuth`, `petAuth`), http. `voice.js` is unused (voice was removed from the client) |
+| `convex/` | Schema, auth, board, sync, crons, chat, people, scores, fight, photos, splendor (+ bots), board games (`co`), shrine (`den`, `thay`), gym, quests, top 3, relay / pet tickets (`relayAuth`, `petAuth`), http. `voice.js` is unused (voice was removed from the client) |
 | `relay/` | Cloudflare Worker + Durable Object (`src/index.js`, `src/ticket.js`) |
 | `pet-worker/` | Cloudflare Worker, D1 migrations (`migrations/`), tests (`test/`) |
 | `server/` | Local server, task source adapters (`sources/`), normalization |

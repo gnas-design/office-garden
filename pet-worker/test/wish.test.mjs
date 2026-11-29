@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 SangLN
-// 🎐 Bảng Nguyện Vọng (src/wish.js): POST /wish, GET /wishes, GET /admin/wishes, POST /admin/wish-del trên D1 local (getPlatformProxy: workerd + SQLite thật).
+// 🎐 Bảng Nguyện Vọng (src/wish.js): POST /wish, GET /wishes, POST /wish-del trên D1 local (getPlatformProxy: workerd + SQLite thật).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -124,17 +124,11 @@ test('chặn tài khoản thử (403 test) và người ngoài (403 member)', as
   assert.equal((await call('ngoai@x.vn', 'POST', '/wish', { text: 'chào' }, { m: 0 })).status, 403);
 });
 
-test('admin: GET /admin/wishes có email (chỉ admin), xoá thẻ; người thường 403', async () => {
-  const u = await call(A, 'GET', '/admin/wishes'); assert.equal(u.status, 403);
-  const a = await call(ADMIN, 'GET', '/admin/wishes', null, { a: 1 });
-  assert.equal(a.status, 200); assert.ok(a.body.list.length >= 5); assert.ok(a.body.list.every((x) => x.email && x.email.includes('@')));
-  const k = a.body.list[0].k, owner = a.body.list[0].email, other = owner === A ? B : A;
-  const bad = await call(other, 'POST', '/admin/wish-del', { k }); assert.equal(bad.status, 403); assert.equal(bad.body.error, 'admin');
-  const bad2 = await call(other, 'POST', '/wish-del', { k }); assert.equal(bad2.status, 403); assert.equal(bad2.body.error, 'not-mine');
-  assert.equal((await call(ADMIN, 'POST', '/admin/wish-del', { k: "wish:'; DROP" }, { a: 1 })).status, 400);
-  const n0 = await count(), del = await call(ADMIN, 'POST', '/admin/wish-del', { k }, { a: 1 });
-  assert.equal(del.status, 200); assert.equal(del.body.gone, true); assert.equal(await count(), n0 - 2);
-  assert.ok(!(await list()).body.list.some((x) => x.k === k), 'thẻ đã xoá không còn trong GET /wishes');
+test('người khác gỡ thẻ không phải của mình qua POST /wish-del: 403 not-mine', async () => {
+  setNow(dayStart('2026-11-18') + 9 * H); tick();
+  const w = await wish('notmine-a@x.vn', 'Thẻ của người A'); assert.equal(w.status, 200);
+  const r = await call('notmine-b@x.vn', 'POST', '/wish-del', { k: w.body.wish.k }); assert.equal(r.status, 403); assert.equal(r.body.error, 'not-mine');
+  assert.equal((await call('notmine-a@x.vn', 'POST', '/wish-del', { k: w.body.wish.k })).body.gone, true);
 });
 
 test('GET /wishes trả tối đa WISH.list thẻ', async () => {

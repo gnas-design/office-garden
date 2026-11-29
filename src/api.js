@@ -41,7 +41,7 @@ function convexClient() {
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = 'vendor/convex.browser.js';
-    s.onload = () => resolve((client = guardBlocked(new window.convex.ConvexClient(CONVEX_URL))));
+    s.onload = () => resolve((client = new window.convex.ConvexClient(CONVEX_URL)));
     s.onerror = () => reject(new Error('Không tải được Convex client'));
     document.head.appendChild(s);
   });
@@ -105,86 +105,6 @@ function withRoster(data, roster) {
   return { ...data, members, guests };
 }
 const errText = (err) => String(err?.data ?? err?.message ?? err);
-// Tạm khoá đăng nhập (Convex lib/team.js isBlocked): server vẫn ném câu cũ "…chạm trần hôm nay…" (giữ để khỏi deploy Convex)
-// client nhận ra (BLOCK_RE) và chỉ cho người dùng thấy chữ "giờ vàng" (qua Aha), không bao giờ hiện câu "chạm trần".
-const BLOCK_RE = /chạm trần hôm nay|giờ vàng làm việc/i;
-const BLOCK_T1 = '⏰ Giờ vàng làm việc đã đến!';
-const vnHM = (t) => new Date(t + 7 * 3_600_000).toISOString().slice(11, 16); // "HH:MM" giờ VN, không giây
-// text: chữ chủ sản phẩm đặt ở trang cài đặt admin (auth:gate: chỉ thay đúng chuỗi `HH:MM`
-// bằng giờ mở (chưa biết giờ thì "sau giờ làm"); luôn hiện bằng textContent (bảo mật điểm 6), không bao giờ innerHTML.
-const blockT2 = (next, text = null) => {
-  const at = next != null ? vnHM(Date.now() + next) : null;
-  if (text) return at ? text.split('HH:MM').join(at) : text.split('lúc HH:MM').join('sau giờ làm').split('HH:MM').join('sau giờ làm');
-  return `Office Garden tạm nghỉ trong giờ làm việc, hẹn gặp bạn ${at ? `lúc ${at}` : 'sau giờ làm'} nhé.`;
-};
-// Gỡ sau 30/10: chỉ ngày VN 30/10 màn khoá thêm dòng nhắc trứng Píp (qua Aha).
-const BLOCK_T3 = (day = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10)) => (day === '2026-10-30' ? '🥚 Đừng quên 18:15 hôm nay có pet Píp xuất hiện nhé!' : '');
-const BLOCK_UI = `${BLOCK_T1} ${blockT2(null)}`; // một dòng cho màn đăng nhập / lỗi hàm
-// Mọi query / mutation / action: lỗi khoá thì đổi sang chữ mới (toast / ô lỗi nào cũng không còn "chạm trần") và, khi đang trong app, hiện màn khoá.
-function guardBlocked(c) {
-  for (const k of ['query', 'mutation', 'action']) {
-    const f = c[k].bind(c);
-    c[k] = (...a) => f(...a).catch((e) => {
-      if (!BLOCK_RE.test(errText(e))) throw e;
-      if (session) showBlocked(null, c);
-      throw Object.assign(new Error(BLOCK_UI), { data: BLOCK_UI });
-    });
-  }
-  return c;
-}
-// Màn khoá phủ hết app (cả tab đang mở khi Convex vừa deploy cờ khoá): ngắt relay, không thử đăng nhập lại; nút đổi tài khoản xoá phiên trên máy này.
-// g: kết quả auth:gate { next, text?, notice? } (hoặc null): next = ms tới lúc mở lại → tự tải lại trang lúc đó; text / notice = chữ chủ sản phẩm
-// đặt ở trang cài đặt admin (null / thiếu = chữ mặc định; notice '' = không có dòng nhắc).
-let blockedShown = false;
-// Đóng luôn ConvexClient: tab mở từ trước giờ khoá không còn nhận / chạy lại query suốt khung khoá; mở lại thì tải lại trang.
-// Chưa biết `next` (lỗi khoá tới từ hàm khác): hỏi auth:gate một lần để ghi đúng giờ hẹn rồi mới đóng client.
-function showBlocked(g = null, client = session?.client, day, demo = false) {
-  if (blockedShown) return; blockedShown = true;
-  try { session?.relay?.close(); } catch { /* bỏ qua */ }
-  const box = document.createElement('div');
-  box.className = 'gate'; box.style.zIndex = '9999';
-  box.innerHTML = `<div class="gate-card panel"><div class="brand"><span class="logo">◆</span>Office <em>Garden</em></div>
-    <p><b>${BLOCK_T1}</b></p><p data-when></p><p data-note hidden></p><button type="button" class="secondary" data-other>Đăng nhập tài khoản khác</button></div>`;
-  box.querySelector('[data-other]').onclick = () => { storage.clear(); location.reload(); };
-  document.body.appendChild(box);
-  const show = (r) => { // chữ chủ sản phẩm nhập: chỉ textContent
-    const note = typeof r?.notice === 'string' ? r.notice : BLOCK_T3(day), el = box.querySelector('[data-note]');
-    box.querySelector('[data-when]').textContent = blockT2(r?.next ?? null, typeof r?.text === 'string' ? r.text : null);
-    el.textContent = note; el.hidden = !note;
-    if (r?.next != null && !demo) setTimeout(() => location.reload(), Math.min(r.next + 3000, 2 ** 31 - 1));
-  };
-  const close = () => { try { client?.close()?.catch?.(() => {}); } catch { /* bỏ qua */ } };
-  const tok = session?.token || storage.get();
-  if (g?.next != null || !client || !tok) { show(g); close(); return; }
-  show(g);
-  client.mutation('auth:gate', { token: tok }).then((r) => { if (!r.open) show(r); }).catch(() => {}).finally(close);
-}
-// Khoá theo giờ VN: auth:gate là mutation (giờ thật, không cache), gọi lúc tải trang và tới mốc `next`; chỉ người
-// thuộc nhóm khoá mới có `next` (người khác 1 lần gọi lúc tải, không hẹn giờ). Tab ẩn lâu rồi hiện lại thì kiểm lại (≤ 1 lần / 5 phút).
-function watchGate(c, token, next) {
-  if (next == null) return;
-  let timer = 0, last = Date.now();
-  const check = () => { last = Date.now(); c.mutation('auth:gate', { token }).then((g) => (g.open ? arm(g.next) : showBlocked(g, c))).catch(() => arm(60_000)); }; // lỗi: thử lại sau 1 phút
-  const arm = (ms) => { clearTimeout(timer); if (ms != null) timer = setTimeout(check, Math.min(ms + 1500, 2 ** 31 - 1)); };
-  arm(next);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !blockedShown && Date.now() - last > 300_000) check(); });
-}
-// Cổng giờ lúc tải trang (mức 2: KHÔNG "mở khi lỗi")
-// - Convex bản cũ chưa có auth:gate → coi là mở (chưa có khoá theo giờ);
-// - lỗi khác → thử lại 3 lần (1 s, 2 s, 4 s); vẫn lỗi thì hỏi vé relay (máy chủ kiểm giờ thật, chỉ ném lỗi khoá với người đang trong giờ khoá) →
-//   lỗi khoá thì đóng; còn lại (người không bị khoá, relay chưa bật…) vẫn vào, rồi watchGate kiểm lại sau 30 s.
-async function gateCheck(c, token) {
-  for (let i = 0; i < 3; i++) {
-    try { return await c.mutation('auth:gate', { token }); } catch (e) {
-      const t = errText(e);
-      if (/could not find|not found/i.test(t) && /gate/.test(t)) return { open: true, next: null };
-      if (BLOCK_RE.test(t) || /chưa đăng nhập/i.test(t)) throw e;
-      await new Promise((r) => setTimeout(r, 1000 * 2 ** i));
-    }
-  }
-  try { await c.action('relayAuth:ticket', { token }); } catch (e) { if (BLOCK_RE.test(errText(e))) return { open: false, next: null }; }
-  return { open: true, next: null, retry: true };
-}
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 async function loadFromConvex(refresh) {
@@ -200,8 +120,6 @@ async function loadFromConvex(refresh) {
   for (;;) {
     if (!token) token = await login(c);
     try {
-      const gate = await gateCheck(c, token);
-      if (!gate.open) { showBlocked(gate, c); return new Promise(() => {}); } // trong giờ khoá: dừng tải app, tới giờ mở tự tải lại
       if (refresh) await c.action('sync:refresh', { token });
       let data = await fetchBoard(c, token);
       if (!data) {
@@ -214,16 +132,14 @@ async function loadFromConvex(refresh) {
       // relay: kênh realtime Cloudflare cho vị trí + game nhiều người (null nếu không cấu hình RELAY_URL).
       session = { client: c, token, me, relay: RELAY_URL ? createRelay({ url: RELAY_URL, token, getTicket: () => c.action('relayAuth:ticket', { token }) }) : null };
       if (!data) return sample('Convex chưa có dữ liệu');
-      watchGate(c, token, gate.retry ? 30_000 : gate.next); // cổng lỗi lúc tải: kiểm lại sau 30 s cho tới khi trả lời được
       data = withRoster(data, me.roster);
       // Realtime: Convex báo khi dữ liệu board đổi thật (version đổi) -> giao diện mời tải lại.
       // Chỉ theo dõi version (vài chục byte), không kéo cả board mỗi lần.
       c.onUpdate('board:version', { token }, (next) => {
         if (next && next !== data.version) window.dispatchEvent(new CustomEvent('board-updated'));
-      }, (err) => { if (BLOCK_RE.test(errText(err))) showBlocked(null, c); }); // deploy cờ khoá: query chạy lại và ném lỗi, tab đang mở hiện màn khoá
+      });
       return data;
     } catch (err) {
-      if (BLOCK_RE.test(errText(err))) { showBlocked(null, c); return new Promise(() => {}); } // tạm khoá: dừng tải app, giữ phiên để gỡ cờ là vào lại
       if (/chưa đăng nhập/i.test(errText(err))) { storage.clear(true); token = null; continue; }
       return sample(errText(err));
     }
@@ -283,7 +199,7 @@ function login(c, link = null) {
     let pendingPassword = ''; // mật khẩu mới vừa nhập, giữ trong bộ nhớ để tự đăng nhập khi admin duyệt
     let linkKind = 'signup', linkToken = '', linkMember = false, sentAt = 0, gen = 0;
     let selfDomain = false, emailLinks = false; // từ auth:status
-    const clean = (err) => (BLOCK_RE.test(errText(err)) ? BLOCK_UI : errText(err).replace(/^.*ConvexError:\s*/, ''));
+    const clean = (err) => errText(err).replace(/^.*ConvexError:\s*/, '');
     const done = (token) => { clearInterval(waitTimer); box.remove(); resolve(token); };
 
     const show = (step, error = '') => {
@@ -413,7 +329,6 @@ function login(c, link = null) {
             email = f.email.trim().toLowerCase();
             const st = await c.query('auth:status', { email });
             if (my !== gen) return;
-            if (st.blocked) return show('email', BLOCK_UI);
             if (!st.allowed) return show('email', 'Email này không có trong team (chỉ email công ty mới vào được).');
             name = st.name ?? '';
             inviteRequired = !!st.inviteRequired;
@@ -474,12 +389,3 @@ function login(c, link = null) {
   });
 }
 
-// Xem thử màn khoá (Aha 30/10: chủ sản phẩm là admin nên không thấy): CHỈ trên localhost, `?gatedemo=HH:MM[&day=YYYY-MM-DD]` dựng đúng màn khoá thật
-// với giờ hẹn mẫu (HH:MM giờ VN, qua nửa đêm thì là hôm sau). Không gọi máy chủ, không bỏ qua khoá thật; trên prod (tên miền khác) không làm gì.
-{ const q = new URLSearchParams(location.search), hm = /^(\d{2}):(\d{2})$/.exec(q.get('gatedemo') || '');
-  if (hm && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) setTimeout(() => {
-    const vn = Date.now() + 7 * 3_600_000, day0 = Math.floor(vn / 864e5) * 864e5;
-    let at = day0 + (+hm[1] * 60 + +hm[2]) * 60_000; if (at <= vn) at += 864e5;
-    const text = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? q.get('gatetext') : null; // demo chữ chủ sản phẩm đặt (kiểm textContent)
-    showBlocked({ next: at - vn, ...(text != null ? { text } : {}) }, null, q.get('day') || undefined, true); // demo: không hẹn tải lại
-  }, 1500); }

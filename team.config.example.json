@@ -4,8 +4,6 @@
   "allowedDomains": [],
   "selfSignupApproval": false,
   "blockedMailboxes": ["all", "hr", "marketing", "admin", "info", "contact", "support", "noreply", "no-reply", "hello", "team", "office", "sales"],
-  "blockedOffices": [],
-  "blockedRoles": [],
   "defaultRole": "dev",
   "maxTasks": 500,
   "onlyDeclared": true,

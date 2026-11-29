@@ -105,7 +105,7 @@ Seasonal content with its own timing: a Christmas season (14 Nov to 31 Dec) with
 A "What's new" panel reads a static `updates.json` with three tabs (New / Improved / Coming soon) and shows a one-time toast when there is something new.
 
 ### Admin settings page
-A Settings button visible only to admins: login lock schedule by day and time, locked groups, exempt people, lock-screen text, a log of the last 20 saves, team-wide merit gifts with a notice, snowball-fight settings and the wish cards. Takes effect immediately, no redeploy.
+A Settings button visible only to admins: send team-wide merit gifts with a one-time notice (preview first, each person receives a gift code only once), plus an About section with the license. Takes effect immediately, no redeploy.
 
 ## Performance
 

@@ -40,7 +40,7 @@ const E = await import(path.join(ROOT, 'convex/lib/coelo.js'));
 const C = await import(path.join(ROOT, 'convex/co.js'));
 const { vnDay } = await import(path.join(ROOT, 'convex/lib/gymcore.js'));
 function mkCtx() {
-  const T = { sessions: [], users: [], scores: [], coMatches: [], settings: [], settingsText: [] }, st = { reads: 0, writes: 0 }; let n = 0;
+  const T = { sessions: [], users: [], scores: [], coMatches: [] }, st = { reads: 0, writes: 0 }; let n = 0;
   for (const [tk, email, name] of [['ta', 'a@x.vn', 'Sang'], ['tb', 'b@x.vn', 'Kim'], ['tc', 'c@x.vn', 'Minh']]) { T.sessions.push({ _id: `s${tk}`, token: tk, email, name, expiresAt: Date.now() + 864e5 }); T.users.push({ _id: `u${tk}`, email, name, nameKey: name.toLowerCase() }); }
   const db = {
     query: (t) => ({ withIndex: (_i, f) => { const conds = []; const q = { eq: (k, v) => { conds.push((r) => r[k] === v); return q; }, gt: (k, v) => { conds.push((r) => r[k] > v); return q; } }; f?.(q);
@@ -120,7 +120,7 @@ const adv = (ms) => { fakeNow += ms; };
   const { ctx: c2, T: T2, st: s2 } = mkCtx(); let e2 = 1000, g2 = 0, ok2 = true; const io = [];
   for (let i = 0; i < 100; i++) { adv(21_000); const r0 = s2.reads, w0 = s2.writes, res = i % 2 ? 'w' : 'l'; const r = await C.botResultHandler(c2, { token: 'tc', game: 'caro', lv: 'kho', res, n: 30, ms: 200_000, clean: true });
     const d = (g2 < 10 ? 32 : 20) * (E.RES[res] - E.expect(e2, 1400)); e2 += d; g2++; if (Math.round(d) !== r.delta) ok2 = false; io.push([s2.reads - r0, s2.writes - w0]); }
-  ok(ok2 && T2.scores[0].g === 100 && Math.abs(T2.scores[0].score - e2) < 1e-6 && io.every(([r, w]) => r === 3 && w === 1), `một người 100 ván máy liền trong ngày: cả 100 ván tính Elo (Elo ${Math.round(e2)}), mỗi ván 3 đọc (phiên + settings khoá đăng nhập + điểm) + 1 ghi`);
+  ok(ok2 && T2.scores[0].g === 100 && Math.abs(T2.scores[0].score - e2) < 1e-6 && io.every(([r, w]) => r === 2 && w === 1), `một người 100 ván máy liền trong ngày: cả 100 ván tính Elo (Elo ${Math.round(e2)}), mỗi ván 2 đọc (phiên + điểm) + 1 ghi`);
   adv(21_000); ok(await throws(() => C.botResultHandler(c2, { token: 'tc', game: 'caro', lv: 'kho', res: 'w', n: 30, ms: 200_000, clean: true }).then(() => C.botResultHandler(c2, { token: 'tc', game: 'caro', lv: 'kho', res: 'w', n: 30, ms: 200_000, clean: true }))), 'vẫn chặn báo dồn < 20 s (chống đốt hạn mức)');
   adv(20_000); await C.pvpResultHandler(ctx, { token: 'ta', mid: 'tab001', game: 'vua', opp: 'Kim', res: 'w', n: 40, why: 'mate', ms: 300_000 });
   const tab2 = await C.pvpResultHandler(ctx, { token: 'ta', mid: 'tab001', game: 'vua', opp: 'Kim', res: 'w', n: 40, why: 'mate', ms: 300_000 }); ok(tab2.pending && T.coMatches.filter((m) => m.mid === 'tab001').length === 1, 'hai tab cùng tên báo cùng ván: tab thứ hai nhận lại dòng chờ, không tự khớp với chính mình, không ghi thêm');

@@ -18,9 +18,9 @@ import { BIKES, GEAR, UPGRADE_COST, UPGRADE_MAX, STAT_KEYS } from '../../src/mot
 import { statueStmts, cleanerStreak, restPay, restUntil, statuesView, resetStatueCache } from './statue.js'; // 🏆 tượng vàng ×7 + tạm gác xẻng (migration 0017)
 import { questGet, questClaim, questSnap, isQErr } from './quest.js'; // 📋 nhiệm vụ hằng ngày: GET /quest, POST /quest/claim (+200 🪷 khi đủ 7/7)
 import { farmReady, dungStmts, dungOn } from './farmDung.js';
-import { wishList, wishPost, wishDel, wishAdminList, wishAdminDel } from './wish.js'; // 🎐 Bảng Nguyện Vọng Thiên Cảnh Đài (kv 'wish:*', không migration)
+import { wishList, wishPost, wishDel } from './wish.js'; // 🎐 Bảng Nguyện Vọng Thiên Cảnh Đài (kv 'wish:*', không migration)
 import { adminGift, adminNotice, noticeFor } from './gift.js'; // 🎁 quà 🪷 admin cho cả đội + 📣 thông báo một lần (kv 'notice', kèm GET /quest)
-import { SNOW_ROUTES } from './snow.js'; // ⛄ Ném Tuyết: GET /snow/me, POST /snow/freeze (vé relay ký, +🪷), POST /admin/snow-cfg (backend 8e) // 🌾 dọn phân pet ⇒ phân pet Nông Trại (cùng batch /act)
+import { SNOW_ROUTES } from './snow.js'; // ⛄ Ném Tuyết: GET /snow/me, POST /snow/freeze (vé relay ký, +🪷) // 🌾 dọn phân pet ⇒ phân pet Nông Trại (cùng batch /act)
 
 const J = (s, d) => { try { return s ? JSON.parse(s) : d; } catch { return d; } };
 const GUARD = 'INSERT INTO txn_guard(ok) SELECT 0 WHERE changes() = 0';
@@ -987,12 +987,10 @@ const ROUTES = {
   'POST /week': (req, env, u, now, b) => { const p = parseWeek(b); if (!p) fail(400, 'bad'); return weekWrite(env.DB, u, p, now, env.TOP3_SECRET).then((r) => { if (r.gold) resetTop3Cache(); return r; }); },
   'POST /admin/week-settle': (req, env, u, now, b) => { if (!u.admin) fail(403, 'admin'); if (b?.only !== 'gym') fail(400, 'bad'); return top3GymOnly(env, now); }, // trao riêng danh hiệu Gym kỳ vừa chốt + 🪷 (idempotent)
   'POST /admin/top3-settle': (req, env, u, now, b) => { if (!u.admin) fail(403, 'admin'); return b?.backfill ? top3Backfill(env, now, true) : top3Settle(env, now); }, // chạy bù / chạy lại kỳ vừa chốt (idempotent)
-  // 🎐 Bảng Nguyện Vọng (src/wish.js): thẻ trong kv, không email trong thẻ; email người viết chỉ admin xem.
+  // 🎐 Bảng Nguyện Vọng (src/wish.js): thẻ trong kv, không email trong thẻ.
   'GET /wishes': (req, env, u, now) => wishList(env, u, new URL(req.url), now),
   'POST /wish': (req, env, u, now, b) => wishPost(env, u, b, now),
   'POST /wish-del': (req, env, u, now, b) => wishDel(env, u, b), // chủ thẻ tự gỡ (hoặc admin)
-  'GET /admin/wishes': (req, env, u) => wishAdminList(env, u),
-  'POST /admin/wish-del': (req, env, u, now, b) => wishAdminDel(env, u, b),
   ...SNOW_ROUTES,
 };
 

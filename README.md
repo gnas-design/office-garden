@@ -42,7 +42,7 @@ The demo runs entirely in your browser with sample data (made-up names): you wal
 - Games: Office Snake (snake2048), Fight Arena, Splendor, chess, xiangqi, caro, bingo (lô tô), a Christmas snowball fight (racing is in the code but under maintenance)
 - Karaoke VIP room, gym with a weekly boss, swimming pool
 - Pet Garden (pets, eggs, cleaning, merit points) and Happy Farm (crops, market, harvest, helper robot Win)
-- Daily quests, weekly titles, top-3 rankings, seasonal events, an in-app updates panel, an admin settings page
+- Daily quests, weekly titles, top-3 rankings, seasonal events, an in-app updates panel, an admin page for team-wide merit gifts
 - Low-end machine friendly: lazy-loaded chunks, draw-call and triangle budgets
 
 Full list with controls and rules: [docs/features.md](docs/features.md).

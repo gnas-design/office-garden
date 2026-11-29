@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 SangLN
-// ⛄ Ném Tuyết bước 2: vé relay ký + POST /snow/freeze (🪷), GET /snow/me, POST /admin/snow-cfg (backend 8e; nghiệm thu 9.9).
+// ⛄ Ném Tuyết bước 2: vé relay ký + POST /snow/freeze (🪷), GET /snow/me (backend 8e; nghiệm thu 9.9).
 // Worker trên D1 local (getPlatformProxy: workerd + SQLite thật). SNOW_SECRET ở đây là secret GIẢ chỉ dùng cho test.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -138,21 +138,12 @@ test('N4 / N5: tên trùng ⇒ ten-mo-ho; không rõ ⇒ khong-ro; người bị
   assert.equal(await bal(X), b0); assert.equal((await rows(X)).length, 0);
 });
 
-test('ngoài khung giờ / ngoài mùa / admin tắt ⇒ ngoai-gio; cài đặt admin kẹp (N8), chỉ admin', async () => {
+test('ngoài khung giờ / ngoài mùa ⇒ ngoai-gio; cấu hình mặc định', async () => {
   const X = 'p11@x.vn';
   setNow(at('2026-11-16', 10, 0)); assert.equal((await freeze(X, B)).body.error, 'ngoai-gio');
   assert.equal((await call(X, 'GET', '/snow/me')).body.open, false);
   setNow(at('2027-01-05', 12, 10)); assert.equal((await freeze(X, B)).body.error, 'ngoai-gio');
   assert.equal((await call(X, 'GET', '/snow/me')).body.season, false);
   setNow(at('2026-11-16', 12, 40));
-  assert.equal((await call(X, 'POST', '/admin/snow-cfg', { cfg: { lotus: 5 } })).status, 403);
-  let r = await call(X, 'POST', '/admin/snow-cfg', { cfg: { on: 1, lotus: 99, day: 50, pair: 9, slots: [[600, 660], [-5, 2000], 'x'] } }, { a: 1 });
-  assert.deepEqual(r.body.cfg, { on: 1, lotus: 3, day: 10, pair: 2, slots: [[600, 660]] }); // số ngoài 0–10 / 0–20 / 0–3 về mặc định, khung sai bị bỏ
-  assert.equal((await freeze(X, B)).body.error, 'ngoai-gio'); // 12:40 ngoài khung 10:00–11:00 mới
-  r = await call(X, 'POST', '/admin/snow-cfg', { cfg: { on: 1, lotus: 5, day: 1, pair: 1, slots: [[720, 810]] } }, { a: 1 });
-  const b0 = await bal(X), ok = await freeze(X, B); assert.equal(ok.body.lotus, 5); assert.equal(ok.body.cap, true); assert.equal(await bal(X), b0 + 5);
-  await call(X, 'POST', '/admin/snow-cfg', { cfg: { on: 0 } }, { a: 1 });
-  tick(); assert.equal((await freeze(X, D)).body.error, 'ngoai-gio');
-  await call(X, 'POST', '/admin/snow-cfg', { cfg: {} }, { a: 1 }); // về mặc định
   assert.deepEqual((await call(X, 'GET', '/snow/me')).body.cfg.slots, [[720, 810], [1050, 1170]]);
 });

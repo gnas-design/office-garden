@@ -107,7 +107,7 @@ const TX = await import(path.join(ROOT, 'convex/lib/thaytext.js'));
 const { vnDay } = await import(path.join(ROOT, 'convex/lib/gymcore.js'));
 const ADMIN = JSON.parse(src('team.config.json')).admins[0];
 const mkCtx = () => {
-  const Tb = { sessions: [{ _id: 's1', token: 'tkA', email: 'qa-a@example.com', name: 'QA A', expiresAt: Date.now() + 864e6 }, { _id: 's2', token: 'tkB', email: 'qa-b@example.com', name: 'QA B', expiresAt: Date.now() + 864e6 }, { _id: 's3', token: 'tkAd', email: ADMIN, name: 'chủ sản phẩm', expiresAt: Date.now() + 864e6 }], thayThanks: [], settings: [], settingsText: [] };
+  const Tb = { sessions: [{ _id: 's1', token: 'tkA', email: 'qa-a@example.com', name: 'QA A', expiresAt: Date.now() + 864e6 }, { _id: 's2', token: 'tkB', email: 'qa-b@example.com', name: 'QA B', expiresAt: Date.now() + 864e6 }, { _id: 's3', token: 'tkAd', email: ADMIN, name: 'chủ sản phẩm', expiresAt: Date.now() + 864e6 }], thayThanks: [] };
   const st = { reads: 0, writes: 0, take: null, collect: 0 }; let n = 0;
   const q = (t) => { const mk = (eqs) => { const rows = () => { st.reads++; return Tb[t].filter((r) => eqs.every(([k, v]) => r[k] === v)); };
     return { unique: async () => { const r = rows(); if (r.length > 1) throw new Error('unique: nhiều dòng'); return r[0] ?? null; }, first: async () => rows()[0] ?? null, take: async (k) => { st.take = k; return rows().slice(0, k); }, collect: async () => { st.collect++; return rows(); } }; };

@@ -4283,7 +4283,7 @@ if (session) {
         goMine: () => { if (busyInGame()) return; loadFarm().then((f) => f?.lookMine()); } });
     }).catch((e) => console.warn('[farm-note]', e)), 8000); }
     $('#mePool').onclick = () => { if (busyInGame()) return; me.autoTarget = { x: rooms.poolEntry.x, z: rooms.poolEntry.z, rot: 0 }; focusOn(rooms.pool.center, 1.8, true); };
- // Admin: ⚙️ Cài đặt khoá đăng nhập, chunk lười src/admin-settings.js. Máy chủ tự kiểm quyền.
+ // Admin: ⚙️ Cài đặt (quà Công Đức cả đội), chunk lười src/admin-settings.js. Máy chủ tự kiểm quyền.
     if (session.me.isAdmin && $('#meAdmin')) { $('#meAdmin').hidden = false; $('#meAdmin').onclick = () => import('./admin-settings.js').then((m) => m.openAdminSettings(session)).catch((e) => alert(`Không mở được cài đặt: ${e?.message || e}`)); }
     // Admin: bảng yêu cầu đặt lại mật khẩu đang chờ (realtime), duyệt một chạm.
     if (session.me.isAdmin) {
