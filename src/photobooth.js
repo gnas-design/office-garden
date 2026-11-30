@@ -180,7 +180,7 @@ const FRAMES = {
     label: 'Kem cherry', swatch: '#fff1e0', bg: '#fff1e0', fg: '#9f1239', sub: '#be123c',
     after(g, L, spots) { spots(7, 5).forEach(([x, y, k]) => em(g, ['🍒', '🎀', '🍓'][k % 3], x, y)); },
   },
- // 💞 Khung Đồ đôi Noel: chỉ hiện (và tự chọn) khi lúc mở buồng mình đang đứng ≤ 2 m cạnh người mặc bộ đôi (main.js → xm-doi.js partner); không lưu lựa chọn.
+  // 💞 Khung Đồ đôi Noel: chỉ hiện (và tự chọn) khi lúc mở buồng mình đang đứng ≤ 2 m cạnh người mặc bộ đôi (main.js → xm-doi.js partner); không lưu lựa chọn.
   doidoi: {
     label: 'Đồ đôi 💞', duo: true, today: '💞', swatch: 'linear-gradient(135deg,#fbcfe8,#f472b6)', bg: '#ffe4ef', fg: '#be185d', sub: '#db2777',
     get cap() { return duoWith ? `💞 Đồ đôi cùng ${duoWith}` : '💞 Đồ đôi Noel'; },
@@ -191,7 +191,7 @@ const FRAMES = {
       spots(6, 31).forEach(([x, y, k]) => heart(g, x, y, 7 + (k % 3) * 2, ['#ff4d8d', '#ffffff', '#fb7185'][k % 3]));
     },
   },
- // 🎄 8 khung Noel (concept Noel, mockup 14c; xm: true): chỉ hiện trong mùa XM_SEASON (xmSeason, cùng cổng cửa hàng / nhạc Noel)
+  // 🎄 8 khung Noel (concept Noel, mockup 14c; xm: true): chỉ hiện trong mùa XM_SEASON (xmSeason, cùng cổng cửa hàng / nhạc Noel)
   // lên trước khung thường + chip "🎄 Noel". Nền đêm tuyết #0f2a44 → #1d4e7a trừ khung gỗ / băng giá / thiệp đỏ.
   xm1: { label: 'Tuyết + thông', xm: true, today: '🎄', swatch: `linear-gradient(180deg,${XC.night},${XC.night2})`, fg: '#ffffff', sub: XC.goldL, bgPaint: nightBg,
     after(g, L) { snowDots(g, L, 11, 70); footPines(g, L); dayCaption(g, L, 'Merry Christmas 🎄', XC.gold); } },
@@ -466,7 +466,7 @@ export function createPhotobooth({ client, token, me, onHung, onFlash, onAlbum, 
     return [Math.min(ovW - 10, Math.max(10, st.u * ovW + lx * c - ly * sn)), Math.min(ovH - 10, Math.max(10, st.v * ovH + lx * sn + ly * c))];
   };
   const xHit = (e) => { if (!hov) return false; const r = ovTop.getBoundingClientRect(), [x, y] = xPos(hov); return Math.hypot(e.clientX - r.left - x, e.clientY - r.top - y) <= 11; };
- // Sơ đồ ô NGOÀI camera (bỏ lưới số phủ lên hình camera, rối mặt khi chụp): hàng cao 44 px dưới camera, sơ đồ thu nhỏ đúng tỉ lệ
+  // Sơ đồ ô NGOÀI camera (bỏ lưới số phủ lên hình camera, rối mặt khi chụp): hàng cao 44 px dưới camera, sơ đồ thu nhỏ đúng tỉ lệ
   // kiểu đang chọn (hoặc đang rê thẻ Kiểu), ô sắp chụp hồng, ô đã chụp xám có ✓, lúc chụp ô hiện tại nhún 1 Hz; chữ trạng thái; chip khung · màu bên phải.
   let mapShot = -1, mapDone = 0; // tấm đang chụp (−1: chưa chụp), số tấm đã xong
   function drawGrid() {

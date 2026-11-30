@@ -93,7 +93,7 @@ export function openLobby(o) {
   }
   const tick = setInterval(() => draw(false), 1000);
   const offs = [relay?.onPeople?.(() => draw(false)), relay?.onStatus?.((up) => { watching = false; if (up) watch(true); draw(true); })]; // nối lại relay: kênh watch mất phía relay, bật lại (1 tin)
- // 🏆 Xếp hạng (cửa sổ chung src/xephang.js) đang mở: Esc đóng lớp trên cùng trước, lần sau mới đóng sảnh
+  // 🏆 Xếp hạng (cửa sổ chung src/xephang.js) đang mở: Esc đóng lớp trên cùng trước, lần sau mới đóng sảnh
   function onKey(e) { if (closed || game || document.querySelector('.xh-back')) return; e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === ' ') e.preventDefault(); }
   addEventListener('keydown', onKey, true);
   function close() {

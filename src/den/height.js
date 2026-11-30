@@ -12,7 +12,7 @@ const LIP = 0.5; // mép cỏ trang trí quanh đảo (không đi)
 
 export function denGeo(G) {
   const ox = G.x1, oz = G.z1;
- // Khu to ra ("cái đền ko cần phải to, cái zone to là được rồi"): nới sang tây 43 m (phía tây Vườn Pet đang trống), xuống nam 33 m
+  // Khu to ra ("cái đền ko cần phải to, cái zone to là được rồi"): nới sang tây 43 m (phía tây Vườn Pet đang trống), xuống nam 33 m
   const box = { x0: G.x1 - 75, x1: G.x1, z0: G.z1 + 0.3, z1: G.z1 + 73.3 };
   const I = (k, x, z, rx, rz, y, name) => ({ k, x: ox + x, z: oz + z, rx, rz, y, name });
   const main = I('main', -30, 35, 22, 21, 10.5, 'Chính Đài'); // 44 × 42 m (≈ 4,7 lần đảo cũ), đền giữ cỡ cũ, phía đông là bãi cỏ chạy nhảy
@@ -90,7 +90,7 @@ export function denGeo(G) {
   // Nav ngoài khu: dải rào giữa vườn và khu (z garden.z1 → box.z0) chặn trừ khe cổng; khu nới sang tây vườn nên dải rào chạy tới hết khu
   const fenceBlocks = () => [[Math.min(G.x0, box.x0) - 2, gate.x - gate.hw, G.z1, box.z0], [gate.x + gate.hw, G.x1 + 0.3, G.z1, box.z0]];
 
- // Thang cuốn = phiến chạy, người đứng yên trên phiến ("thang di chuyển, người đứng yên, thang đưa người đi").
+  // Thang cuốn = phiến chạy, người đứng yên trên phiến ("thang di chuyển, người đứng yên, thang đưa người đi").
   // slabS: quãng s (dọc làn) của phiến i lúc T giây (Date.now()/1000, đồng hồ chung, không quấn giờ) — index.js vẽ phiến bằng đúng hàm này.
   const slabU = (ln, i, T) => (((i * ln.sB) / DEN_SLABS + ln.v * T) % ln.sB + ln.sB) % ln.sB; // quãng đã chạy từ đầu làn (theo chiều chạy)
   const slabS = (ln, i, T) => { const u = slabU(ln, i, T); return ln.dir > 0 ? u : ln.sB - u; };
@@ -145,7 +145,7 @@ export function denGeo(G) {
     }
     return null;
   }
- // Pet bay (Píp) / Aha trợ lý theo ĐỘ CAO chủ ("pet và aha trợ lý bị lỗi khi di chuyển vào đảo"). Hàm thuần, thêm cuối file, không đổi toạ độ đảo
+  // Pet bay (Píp) / Aha trợ lý theo ĐỘ CAO chủ ("pet và aha trợ lý bị lỗi khi di chuyển vào đảo"). Hàm thuần, thêm cuối file, không đổi toạ độ đảo
   // baseY = mặt đi dưới chân chủ (0 ngoài khu; đảo / cầu / phiến thang trong khu); Píp (src/season/bip.js) và Aha (src/aha/index.js) cộng offset riêng lên baseY và tự lerp. 0 tin mạng.
   const baseY = (x, z) => (near(x, z) ? denY(x, z) : 0);
   return { box, isl, main, bridges, bridgeY, pad, gate, lanes, up, dn, laneY, at: (ln, s) => at(null, ln, s), proj, denOn, denY, blocked, fenceBlocks, slabS, inRide, board, ridePos, offDir, route, region, pick, inBox, near, baseY };

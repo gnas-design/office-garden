@@ -73,7 +73,7 @@ export function createSplendor({ client, token, me, table, lockWalk, teleport, p
   const trackName = () => (spm && music.enabled && game.doc?.status === 'playing' ? spm.current() : null);
   let lastCardClick = { id: null, t: 0 };
   let overlay = null, sel = { gems: [], card: null, deckTier: null }, discard = null, toast = '', lb = { top: [], recent: [] };
- // Bố cục điện thoại / bảng dọc của trang riêng (7.16): splendorPage.js đặt lớp trên <html> (spl-pp / spl-tp / spl-pl / spl-tl).
+  // Bố cục điện thoại / bảng dọc của trang riêng (7.16): splendorPage.js đặt lớp trên <html> (spl-pp / spl-tp / spl-pl / spl-tl).
   // lay.b = khối người chơi gọn + đồng hồ cạnh kho đá (pp, tp, pl); lay.m = thẻ gọn không tranh (pp, pl). Bảng phủ văn phòng và ≥ 1280: không lớp nào.
   const lay = { b: false, m: false };
   const readLay = () => { const c = page ? document.documentElement.classList : null; lay.m = !!c && (c.contains('spl-pp') || c.contains('spl-pl')); lay.b = lay.m || (!!c && c.contains('spl-tp')); };
@@ -131,7 +131,7 @@ export function createSplendor({ client, token, me, table, lockWalk, teleport, p
   promptObj.position.set(0, 2.2, 0);
   promptObj.visible = false;
   table.add(promptObj);
- // Nhãn trên bàn CHỈ khi bàn có hoạt động (Bảng Game vòng 1): "💎 Chờ người chơi n/4" (sảnh có người) hoặc điểm ván đang chơi.
+  // Nhãn trên bàn CHỈ khi bàn có hoạt động (Bảng Game vòng 1): "💎 Chờ người chơi n/4" (sảnh có người) hoặc điểm ván đang chơi.
   // Bàn trống / ván xong: không nhãn. Không hiện Elo ở trạng thái nào (người đứng đầu tuần nằm ở Góc Vinh Danh, src/vinhdanh.js).
   // Dữ liệu từ đăng ký sẵn có: splendor:get (đứng gần / đang chơi) hoặc tóm tắt splendor:label; không thêm đọc Convex.
   const board = document.createElement('div');
@@ -170,7 +170,7 @@ export function createSplendor({ client, token, me, table, lockWalk, teleport, p
     lockWalk(true);
     openOverlay();
   }
- // Trang riêng chế độ xem: đã bấm "Thôi xem" thì không tự mở lại bảng ở lần splendor:get kế tiếp; bấm "👀 Xem bàn" mới mở.
+  // Trang riêng chế độ xem: đã bấm "Thôi xem" thì không tự mở lại bảng ở lần splendor:get kế tiếp; bấm "👀 Xem bàn" mới mở.
   function stopWatching() {
     if (page === 'watch') game.watchStopped = true;
     game.active = game.watching = false;
@@ -312,10 +312,10 @@ export function createSplendor({ client, token, me, table, lockWalk, teleport, p
   document.addEventListener('visibilitychange', () => { if (!document.hidden) turnAlert(false); });
 
   // ---- Nước giữ / mua thẻ / lấy đá: thẻ, đá bay tới khung người đi + khung nháy viền (src/splendorDiff.js suy ra nước đi từ 2 doc) ----
- // KHÔNG có dòng báo / toast / chữ "+n" (rối, chưa ẩn kịp); quý tộc ghé giữ như cũ (tiếng + nhật ký).
+  // KHÔNG có dòng báo / toast / chữ "+n" (rối, chưa ẩn kịp); quý tộc ghé giữ như cũ (tiếng + nhật ký).
   // Lấy đá: từng viên bay từ ngân hàng sang túi (0,1 s + 0,22 s / viên, bay 0,8 s), số ngân hàng giảm khi viên rời, ô đá nảy khi tới,
   // khung nháy 1,3–2,3 s. Trả đá thừa (> 10) giữ kiểu token bay cũ.
- // Nhịp chung ANIM_MS = 3 s, mọi mốc tính theo tỉ lệ nên đổi một chỗ: nhấc thẻ 0–0,3 s; bay 0,3–0,9 s; lật / vào ô
+  // Nhịp chung ANIM_MS = 3 s, mọi mốc tính theo tỉ lệ nên đổi một chỗ: nhấc thẻ 0–0,3 s; bay 0,3–0,9 s; lật / vào ô
   // 0,9–1,25 s; đá bay 0,3–1,2 s; khung nháy 1,2–2,3 s; thẻ mới vào hàng mở 1,25–1,7 s; hết hiệu ứng ở 3,0 s.
   // Giữ: thẻ hàng mở hiện MẶT khi bay rồi lật úp lúc đáp vào ô Giữ (của mình thì giữ mặt); từ chồng: lá úp. Luật ẩn thẻ giữ không đổi.
   // Mua: thẻ bay MẶT NGỬA vào ô thưởng (bonus) đúng màu của người mua rồi tan vào đó; mua thẻ đang giữ: lá úp lật mặt ở ô Giữ rồi bay.
@@ -629,7 +629,7 @@ export function createSplendor({ client, token, me, table, lockWalk, teleport, p
   const tokensHTML = (t, withGold = true) => [...COLORS, ...(withGold ? ['gold'] : [])].filter((c) => t[c]).map((c) => gem(c, t[c])).join('') || '<span class="muted">—</span>';
 
 
- // Bảng kết quả: ván có người thật lấy hạng + Elo từ lịch sử (dòng mới nhất, xem); ván có bot không tính Elo.
+  // Bảng kết quả: ván có người thật lấy hạng + Elo từ lịch sử (dòng mới nhất, xem); ván có bot không tính Elo.
   function resultRows(list, withBots) {
     const g = withBots ? { players: list.filter((p) => !p.left).map((p, i) => ({ ...p, place: i + 1, noElo: true })) } : lb.recent[0];
     const quitNames = new Set(list.filter((p) => p.left).map((p) => p.name)); // người rời giữa ván vẫn tính Elo (xếp cuối)
@@ -704,7 +704,7 @@ export function createSplendor({ client, token, me, table, lockWalk, teleport, p
   }
   function lobbyTabsHTML() {
     const stats = myStats();
- // Thẻ "🏆 Xếp hạng" trong sảnh gỡ 06/11 (chủ sản phẩm "dồn về 1 nơi"): bảng Elo ở cửa sổ 🏆 Xếp hạng chung (nút "🏆 Xem bảng", src/xephang.js mục Splendor).
+    // Thẻ "🏆 Xếp hạng" trong sảnh gỡ 06/11 (chủ sản phẩm "dồn về 1 nơi"): bảng Elo ở cửa sổ 🏆 Xếp hạng chung (nút "🏆 Xem bảng", src/xephang.js mục Splendor).
     const tab = ['recent', 'rules'].includes(lobbyTab) ? lobbyTab : stats?.games ? 'recent' : 'rules';
     let body;
     if (tab === 'recent') {

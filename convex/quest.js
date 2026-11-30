@@ -18,7 +18,7 @@ export const mine = query({
   handler: async (ctx, { token, prev }) => {
     const now = Date.now(), user = await requireUser(ctx, token), d = vnDay(now);
     const out = { day: dayStr(d), done: await doneFor(ctx, user.email, user.name, d) };
- // prev: thêm hôm qua khi còn trước 12:00 VN (nhận bù). Máy chỉ xin khi Worker báo hôm qua đã đủ việc W và chưa nhận.
+    // prev: thêm hôm qua khi còn trước 12:00 VN (nhận bù). Máy chỉ xin khi Worker báo hôm qua đã đủ việc W và chưa nhận.
     if (prev && new Date(now + 7 * 3_600_000).getUTCHours() < 12) out.prev = { day: dayStr(d - 1), done: await doneFor(ctx, user.email, user.name, d - 1) };
     return out;
   },

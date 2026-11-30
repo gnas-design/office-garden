@@ -48,12 +48,12 @@ export const NET = {
   rejoinWaitS: 3,       // rớt relay rồi nối lại: chờ bàn cũ trả lời tối đa 3 s (A2)
   tableCap: 8,          // trần cứng cả bàn (tin gửi lên / giây, mọi người cộng lại), chủ trận tự giảm nhịp khi bàn đông (28/10)
   angleStep: (Math.PI * 2) / 45, // 8° (chỉ còn dùng để nhận tin điều khiển bản cũ)
- // Nối thẳng (WebRTC, p2p.js): tin đi thẳng không tốn hạn mức relay nên nhịp cao hơn nhiều.
+  // Nối thẳng (WebRTC, p2p.js): tin đi thẳng không tốn hạn mức relay nên nhịp cao hơn nhiều.
   p2pHz: 10, needGatherS: 0.15,            // chủ bàn → người nối thẳng: tick 10 lần / s (kênh chắc chắn)
   p2pCtlGapS: 0.1, p2pCtlErr: 0.4, p2pIdleS: 1, p2pClaimS: 0.15, // máy khách nối thẳng: điều khiển khi lệch > 0,4 đơn vị, cách ≥ 0,1 s, nhịp tim 1 s, xin ăn gửi sau ≤ 0,15 s
   p2pDMin: 0.12,        // độ trễ vẽ tối thiểu khi nhận tick 10 Hz (relay: INTERP.dMin 0,35)
   directHoldS: 1.2,     // máy khách bỏ tick relay của chủ khi đã có tick nối thẳng trong 1,2 s gần nhất
- // Bầu chủ bàn theo máy khoẻ (thiết kế WebRTC): điểm Q 0–100 = khung hình (p95, 0–50) + mạng (RTT trung vị, 0–50), tab ẩn = 0, chủ +10.
+  // Bầu chủ bàn theo máy khoẻ (thiết kế WebRTC): điểm Q 0–100 = khung hình (p95, 0–50) + mạng (RTT trung vị, 0–50), tab ẩn = 0, chủ +10.
   // Máy khách gửi Q kèm tin điều khiển (không thêm tin). Bàn mở 10 s thì bầu một lần (Q cao nhất); giữa ván chỉ đổi khi ứng viên ≥ Q chủ + 25 liên tục 15 s,
   // hoặc chủ Q = 0 liên tục 10 s; tối đa 1 lần / 60 s. Chuyển giao: keyframe mang `ho` = người nhận, người đó tiếp quản ngay (kỷ + 1), chủ cũ thành máy khách.
   qEveryS: 5, electAtS: 10, electGap: 25, electHoldS: 15, electZeroS: 10, electMinS: 60, qStaleS: 12,
@@ -103,7 +103,7 @@ export function createTable({ relay = null, name, best = 0, rnd = Math.random, n
   const netOk = () => !!relay && relay.connected && relay.has('snake') && !(relay.budget >= BUDGET.block) && !relay.saving; // từ 85 % mọi bàn chuyển NGAY sang chơi với bot (28/10, trước 70 %)
   const level = () => (relay ? budgetLevel(relay) : 0);
   const blockNew = () => !!relay && Number.isFinite(relay.budget) && relay.budget >= BUDGET.snakeBot; // ≥ 80 % hạn mức ngày: không mở / vào bàn nhiều người mới, bàn đang chạy chơi nốt ván rồi sang bot (28/10, trước 60 %)
- // Ngân sách theo giờ (budget.js HOUR_PLAN): chủ bàn đếm tin của bàn trong giờ (hb.n: tin mình gửi + tin nhận); quá phần của giờ thì bàn "tiết kiệm" tới hết giờ
+  // Ngân sách theo giờ (budget.js HOUR_PLAN): chủ bàn đếm tin của bàn trong giờ (hb.n: tin mình gửi + tin nhận); quá phần của giờ thì bàn "tiết kiệm" tới hết giờ
   // tick 1/s, tối đa 4 người thật, máy khách gửi điều khiển thưa như relay ≥ 70 %. Số đếm đi kèm keyframe (`bh`) để chủ mới đếm tiếp; cờ `eco` trong mọi tin trạng thái.
   let hb = { key: null, b0: null, n: 0, eco: false }, hbCarry = null, ecoC = false, parked = false, firstHour = true;
   const hourKey = () => Math.floor(now() / 3_600_000);
@@ -271,7 +271,7 @@ export function createTable({ relay = null, name, best = 0, rnd = Math.random, n
     uiEvents.push({ type: 'net', what: relay && !relay.connected ? 'offline' : 'solo' });
   }
 
- // ---------------- nối lại bàn (A2) ----------------
+  // ---------------- nối lại bàn (A2) ----------------
   // Rớt relay (mạng chập chờn, máy ngủ…) thì chơi tiếp một mình với bot (goSolo / clientToSolo). Relay nối lại: relay mới không nhớ `watch` cũ, nên gửi lại `watch` + `hi`
   // (jt cũ) rồi chờ tối đa NET.rejoinWaitS: chủ bàn cũ còn giữ rắn mình (rớt < NET.leaveGraceS) thì vào lại với rắn đó; đã bỏ thì cho rắn mới (như hồi sinh).
   // Bàn đủ 6 người: chơi tiếp với bot, tắt `watch`; không có bàn nào trả lời: chơi tiếp với bot, giữ `watch` để người khác vào gặp mình. Mỗi trường hợp một dòng thông báo.
@@ -457,7 +457,7 @@ export function createTable({ relay = null, name, best = 0, rnd = Math.random, n
     else { s.corr = { dx: rx - s.x, dy: ry - s.y, left: 1, dur: Math.min(NET.corrMaxS, Math.max(0.2, err / NET.corrSpeed)) }; }
     const da = a - s.angle - TWO_PI * Math.round((a - s.angle) / TWO_PI); s.angle += da * 0.7; // không vòng lặp (S1)
   }
- // Mỗi người tối đa 1 keyframe đích danh / giây (hi / need liên tục ép chủ bàn gửi tin to, chạm trần relay theo tên).
+  // Mỗi người tối đa 1 keyframe đích danh / giây (hi / need liên tục ép chủ bàn gửi tin to, chạm trần relay theo tên).
   const kfAt = new Map(), needQ = new Set(); let needQAt = 0;
   const kfOk = (n) => { if (time - (kfAt.get(n) ?? -9) < 1) return false; kfAt.set(n, time); if (kfAt.size > 50) kfAt.clear(); return true; };
   function onHi(from, d) {

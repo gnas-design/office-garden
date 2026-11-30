@@ -16,6 +16,6 @@ export function createDenSound() {
     bop: () => { note(150, { dur: 0.12, vol: 0.22, type: 'sine', attack: 0.004 }); hiss({ dur: 0.05, vol: 0.08, type: 'lowpass', f: 600, attack: 0.002 }); }, // 👣 bàn chân nảy trên thẻ Hôm nay (khu-den 19.2): "bộp" nhỏ, trầm
   };
   const play = (name, ...a) => { if (!ok()) return; try { S[name](...a); } catch { /* AudioContext lỗi: bỏ qua */ } };
- // Nền gió / nước khu đền BỎ HẲN (nghe như gió thổi, khó chịu): không tạo node nhiễu nào. Chỉ còn âm sự kiện.
+  // Nền gió / nước khu đền BỎ HẲN (nghe như gió thổi, khó chịu): không tạo node nhiễu nào. Chỉ còn âm sự kiện.
   return { play };
 }

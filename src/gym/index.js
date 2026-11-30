@@ -97,7 +97,7 @@ export function mountGym(ctx) {
   function openCardOrPlan() { if (ctx.openGymCard) ctx.openGymCard(); else { hud.card.hidden = false; drawCard(true); } } // thẻ gym (card.js của khối A) nếu main gắn; chưa có thì mở thẻ giáo án
   const seatsOf = (q) => seats.filter((s) => !s.boss && q.seat.includes(s.pose)); // chỗ đứng bao Boss chung (boss.js) không thuộc trạm giáo án
   const standOf = (s) => ({ x: s.x - Math.sin(s.rot || 0) * 1.2, z: s.z - Math.cos(s.rot || 0) * 1.2 }); // chỗ đứng trước bục / chân cầu nhảy (lùi 1,2 m)
- // Bấm trạm trong thẻ: chạy ×2,5 theo A* tới máy trống gần nhất, tới nơi tự ngồi + hộp ▶; ngoài gym > 25 m thì lướt tới cửa gym trước.
+  // Bấm trạm trong thẻ: chạy ×2,5 theo A* tới máy trống gần nhất, tới nơi tự ngồi + hộp ▶; ngoài gym > 25 m thì lướt tới cửa gym trước.
   function goStation(type) {
     const q = rowsOf().find((x) => x.type === type), m = me(); if (!q || !m || ctx.busy() || run) return;
     const p = m.ch.root.position, list = seatsOf(q).filter((s) => !ctx.seatTaken(s)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z));
@@ -125,7 +125,7 @@ export function mountGym(ctx) {
   // ---- Hộp "Làm nhiệm vụ" ----
   let run = null, lastSitKey = '', pending = null, choiceFor = null, choiceGo = null, starting = false;
   const planQuestFor = (pose) => rowsOf().find((q) => q.seat.includes(pose));
- // Tập tự do ("Tập tự do"): máy / hồ ngoài giáo án chơi được, dạng xoay theo ngày trong các dạng của đúng máy; free: không lượt, không điểm, 0 Convex.
+  // Tập tự do ("Tập tự do"): máy / hồ ngoài giáo án chơi được, dạng xoay theo ngày trong các dạng của đúng máy; free: không lượt, không điểm, 0 Convex.
   const freeQ = (pose) => { const t = typeOfPose(pose), l = QUESTS[t] || [], ix = [...l.keys()].filter((i) => l[i].seat.includes(pose) && !l[i].legDayOnly), v = ix[plan.dayNo % ix.length]; return v == null ? null : { ...l[v], type: t, v, free: 1 }; };
   function offerChoice(q, onGo, onFree) {
     const pr = S.progress(); choiceFor = q; choiceGo = onGo; loadSt(q); // bắt đầu tải chunk trạm ngay khi hiện hộp ▶
@@ -189,10 +189,10 @@ export function mountGym(ctx) {
   // API cho chunk trạm (st/*.js).
   const api = (q) => ({ THREE, scene, rooms, P, q, me, sendPos: () => ctx.sendPos(), day: () => S.todayPlan().day, stage: () => run?.st, sfx: (n, a) => gsfx(SFX[n] || n, a),
     coachWarn: (k, sec) => coach.say(L.warn[k], { force: true, sec }), labelsNear: (on) => labelsNear(on),
- // Hiệu ứng lực (boxing v3): rung camera px trong ms + zoom giật (phần), hạt emoji dự phòng quanh chân / thân.
+    // Hiệu ứng lực (boxing v3): rung camera px trong ms + zoom giật (phần), hạt emoji dự phòng quanh chân / thân.
     shake: (px, ms, zk = 0) => { if (run) run.shake = { px, until: performance.now() + ms, zk, ms }; },
     burst: (ch, n, up = 0.5) => burst(ch, n, up) });
- // Trước lượt thật ("không hiểu gì luôn"): màn CÁCH CHƠI (lần đầu mỗi dạng: đủ, chờ "Hiểu rồi" / 5 s; lần sau: gọn 2,5 s + "Xem lại")
+  // Trước lượt thật ("không hiểu gì luôn"): màn CÁCH CHƠI (lần đầu mỗi dạng: đủ, chờ "Hiểu rồi" / 5 s; lần sau: gọn 2,5 s + "Xem lại")
   // lần đầu thêm TẬP THỬ 9 s (không tính lượt, không fail, có phản hồi), rồi đếm ngược "Sẵn sàng 3-2-1" 3 s. Bơi / nhảy cầu đi thẳng (có luồng riêng).
   const HOWTO_K = 'gym-howto', PRACTICE_S = 9, READY_S = 3;
   // Onboarding lần đầu theo môn (onboarding.js, thiết kế 17.2: mẫu SQUAT giữ đỉnh): có kịch bản + chưa có cờ gymOnb:<loại>_<máy> thì thay CÁCH CHƠI + TẬP THỬ.
@@ -276,7 +276,7 @@ export function mountGym(ctx) {
     st.goal(pr ? { text: `TẬP THỬ · thử bấm xem, không tính lượt · còn ${left} s`, p: 1 - left / PRACTICE_S } : run.phase === 'play' ? e.goal?.() || null : null);
     st.tip(pr || run.phase === 'play' ? e.tip?.() || null : null); st.keyNext(e.nextKey?.() || null); for (const [k, on] of e.dimKeys?.() || []) st.keyDim(k, on);
   }
- // Route #gym/<trạm>: không cảnh mới, chỉ đổi camera + ẩn UI; Back / Esc thoát quest (không mất lượt).
+  // Route #gym/<trạm>: không cảnh mới, chỉ đổi camera + ẩn UI; Back / Esc thoát quest (không mất lượt).
   let routeSkip = false, routeHash = '';
   const onPop = () => { if (routeSkip) { routeSkip = false; return; } if (run?.routed && location.hash !== routeHash) finish(null); };
   addEventListener('popstate', onPop);
@@ -291,7 +291,7 @@ export function mountGym(ctx) {
   // Camera cận cảnh đặt sẵn theo loại máy (st/<trạm>.js cam: az lệch so với hướng mặt, el ngẩng, h = chiều cao khung nhìn m): nhân vật ở giữa phần trên.
   function camOf(r) {
     const m = me(), p = m.ch.root.position.clone(), ry = m.ch.root.rotation.y, pose = m.sitting?.pose, cm = r.mod.cam || {}, c = window.__gymCam?.[pose] || cm[pose] || cm, cy = p.y + (m.ch.headTop || 1.8) * 0.5;
- // az lệch so với hướng mặt (đặt camera phía bên kia chỗ PT đứng, coach.js SPOT); ox −0,12: HUD v4 dời nhân vật sang ~62 % ngang màn, cụm HUD bên trái (bỏ ox riêng từng trạm); tin 1,2 s cho êm.
+    // az lệch so với hướng mặt (đặt camera phía bên kia chỗ PT đứng, coach.js SPOT); ox −0,12: HUD v4 dời nhân vật sang ~62 % ngang màn, cụm HUD bên trái (bỏ ox riêng từng trạm); tin 1,2 s cho êm.
     const v = { x: p.x, z: p.z, y: cy + (c.dy || 0), az: ry + (c.az ?? 0.6), el: c.el ?? 0.3, h: c.h ?? 4.2, up: c.up ?? 0, clip: c.clip ?? 10, ox: r.q.type === 'swim' ? 0 : r.ctl.ox ?? -0.12, tin: 1.2 }; // ctl.ox: boxing v5 hàng ô giữa đáy → nhân vật giữa màn (0)
     r.camV = v; return () => v;
   }
@@ -349,7 +349,7 @@ export function mountGym(ctx) {
   // Bắn vài hạt quanh chân nhân vật (vũng nước, thuyền lướt).
   function burst(ch, n, up = 0) { const f = scr.feet, h = scr.head; if (!f) return; const p = h && up ? [f[0], f[1] + (h[1] - f[1]) * up] : f; for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.className = 'gq-pop'; d.textContent = ch; d.style.left = `${p[0] + (Math.random() - 0.5) * 120}px`; d.style.top = `${p[1] - Math.random() * 40}px`; d.style.animationDelay = `${Math.random() * 0.15}s`; document.body.appendChild(d); setTimeout(() => d.remove(), 1000); } }
 
- // ---- Space để tập: trong 1,2 m của máy (bục / cầu nhảy 2 m), chưa trong quest, ô chat không mở. Ưu tiên máy đúng giáo án chưa xong, rồi gần nhất ----
+  // ---- Space để tập: trong 1,2 m của máy (bục / cầu nhảy 2 m), chưa trong quest, ô chat không mở. Ưu tiên máy đúng giáo án chưa xong, rồi gần nhất ----
   let cand = null;
   function pickCand(m) {
     if (run || starting || !m || m.dive || m.swimming || ctx.busy()) return null;
@@ -426,7 +426,7 @@ export function mountGym(ctx) {
       B.crank.rotation.x = Math.PI - ang; B.wheel.rotation.x += d * 2.5; // bánh đà quay theo tay quay
     }
   }
- // Phần động của máy ("tạ cứng đơ"): máy chân (legs.js) + tay chèo / bánh đà máy chèo theo tay người đang chèo; suy từ tư thế nên ai cũng thấy.
+  // Phần động của máy ("tạ cứng đơ"): máy chân (legs.js) + tay chèo / bánh đà máy chèo theo tay người đang chèo; suy từ tư thế nên ai cũng thấy.
   const _h1 = new THREE.Vector3(), _h2 = new THREE.Vector3();
   function movingParts(dt) {
     const ms = ctx.members?.() || []; updateLegMachines(ms);
@@ -464,7 +464,7 @@ export function mountGym(ctx) {
         else { if (q) coach.say(pick(L.done)); if (choiceFor) { hud.hideChoice(); choiceFor = null; choiceGo = null; } }
       }
     }
- // HUD bám nhân vật: gót / hông / đỉnh đầu chiếu ra màn mỗi khung (sau khi camera đã cập nhật).
+    // HUD bám nhân vật: gót / hông / đỉnh đầu chiếu ra màn mỗi khung (sau khi camera đã cập nhật).
     if (run?.routed && !run.ctl.wait) {
       camera.updateMatrixWorld(); // main.js vừa dời camera trong khung này (ma trận nghịch đảo chỉ cập nhật lúc render)
       const top = m.ch.headTop || 1.8, an = run.ctl.anchor?.(m), fy = an ? an.feet : 0, hy = an ? an.head : p.y + top;
@@ -546,7 +546,7 @@ export function mountGym(ctx) {
     swimPL ||= import('./swim.js').then((x) => { swimP = x; }, () => { swimPL = null; });
   }
   drawCard(true); hud.card.hidden = true;
- // Boss chung tuần góc dưới Yoga: chunk lười boss.js (cảnh + chỗ đứng + gym:bossGet / bossHit), lõi chỉ nối 5 chỗ.
+  // Boss chung tuần góc dưới Yoga: chunk lười boss.js (cảnh + chỗ đứng + gym:bossGet / bossHit), lõi chỉ nối 5 chỗ.
   let boss = null; import('./boss.js').then((b) => { boss = b.mountBoss({ scene, nav, seats, seatHits, actionHits, rooms, ctx, hud, run: () => run, start, offer: offerChoice, toScr }); }, (e) => console.warn('[gym] boss', e));
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__gymDbg = { me, S, seats, coach, hud, start, finish, get run() { return run; }, plan: () => plan, rowsOf, goStation, beforeSit, ctx, loadSt, pickCand, extras }; // chỉ máy dev: QA gọi thẳng
   return { frame, anim, pose, remotePose, beforeSit, legSeats, get active() { return !!run; }, dispose() { coach.dispose(); extras.dispose(); boss?.dispose(); removeEventListener('gym-tutorial', onTut); removeEventListener('popstate', onPop); removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); removeEventListener('blur', blur); } };

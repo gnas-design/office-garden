@@ -241,7 +241,7 @@ export async function openPlay(o) {
   function closeCard() { card?.remove(); card = null; }
   function showCard(cls, build) { closeCard(); card = document.createElement('div'); card.className = `co-card ${cls}`; build(card); mid.appendChild(card); return card; }
 
- // ---------- màn chọn chế độ: 2 thẻ Máy / Người ----------
+  // ---------- màn chọn chế độ: 2 thẻ Máy / Người ----------
   function menu() {
     if (mode === 'watch') return watchWait();
     mode = null; S = null; token++; thinking = false; setButtons(); render();
@@ -288,7 +288,7 @@ export async function openPlay(o) {
     const a = net?.ask; if (!a) return menu();
     showCard('menu busy', (c) => { c.append(el('div', 'big', L ? `⚔ Đang vào bàn của ${a.to}…` : `⚔ Đã mời ${a.to}`), el('div', 'sm', 'Đang chờ trả lời… (tự huỷ sau 60 s)')); const row = el('div', 'row'); row.append(btn('Huỷ mời', '', () => { net.cancelAsk(); if (L) close(); else menu(); }), btn(LEAVE, 'x', close)); c.append(row); });
   }
- // Sảnh: chủ bàn chờ người. Ai bấm ⚔ Vào chơi thì tự nhận (không hỏi lại); 3 phút không ai vào thì bàn tự đóng, về sảnh.
+  // Sảnh: chủ bàn chờ người. Ai bấm ⚔ Vào chơi thì tự nhận (không hỏi lại); 3 phút không ai vào thì bàn tự đóng, về sảnh.
   function hostCard() {
     showCard('menu busy', (c) => {
       c.append(el('div', 'big', '⏳ Bàn của bạn đang chờ người'), el('div', 'sm co-hw', ''), el('div', 'sm', `Đồng hồ ${CLOCK[game][0] / 60000} phút + ${CLOCK[game][1] / 1000} s · tính Elo người · ai trong sảnh bấm ⚔ Vào chơi là bắt đầu`));
@@ -353,7 +353,7 @@ export async function openPlay(o) {
     showEnd();
     if (rated) { const res = await R.reportBot(session, { game, lv: level, res: r, n, ms, clean: true }); if (endInfo?.kind === 'm' && !closed) { endInfo = { ...endInfo, pending: false, res }; showEnd(); } }
   }
- // ---------- thẻ kết quả ----------
+  // ---------- thẻ kết quả ----------
   function showEnd() {
     const e = endInfo; if (!e) return;
     showCard('res', (c) => {

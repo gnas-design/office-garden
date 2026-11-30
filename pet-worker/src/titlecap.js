@@ -13,10 +13,10 @@ export const TITLE_CAP = {
   max: 2, // số danh hiệu tối đa mỗi người đeo trên thẻ tên
   from: Date.UTC(2026, 10, 5, 14), // áp từ kỳ chốt thứ Năm 05/11/2026 21:00 VN ("áp dụng liền": kỳ đang đeo); so với `to` của kỳ
   next: 10, // số người xếp kế tối đa chụp mỗi mục (vận hành: ≤ ~10)
- // Thứ tự mặc định (đổi ở đây). 💩 / 🍂 xếp sau mọi danh hiệu game tuần (mặc định dev: game tuần là thành tích cả tuần, 💩 đổi mỗi ngày, 🍂 là quà).
+  // Thứ tự mặc định (đổi ở đây). 💩 / 🍂 xếp sau mọi danh hiệu game tuần (mặc định dev: game tuần là thành tích cả tuần, 💩 đổi mỗi ngày, 🍂 là quà).
   order: ['fight', 'splendor', 'snake2048', 'co_tuong', 'co_vua', 'co_caro', 'gym', 'bat', 'loto', 'karaoke', 'photobooth', 'cleaner', 'leaf'], // karaoke 🚿🎤 (10/11)
   top: 3, // chỉ trao tiếp trong top 3 của danh mục ("trong top 3 thôi"); cả top 3 không ai nhận được ⇒ danh hiệu không trao, không hiển thị
- // "nếu họ ko onl thì chọn mặc định 2 cái hiển thị cho đến khi họ vào": KHÔNG có hạn / lưới 12:00. Người đạt > 2 chưa xác nhận đeo 2 mặc định, danh hiệu dư
+  // "nếu họ ko onl thì chọn mặc định 2 cái hiển thị cho đến khi họ vào": KHÔNG có hạn / lưới 12:00. Người đạt > 2 chưa xác nhận đeo 2 mặc định, danh hiệu dư
   // chưa trao (không hiển thị) tới khi họ vào app xác nhận; cả kỳ không vào ⇒ kỳ đó không trao. Xác nhận được tới lần chốt kế (kỳ mới thay ảnh chụp).
 };
 // Hạn xác nhận = lần chốt kế (thứ Năm 21:00), cho mọi kỳ.

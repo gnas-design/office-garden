@@ -203,7 +203,7 @@ function mountFx({ scene, camera, renderer, cafe, rooms, layout, nav, actionHits
   const vmat = keep(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
   const stat = []; // mọi đồ tĩnh màu đặc → 1 mesh
 
- // Ánh sáng ngả lạnh nhẹ ("chưa lạnh lẽo": nhân 0,97 / 1,0 / 1,05 thay cho ấm 1,04 / 1 / 0,96 của concept), không tối đi; trả lại khi gỡ
+  // Ánh sáng ngả lạnh nhẹ ("chưa lạnh lẽo": nhân 0,97 / 1,0 / 1,05 thay cho ấm 1,04 / 1 / 0,96 của concept), không tối đi; trả lại khi gỡ
   const lights = []; scene.traverse((o) => { if (o.isHemisphereLight || o.isDirectionalLight) { lights.push([o, o.color.clone()]); o.color.multiply(new THREE.Color(0.97, 1, 1.05)); } });
 
   // ---- Bóng đèn dùng chung (dây đèn, đèn trên cây): 1 InstancedMesh, mỗi bóng có màu gốc + kiểu nháy ----
@@ -268,13 +268,13 @@ function mountFx({ scene, camera, renderer, cafe, rooms, layout, nav, actionHits
     }
   }
 
- // ---- 🎄 Cây thông Noel lớn 4,2 m ("thiếu cây thông Noel to to"): khoảng sàn trống lớn nhất văn phòng = góc trước bên phải Café & Chill
+  // ---- 🎄 Cây thông Noel lớn 4,2 m ("thiếu cây thông Noel to to"): khoảng sàn trống lớn nhất văn phòng = góc trước bên phải Café & Chill
   // thấy rõ từ toàn cảnh; xa cửa Café / cửa Game Room nên không chắn lối, không chạm bàn (khu làm việc kín bàn: không đặt ở đó); 40 châu, 56 đèn xoắn, sao 0,38 m, 5 hộp quà trang trí (không bấm được)
   if (cafe) { const { X1, MID } = cafe;
     const big = free([[X1 - 2.6, MID - 3.0], [X1 - 2.6, MID - 4.5], [X1 - 4.2, MID - 3.0]], 1.9);
     if (big) bigTree(...big, 21); }
 
- // ---- 🏔️ Tuyết đọng chân tường ("lạnh lẽo hơn"): ụ tuyết thấp dọc chân tường sau + tường tây văn phòng và tường sau Café, sát tường không chặn lối ----
+  // ---- 🏔️ Tuyết đọng chân tường ("lạnh lẽo hơn"): ụ tuyết thấp dọc chân tường sau + tường tây văn phòng và tường sau Café, sát tường không chặn lối ----
   { const drift = (x0, z0, x1, z1, seed) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(2, Math.round(L / 0.6));
       for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, r = 0.38 + hash(seed + i) * 0.3; stat.push(tint(new THREE.SphereGeometry(1, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(r * 1.3, r * 0.5, r * 0.75).rotateY(Math.atan2(x1 - x0, z1 - z0) + Math.PI / 2).translate(x0 + (x1 - x0) * u, 0.01, z0 + (z1 - z0) * u), i % 3 ? C.snow : '#e6f2fb')); } };
     const wr = layout.walkRight ?? f.x1;
@@ -332,7 +332,7 @@ function mountFx({ scene, camera, renderer, cafe, rooms, layout, nav, actionHits
       }); }
   }
 
- // ---- Buồng Photobooth "nhà gừng" HO-HO-PHOTO (concept): chỉ thêm lớp, không đổi hình học ----
+  // ---- Buồng Photobooth "nhà gừng" HO-HO-PHOTO (concept): chỉ thêm lớp, không đổi hình học ----
   if (rooms?.booth) {
     const B = rooms.booth, deco = new THREE.Group(); deco.name = 'xm-booth'; B.add(deco); attached.push([B, deco]);
     const canvasTex = (w, h, draw) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = keep(new THREE.CanvasTexture(cv)); t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -369,7 +369,7 @@ function mountFx({ scene, camera, renderer, cafe, rooms, layout, nav, actionHits
     if (!STILL) updaters.push((dt, now) => { ringM.color.copy(a).lerp(b, 0.5 + 0.5 * Math.sin(now / 4000 * Math.PI * 2)); });
   }
 
- // ---- Tuyết đọng mặt đất ngoài trời: ô lưới `cell`, tỉ lệ `k` ô có một mảng tuyết méo lệch / xoay theo seed. "nhìn giả" (đĩa tròn trắng đặc như bông)
+  // ---- Tuyết đọng mặt đất ngoài trời: ô lưới `cell`, tỉ lệ `k` ô có một mảng tuyết méo lệch / xoay theo seed. "nhìn giả" (đĩa tròn trắng đặc như bông)
   // mép mảng răng cưa mềm (8 cụm tròn nhỏ quanh tâm trên canvas), 0,92, nhỏ hơn (0,7–1,15) → lốm đốm tuyết đọng, thấy cỏ giữa các mảng. ----
   let soft = null; const pmat = () => { if (soft) return soft; const sc = document.createElement('canvas'); sc.width = sc.height = 64; const sg = sc.getContext('2d');
     for (let i = 0; i < 9; i++) { const a = i * 0.785, r = i ? 8 + hash(i + 40) * 7 : 19, d = i ? 8 + hash(i + 50) * 6 : 0, x = 32 + Math.cos(a) * d, y = 32 + Math.sin(a) * d, gr = sg.createRadialGradient(x, y, 0, x, y, r);
@@ -384,7 +384,7 @@ function mountFx({ scene, camera, renderer, cafe, rooms, layout, nav, actionHits
     P.forEach(([x, z, r, e, a], i) => pm.setMatrixAt(i, m.compose(p.set(x, 0.035, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a), s.set(r, 1, r * e))));
     pm.receiveShadow = true; par.add(pm); };
 
- // ---- Vườn Pet (concept): đất phủ tuyết 60 % ô, đèn đường → kẹo gậy 1,8 m, cây thông 2 m giữa vườn ----
+  // ---- Vườn Pet (concept): đất phủ tuyết 60 % ô, đèn đường → kẹo gậy 1,8 m, cây thông 2 m giữa vườn ----
   let lamps = null, onLamps = null;
   if (G) {
     patchesIn(G.x0, G.x1, G.z0, G.z1, 1.6, 0.6, (px, pz) => G.ponds?.some((pd) => G.inPond(pd, px, pz, 1.0)) || G.nearStream?.(px, pz, 0.8));
@@ -426,7 +426,7 @@ function mountFx({ scene, camera, renderer, cafe, rooms, layout, nav, actionHits
   };
   layer(root);
 
- // ---- 🌾 Nông Trại ("không khí Noel"): tuyết đọng lốm đốm ngoài ruộng / quảng trường, dây đèn trên rào mặt cổng 12 ruộng, tuyết rơi nhẹ
+  // ---- 🌾 Nông Trại ("không khí Noel"): tuyết đọng lốm đốm ngoài ruộng / quảng trường, dây đèn trên rào mặt cổng 12 ruộng, tuyết rơi nhẹ
   // 🎄 cây thông 4,2 m (như cây lớn văn phòng) trên bãi cỏ trống cạnh biển "Đất mở thêm sau". Không đụng ruộng / luống / nút, 0 dữ liệu. ----
   // Nông Trại là chunk lười (src/farm/, chỉ nạp khi tới gần / có Vườn Pet): nhóm riêng `fg` ẩn tới khi cảnh có nhóm 'farm' (kiểm 1 lần / s), không thì đồ treo giữa trời.
   const F = G && layout.farm, fg = new THREE.Group(); fg.visible = false; root.add(fg);
@@ -440,7 +440,7 @@ function mountFx({ scene, camera, renderer, cafe, rooms, layout, nav, actionHits
   }
 
 
- // ---- ⛄ 9 người tuyết ngoài trời ~1,4 m (mockup noel/16–17): sân quanh khu hút thuốc 1–3, Vườn Pet 4–6, Nông Trại 7–9 (ẩn tới khi chunk Nông Trại nạp).
+  // ---- ⛄ 9 người tuyết ngoài trời ~1,4 m (mockup noel/16–17): sân quanh khu hút thuốc 1–3, Vườn Pet 4–6, Nông Trại 7–9 (ẩn tới khi chunk Nông Trại nạp).
   // Chỗ đặt ngoài lối đi / bàn / ruộng (kiểm bằng ảnh thật 14/11); mặt quay về camera iso (+x +z). Một lưới gộp, +1 lệnh vẽ (src/season/xm-snowmen.js). ----
   let snowmen = null;
   { const S = layout.smoke, SW = layout.smokeWalk, spots = {}, Y = Math.PI / 4;
@@ -545,7 +545,7 @@ function mountFx({ scene, camera, renderer, cafe, rooms, layout, nav, actionHits
 export function mountNoelOffice({ scene, camera, renderer, cafe, rooms, layout, nav, actionHits, members = () => [], me = () => null, user, inGame = () => false, busy = inGame, setTheme = () => {} }) {
   if (!xmSeason()) return null;
   if (!document.getElementById('xm-office-css')) { const st = document.createElement('style'); st.id = 'xm-office-css'; st.textContent = CSS; document.head.appendChild(st); }
- // ❄️ Dải thông báo mở cửa hàng đồ Noel: một lần mỗi trình duyệt (localStorage `xm-shop-bar`, chặn thì vẫn hiện, chỉ không nhớ), chỉ pha 'open'
+  // ❄️ Dải thông báo mở cửa hàng đồ Noel: một lần mỗi trình duyệt (localStorage `xm-shop-bar`, chặn thì vẫn hiện, chỉ không nhớ), chỉ pha 'open'
   // (xmPhase: 14/11–31/12 giờ VN; QA ?xmnow luôn hiện). Không phụ thuộc công tắc trang trí. Đóng bằng ×.
   let shopBar = null;
   if (xmPhase() === 'open' && (xmFake() || lsGet('xm-shop-bar') !== '1')) {
@@ -561,7 +561,7 @@ export function mountNoelOffice({ scene, camera, renderer, cafe, rooms, layout, 
   const build = () => { fx ||= mountFx({ scene, camera, renderer, cafe, rooms, layout, nav, actionHits, members, me, busy, snowOn }); };
   if (!isOff()) build();
 
- // Nút 🎄 Noel trên mebar (thay công tắc ❄️ Tuyết rơi, bỏ chip thanh trên; CHỈ MỘT chỗ): bấm mở bảng 2 công tắc + xem lại lời chào, neo phía trên nút
+  // Nút 🎄 Noel trên mebar (thay công tắc ❄️ Tuyết rơi, bỏ chip thanh trên; CHỈ MỘT chỗ): bấm mở bảng 2 công tắc + xem lại lời chào, neo phía trên nút
   const chip = Object.assign(document.createElement('button'), { id: 'meXmNoel', type: 'button' });
   const paint = () => { const off = isOff(); chip.classList.toggle('off', off); setMeBtn(chip, '🎄', off ? 'Noel · tắt' : 'Noel'); chip.title = 'Trang trí Noel tới 31/12 · bấm để chỉnh trang trí / tuyết'; };
   paint();

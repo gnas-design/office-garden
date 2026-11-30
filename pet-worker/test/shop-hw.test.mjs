@@ -102,7 +102,7 @@ test('body sai → 400, không 500', async () => {
 
 test('mua món pet: trừ ví đúng, vào kho slot head, không tự đội; lần 2 bị chặn; dup aid; ghi D1 ≤ mua đồ cũ', async () => {
   setNow(at('2026-10-30', 9));
- // nón phù thủy giá 0 (đính chính): chưa lấy thì không đội được; Lấy = 1 câu ghi kho, không đụng ví / sổ; lấy lại → da-co
+  // nón phù thủy giá 0 (đính chính): chưa lấy thì không đội được; Lấy = 1 câu ghi kho, không đụng ví / sổ; lấy lại → da-co
   const p0 = await myPet('an@x.vn');
   assert.equal((await shop('an@x.vn', { op: 'wear', item: 'hw:witch', pet: p0.id, aid: aid() })).body.error, 'chua-co');
   const fw = await writes(() => shop('an@x.vn', { op: 'buy', item: 'hw:witch', aid: aid() }));

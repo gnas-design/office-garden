@@ -14,23 +14,23 @@ import { CO_GAMES, CO_TITLE } from '../../convex/lib/coelo.js';
 import { TITLE_CAP, capOn, groupBy } from './titlecap.js'; // tối đa 2 danh hiệu game tuần / người, người chơi tự chọn
 
 export const WEEK = {
- // max: trần v mỗi người mỗi ngày (K2). loto: mỗi request +1 kinh, cách lần trước ≥ gapMs, chỉ bàn ≥ minPlayers người; vượt thì bỏ qua im lặng.
+  // max: trần v mỗi người mỗi ngày (K2). loto: mỗi request +1 kinh, cách lần trước ≥ gapMs, chỉ bàn ≥ minPlayers người; vượt thì bỏ qua im lặng.
   // bat: v = tổng phút nghe bát TRONG NGÀY (máy khách cộng dồn, gửi ≤ 1 lần / 5 phút + lúc rời buổi), UPSERT giữ số lớn hơn, trần 600.
   games: { leaf: { max: 1 }, bat: { max: 600 }, loto: { max: 20, gapMs: 60_000, minPlayers: 2 } },
- // Lá vàng TĂNG DẦN ("ai đi càng nhiều thì càng cộng … 1 tuần 1 lần"): mỗi lá mới (Lá của ngày, tối đa 1 lượt / người / ngày ở Worker) là một
+  // Lá vàng TĂNG DẦN ("ai đi càng nhiều thì càng cộng … 1 tuần 1 lần"): mỗi lá mới (Lá của ngày, tối đa 1 lượt / người / ngày ở Worker) là một
   // lượt bốc; lượt thứ k (k = số lá đã nhặt TRƯỚC đó trong kỳ, đếm ở D1) trúng với p = min(pMax, p0 + step·k). Trúng ⇒ danh hiệu NGAY + bonus 🪷; tối đa 1 lần / người / kỳ;
   // p = 3, 8, 13, 18, 23, 28, 33 %…: 3 ngày ≈ 22 % trúng, 5 ngày ≈ 51 %, 7 ngày ≈ 76 %, 1 ngày 3 %. days: đeo danh hiệu 3 ngày từ lúc trúng.
- // MỘT NGƯỜI GIỮ ("người đầu tiên trong 3 ngày thôi, rồi tiếp tục như thế"): trong `days` ngày kể từ lúc có người trúng, không ai khác trúng (lượt
+  // MỘT NGƯỜI GIỮ ("người đầu tiên trong 3 ngày thôi, rồi tiếp tục như thế"): trong `days` ngày kể từ lúc có người trúng, không ai khác trúng (lượt
   // vẫn tính, k vẫn tăng); hết hạn thì mở lại, cuốn chiếu, không theo kỳ ⇒ tối đa ≈ 7/3 ≈ 2–3 người / tuần.
   leaf: { p0: 0.03, step: 0.05, pMax: 0.75, days: 3 }, // "mỗi lần nhặt 5% thôi, đi nhiều"
   bonus: 150, // 🪷 mỗi danh hiệu game mới (hoà hạng 1 Gym: mỗi người đủ 150, không chia; lá vàng: trả ngay lúc trúng)
   cap: 300, // trần 🪷 / người / kỳ GỘP sổ 'week' + sổ 'top' cùng ngày chốt (tổng thưởng top 3 + danh hiệu tuần ≤ 300; khớp TOP3.cap)
   keepDays: 35, // xoá dòng cũ hơn 5 tuần trong batch chốt (K9)
   show: 5, // số dòng mỗi game lưu trong kv để xem lại (không email)
- // Cờ ("có danh hiệu là có thưởng"): top 1 Elo bảng NGƯỜI mỗi trò (Convex boards.co, lib/top3core.js coBoard), hoà Elo (làm tròn) thì cùng nhận.
+  // Cờ ("có danh hiệu là có thưởng"): top 1 Elo bảng NGƯỜI mỗi trò (Convex boards.co, lib/top3core.js coBoard), hoà Elo (làm tròn) thì cùng nhận.
   // min: ngưỡng nhẹ, Worker kiểm lại (khớp CO_MIN ở convex/lib/top3core.js): ≥ 1 ván với người đã tính Elo trong kỳ, ≥ 1 đối thủ khác.
   co: { min: { played: 1, opps: 1 } },
- // 🎤 Karaoke: điểm tuần = tổng `top` bài điểm cao nhất trong kỳ (mỗi bài lấy lần cao nhất
+  // 🎤 Karaoke: điểm tuần = tổng `top` bài điểm cao nhất trong kỳ (mỗi bài lấy lần cao nhất
   // khớp weekBoard ở src/karaoke.js); chỉ xét người có ≥ `min` BÀI KHÁC NHAU hát hết trong kỳ (mỗi dòng karaoke_plays đã là một lượt hát ≥ 80 % bài). Đọc thẳng
   // karaoke_plays (cột period = ngày chốt kỳ), KHÔNG ghi week_scores, không bảng / cột mới. Hoà điểm: người đạt tổng đó sớm hơn đứng trên (như Bát / Lô tô).
   karaoke: { min: 3, top: 5 },

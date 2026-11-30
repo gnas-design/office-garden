@@ -99,7 +99,7 @@ export async function pvpClaimHandler(ctx, { token, mid }) {
   if (recent.filter((r) => r.claimed).length >= CLAIM_DAY_MAX) throw new ConvexError('Hôm nay đã xin xử thắng đủ lần');
   const opp = (await ctx.db.query('users').withIndex('by_nameKey', (q) => q.eq('nameKey', foldName(mine.bName))).take(5)).find((u) => u.name === mine.bName);
   if (!opp || opp.email === user.email) { await ctx.db.patch(mine._id, { pending: false, disputed: true }); return { disputed: true }; }
- // CHỈ ghi phía người xin (đối thủ vắng không bị trừ Elo), để không ai bịa ván làm tụt Elo đồng nghiệp.
+  // CHỈ ghi phía người xin (đối thủ vắng không bị trừ Elo), để không ai bịa ván làm tụt Elo đồng nghiệp.
   const key = gameKey(mine.game, 'p'), rowA = await rowOf(ctx, key, user.email), rowB = await rowOf(ctx, key, opp.email), st = eloStep(rowA, eloOf(rowB), 1, vnDay(now));
   await save(ctx, rowA, key, user.email, user.name, st, now);
   await ctx.db.patch(mine._id, { b: opp.email, pending: false, claimed: true, res: 'w', da: round(st.delta), db: 0, ea: round(st.score) });

@@ -46,7 +46,7 @@ test('làm sạch + kiểm nội dung (hàm thuần)', () => {
   assert.equal(wishProblem('ghé shop.vn nhé'), 'link');
   assert.equal(wishProblem('hahahaha cười quáaaaaaaaa'), 'lap');
   assert.equal(wishProblem('Bình an nhé cả nhà 🌿'), null);
- // ký tự vô hình bị lọc; chỉ toàn ký tự vô hình ⇒ rỗng; emoji ghép (U+200D) giữ nguyên
+  // ký tự vô hình bị lọc; chỉ toàn ký tự vô hình ⇒ rỗng; emoji ghép (U+200D) giữ nguyên
   const c = (...x) => String.fromCodePoint(...x);
   for (const inv of [c(0x3164, 0x3164), c(0x115f), c(0x2800, 0x2800), c(0xad, 0x61c, 0x200b), c(0x2066, 0x2069), c(0xffa0), c(0x202e, 0x200f)]) assert.equal(cleanWish(inv), '', inv.length);
   assert.equal(cleanWish(`Chúc${c(0xad, 0x3164)} vui`), 'Chúc vui');

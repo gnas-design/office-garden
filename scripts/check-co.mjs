@@ -96,7 +96,7 @@ const C = await import(path.join(D, 'caro.js')), CG = C.default;
   s.turn = 1; s.b[id(8, 6)] = 0; s.b[id(4, 6)] = 0;
   const s3 = C.init(); for (const [x, y] of [[5, 5], [6, 5], [7, 5], [8, 5]]) s3.b[id(x, y)] = 1; s3.b[id(2, 2)] = 2; s3.turn = 1;
   ok(['de', 'vua', 'kho'].every((lv) => { const m = C.best(s3, lv, () => 0.99); return m.i === id(4, 5) || m.i === id(9, 5); }), 'máy (mọi mức) chặn 4 của người chơi');
- // Bàn lớn 25 × 25 + chặn 2 đầu bật sẵn + bàn 15 của máy bản cũ
+  // Bàn lớn 25 × 25 + chặn 2 đầu bật sẵn + bàn 15 của máy bản cũ
   { const d = C.init(), o = C.init({ n: 15 }), bad = C.init({ n: 99 });
     ok(C.NB === 25 && C.OLD === 15 && JSON.stringify(C.SIZES) === '[25,15]' && d.n === 25 && d.b.length === 625 && o.n === 15 && o.b.length === 225 && bad.n === 25, 'cỡ bàn: mặc định 25 × 25 (hằng NB), init({ n: 15 }) cho ván bản cũ, cỡ lạ về 25');
     ok(d.block2 === true && C.BLOCK2 === true && CG.block2 === true && C.init({ block2: false }).block2 === false && C.init({ block2: 0 }).block2 === false, 'luật chặn 2 đầu bật sẵn; lời mời b2 = 0 (bản cũ / người tắt) thì tắt');
@@ -182,7 +182,7 @@ const SRC = readdirSync(D).filter((f) => f.endsWith('.js')).map((f) => [f, readF
   ok(SRC.every(([, s]) => !/fetch\(|WebSocket|onUpdate|sendPosition|PET_URL/.test(s.replace(/\/\/.*$/gm, ''))), 'src/den/co/: 0 fetch / WebSocket / onUpdate (Convex chỉ client.query / mutation)');
   ok(SRC.every(([f, s]) => f === 'rank.js' || !/client\.(query|mutation)|'co:(top|botResult|pvpResult|pvpClaim)'/.test(s.replace(/\/\/.*$/gm, ''))) && /client\.query\('co:top'/.test(code('rank.js')) && !/onUpdate/.test(code('rank.js')), 'Convex chỉ gọi trong rank.js (co:top bằng client.query, không onUpdate)');
   ok(SRC.every(([f, s]) => ['net.js', 'play.js', 'table.js', 'sanh.js'].includes(f) || !/relay/.test(s.replace(/\/\/.*$/gm, ''))) && /relay\?\.send\(m\)/.test(code('net.js')) && ['play.js', 'sanh.js', 'table.js'].every((f) => !/relay\.send|relay\?\.send/.test(code(f))), 'relay chỉ gửi trong net.js (play.js / table.js / sanh.js chỉ chuyển tay đối tượng relay, đọc relay.people)');
- // Sảnh Caro (vận hành): không kiểu tin mới, tb chung 'caro', act ≤ 12 ký tự a–z / ':', tên gán textContent
+  // Sảnh Caro (vận hành): không kiểu tin mới, tb chung 'caro', act ≤ 12 ký tự a–z / ':', tên gán textContent
   const SA = code('sanh.js'), acts = [...new Set([...(code('play.js') + SA + readFileSync(path.join(ROOT, 'src/main.js'), 'utf8')).matchAll(/'(caro:[a-z]+)'/g)].map((m) => m[1]))];
   ok(acts.length === 3 && acts.every((a) => /^[a-z:]{1,12}$/.test(a)) && ['caro:wait', 'caro:play', 'caro:in'].every((a) => acts.includes(a)), `act Sảnh Caro hợp ACT_RE của relay: ${acts.join(', ')}`);
   ok(/coWatch\(relay, 'caro', on\)/.test(SA) && !/innerHTML/.test(SA) && !/caro:\$\{/.test(SA + code('net.js')), "Sảnh: watch 'co:caro' chung (không tb riêng mỗi bàn), không innerHTML (tên gán textContent)");

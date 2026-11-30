@@ -134,7 +134,7 @@ export async function questClaim(env, user, now, b = {}) {
   const list = rows(day, w);
   if (list.length !== COUNT) qfail(500, 'server');
   if (!w.hasPet && !w.hasFarm) qfail(409, 'chua-mo', { msg: 'Có pet hoặc ruộng mới nhận được' }); // như chip (eligible)
- // việc W (D1) kiểm trước; còn thiếu thì trả ngay, KHÔNG gọi Convex (bấm nhận khi chưa đủ không tốn hạn mức Convex).
+  // việc W (D1) kiểm trước; còn thiếu thì trả ngay, KHÔNG gọi Convex (bấm nhận khi chưa đủ không tốn hạn mức Convex).
   const leftW = list.filter((r) => r.src === 'W' && !r.done);
   if (leftW.length) qfail(409, 'chua-du', { left: leftW.map((r) => r.id), list });
   const needC = list.filter((r) => r.src === 'C');

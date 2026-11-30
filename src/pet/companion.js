@@ -147,7 +147,7 @@ export function createCompanion(g) {
   const kindOf = (p) => g.KIND[p.kind], spOf = (p) => kindOf(p).sp.id;
   const nameOf = () => cur.p.d.name;
 
- // ---------- Khoá dỗi chải: pet mình theo Worker (sulkUntil), pet người khác lưu ở máy người chải ----------
+  // ---------- Khoá dỗi chải: pet mình theo Worker (sulkUntil), pet người khác lưu ở máy người chải ----------
   const SK = 'pet-sulk';
   const localLocks = () => { try { return JSON.parse(localStorage.getItem(SK) || '{}'); } catch { return {}; } };
   const bumpBrushN = (id) => { try { const k = `pet-brush-n:${id}`, n = (Number(localStorage.getItem(k)) || 0) + 1; localStorage.setItem(k, String(Math.min(n, 99))); return n; } catch { return 99; } }; // số lượt chải pet này ở máy này (chế độ riêng tư: coi như đã quen)
@@ -212,7 +212,7 @@ export function createCompanion(g) {
     g.onModal(true);
     const sp = spOf(p), prop = makeProp(sp);
     if (prop) { // bên phải pet theo hướng camera (cột cào, bóng, cây) hoặc ngay dưới pet (bùn, ao)
- // (ảnh mèo bị cột cào che): đặt lệch hậu cảnh: sang phải 0,9 m VÀ lùi ra sau pet 0,6 m theo hướng camera → pet, không nằm giữa camera và pet
+      // (ảnh mèo bị cột cào che): đặt lệch hậu cảnh: sang phải 0,9 m VÀ lùi ra sau pet 0,6 m theo hướng camera → pet, không nằm giữa camera và pet
       const r = prop.userData.side ? 0.9 : 0, sx = Math.cos(camYaw), sz = -Math.sin(camYaw), cp = g.camera.position, bl = Math.hypot(p.pin.x - cp.x, p.pin.z - cp.z) || 1, bk = r ? 0.6 : 0;
       prop.position.set(p.pin.x + sx * r + ((p.pin.x - cp.x) / bl) * bk, 0, p.pin.z + sz * r + ((p.pin.z - cp.z) / bl) * bk); prop.rotation.y = camYaw; prop.scale.setScalar(0.001);
       g.root.add(prop); cur.prop = prop;
@@ -359,7 +359,7 @@ export function createCompanion(g) {
   function logLine(text) { cur.logLine = `[${hhmm(g.serverNow())}] ${text}`; cur.logAt = now(); ui.log.textContent = cur.logLine; }
   const addComfort = (n) => { const c = comfort.get(cur.id); const was = c.v; c.v = Math.max(0, Math.min(100, c.v + n)); c.at = Date.now(); cur.lastPlay = now(); if (was < 90 && c.v >= 90) { anim(spOf(cur.p) === 'goose' ? 'fluff' : spOf(cur.p) === 'snake' ? 'peek' : spOf(cur.p) === 'bat' ? BAT_RELAX : 'flop'); /* Píp: treo ngược thay flop */ logLine(`${nameOf()} thả lỏng hoàn toàn, quên cả trời đất`); } render(); };
 
- // ---------- Chơi: bấm vào pet ----------
+  // ---------- Chơi: bấm vào pet ----------
   function tap(hit) {
     const t = now(), d = cur.p.d, sp = spOf(cur.p);
     if (t - cur.lastTap < 250) return; // ≤ 1 cú / 250 ms
@@ -378,7 +378,7 @@ export function createCompanion(g) {
     if (!d.board && !d.abandoned && pv < 20 && predicted <= 20 && d.vui < 100) { g.store.act(cur.id, { t: 'play', taps: 1 }); sentOf(cur.id).taps++; }
   }
 
- // ---------- Ẩm thực ----------
+  // ---------- Ẩm thực ----------
   function foods() {
     const d = cur.p.d, sp = spOf(cur.p), m = g.me(), list = [];
     if (d.mine) {
@@ -397,7 +397,7 @@ export function createCompanion(g) {
   function renderFoods() {
     const box = ui.foods; box.querySelectorAll('.pc-fi').forEach((e) => e.remove());
     const list = foods(), start = list.length === 1 ? 2 : 0;
- // Màn thấp (< 820 px): vòng món thu từ bán kính 170 về 130 quanh tâm nút 🍖 (80, 36 trong nút); món lọt quá đáy màn − 90 px thì kéo cả vòng lên.
+    // Màn thấp (< 820 px): vòng món thu từ bán kính 170 về 130 quanh tâm nút 🍖 (80, 36 trong nút); món lọt quá đáy màn − 90 px thì kéo cả vòng lên.
     const k = innerHeight < 820 ? 130 / 170 : 1, ring = box.querySelector('.pc-ring'), R = 170 * k;
     Object.assign(ring.style, { width: `${2 * R}px`, height: `${2 * R}px`, margin: `${-R}px 0 0 ${-R}px` });
     list.forEach((f, i) => {
@@ -439,7 +439,7 @@ export function createCompanion(g) {
     renderFoods();
   }
 
- // ---------- Chải lông (G3; …454) ----------
+  // ---------- Chải lông (G3; …454) ----------
   const sweetOf = (d) => { const z = ZONES[spOf(cur.p)] || ZONES.cat; return z.good[hash32(`${d.id}:${new Date(g.serverNow()).toDateString()}:sweet`) % z.good.length]; };
   function startBrush() {
     const d = cur.p.d, lu = lockUntil(d);

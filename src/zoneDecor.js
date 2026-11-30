@@ -360,7 +360,7 @@ export function buildZoneDecor({ zones, seats, wallX }) {
       for (let i = 0; i < 3; i++) kids.add(at(rubberDuck(2.3), dx - 1.0 - i * 0.38, 0.07, Math.min(dz + 0.95, bottom - 0.25) + Math.sin(i * 1.3) * 0.08));
       out.push({ obj: kids, solid: false, zone: ZK });
     }
- // "Sân thú nhún": tối đa 5 thú nhún NGỒI ĐƯỢC, mỗi con một kiểu (RIDE_KINDS: vịt, ngựa gỗ, rồng Python, rùa, robot), xếp một hàng ở dải trước
+    // "Sân thú nhún": tối đa 5 thú nhún NGỒI ĐƯỢC, mỗi con một kiểu (RIDE_KINDS: vịt, ngựa gỗ, rồng Python, rùa, robot), xếp một hàng ở dải trước
     // khu giữa hồ vịt (trái) và vịt khổng lồ (phải), cách nhau ≥ 1,6 m; khu hẹp thì bớt con. Người ngồi quay +x (camera thấy nghiêng). 0 tin mạng.
     {
       const rz = bottom - 1.5, xL = zx0 + 4.6, xR = zx1 - 3.5; // lùi khỏi nhãn sàn (z bottom − 0,98…), hồ vịt (tới zx0 + 4,0) và đàn vịt con
@@ -434,7 +434,7 @@ export function buildZoneDecor({ zones, seats, wallX }) {
   if (zones.hr) {
     ZK = 'hr';
     const z = zones.hr, { zx0, zx1, bottom } = edges(z);
- // Biểu tượng "☕ Góc tâm sự" góc trước phải = BỘ SOFA QUÂY QUẦN (đợt 2a, chủ sản phẩm: "quay vào trong / đối diện / 1 bộ sofa")
+    // Biểu tượng "☕ Góc tâm sự" góc trước phải = BỘ SOFA QUÂY QUẦN (đợt 2a, chủ sản phẩm: "quay vào trong / đối diện / 1 bộ sofa")
     // sofa 3 chỗ bên trái mặt +x, 2 ghế bành bên phải mặt −x, đối diện qua bàn trà; 5 chỗ ngồi được; đèn đứng, dây đèn phía sau, 2 chậu cây.
     {
       const cx = zx1 - 2.35, cz = bottom - 1.75;
@@ -460,7 +460,7 @@ export function buildZoneDecor({ zones, seats, wallX }) {
       put(plant(0.75), cx + 2.2, cz - 1.25); put(plant(0.65), cx + 2.2, cz + 1.3);
       put(atlasDecal(1.6, 0.35, 'tamsu'), cx, bottom - 0.12, 0, false, 0.25);
     }
- // 🧸 Góc gấu bông = GÓC DECOR CHỤP ẢNH ("kiểu đặt trong góc decor chụp ảnh, k cần sofa") ở góc trước trái: tấm phông pastel dựng sát
+    // 🧸 Góc gấu bông = GÓC DECOR CHỤP ẢNH ("kiểu đặt trong góc decor chụp ảnh, k cần sofa") ở góc trước trái: tấm phông pastel dựng sát
     // mép trái khu mặt +x (camera góc A thấy chính diện chéo) có chữ nhỏ, gấu khổng lồ ngồi sát phông, gấu vừa, kệ 2 tầng + giỏ gấu nhỏ, chùm bóng bay,
     // dây cờ + đèn dây trên đỉnh phông, hộp quà, gối, thảm tròn. KHÔNG ghế; chừa khoảng trống phía +x (zx0 + 2…3) cho người đứng chụp.
     {

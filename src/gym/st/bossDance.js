@@ -20,7 +20,7 @@ export const make = danceMake;
 export const cam = { az: Math.PI - 0.55, el: 0.2, h: 9.5, dy: 0.9, up: 0.04, clip: 2.2 };
 sfx.add({
   gymFinish: () => { [1047, 1319, 1568].forEach((f, i) => kit.note(f, { at: i * 0.08, dur: 0.25, type: 'triangle', vol: 0.35 })); kit.hiss({ dur: 0.7, vol: 0.25, type: 'lowpass', f: 900, to: 300 }); }, // như st/swim.js (trạm bơi có thể chưa nạp)
- // PERFECT dữ dội (thiết kế gym 29.8, chủ sản phẩm nghe thử và duyệt 13/11): 4 lớp thump / crack / stab 2 nốt / lấp lánh
+  // PERFECT dữ dội (thiết kế gym 29.8, chủ sản phẩm nghe thử và duyệt 13/11): 4 lớp thump / crack / stab 2 nốt / lấp lánh
   // combo ×1 → ×4 cao dần +0 / +2 / +4 / +5 nửa cung; từ ×5 (danceP5) cùng lõi ở +5 + boom, dàn đồng 5 nốt, đuôi vang, chuỗi chuông, nhạc nền nhỏ 0,35 s.
   danceP: (a = {}) => danceCore(SEMI[Math.min(4, Math.max(1, a.combo | 0)) - 1]),
   danceP5: (a = {}) => {
@@ -120,7 +120,7 @@ export function session(A) {
     return { cell: cl, t: e.t, beat: 60 / e.bpm(), perf: PERF, good: GOOD, rev: false, fade: false, combo: e.combo, bpm: e.bpm(), done: e.done, n: e.q?.n || 16 };
   }
   const fire = (detail) => dispatchEvent(new CustomEvent('gym-boss-fx', { detail })); // boss.js: Boss lắc / nháy / cười khẩy / đổ mồ hôi / ngửa ra sau + chip "−5"
- // Số máu Boss mất mỗi cú chốt: "−8" HOÀN HẢO / "−5" TỐT xếp chồng trên đầu nhân vật: cú mới hiện ở dưới, đẩy các cú trước lên cao dần
+  // Số máu Boss mất mỗi cú chốt: "−8" HOÀN HẢO / "−5" TỐT xếp chồng trên đầu nhân vật: cú mới hiện ở dưới, đẩy các cú trước lên cao dần
   // mỗi số tan sau 3 s (giữ ≤ 6 số); tổng cộng dồn ở HUD "lượt này: N máu" (boss.js). Thanh máu chung giữ nguyên tới khi máy chủ chốt lúc hết lượt.
   let stack = null;
   function pop(n, big) {

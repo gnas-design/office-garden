@@ -73,7 +73,7 @@ test('dữ liệu: 25 bộ, id duy nhất, giá theo bảng thiết kế, slot a
   for (const [k, x] of Object.entries(XM_AVATAR)) { assert.match(k, /^xm-[a-z]+$/); assert.equal(x.slot, 'avatar'); assert.equal(SHOP[k], x); }
   assert.equal(Object.values(want).reduce((a, b) => a + b, 0), 6300); // 21 bộ 5.300 + 4 bộ nam bản đôi 1.000
   assert.deepEqual(XM_SEASON, { from: '11-14', to: '12-31' });
- // suất: 12 / 8 / 6 / 4 / 1, bộ miễn phí không giới hạn, tổng 147 + 24 (4 bộ nam bản đôi) = 171
+  // suất: 12 / 8 / 6 / 4 / 1, bộ miễn phí không giới hạn, tổng 147 + 24 (4 bộ nam bản đôi) = 171
   const capOf = { 0: null, 100: 12, 160: 8, 240: 6, 360: 4 };
   for (const [k, x] of Object.entries(XM_ITEMS)) assert.equal(x.cap, k === 'haugai' ? 1 : capOf[x.price], k);
   assert.equal(XM_ITEMS.aolen.cap, null);

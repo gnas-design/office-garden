@@ -55,7 +55,7 @@ export function mountDen(o) {
   const roofG = (w, d, h) => { const g = new THREE.CylinderGeometry(0.01, 1, h, 4, 1); g.rotateY(Math.PI / 4); g.scale(w * 0.75, 1, d * 0.75); return g; };
   let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
- // Biển mây đáy (mây v2: "mây sao kì quá vậy, detail hơn và giống hơn"): tấm phẳng texture, trắng xanh ở giữa, mép tan vào trời
+  // Biển mây đáy (mây v2: "mây sao kì quá vậy, detail hơn và giống hơn"): tấm phẳng texture, trắng xanh ở giữa, mép tan vào trời
   // 700 đốm bông; tấm vừa khít den.box (mép đã trong suốt) nên không phủ lên Vườn Pet / Gym
   { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), gr = g.createRadialGradient(256, 256, 60, 256, 256, 256);
     gr.addColorStop(0, 'rgba(238,243,252,1)'); gr.addColorStop(0.6, 'rgba(228,236,249,.95)'); gr.addColorStop(0.85, 'rgba(222,231,247,.55)'); gr.addColorStop(1, 'rgba(222,231,247,0)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
@@ -99,13 +99,13 @@ export function mountDen(o) {
   { const tg = [tint(cyl(0.17, 0.15, 0.55, 10).translate(0, 0.275, 0), '#b45309'), tint(cyl(0.18, 0.18, 0.05, 10).translate(0, 0.53, 0), '#7c2d12')];
     for (let i = 0; i < 7; i++) { const a = i * 0.9; tg.push(tint(box(0.03, 0.4, 0.03).rotateZ(Math.cos(a) * 0.12).translate(Math.cos(a) * 0.08, 0.6, Math.sin(a) * 0.08), '#fde68a')); }
     tube.add(new THREE.Mesh(mergeGeometries(tg), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }))); }
- // Que rơi trước gối khi lắc xong: que sáng + đĩa sáng màu bậc 0,9 s, chỉ máy mình (người khác không biết quẻ)
+  // Que rơi trước gối khi lắc xong: que sáng + đĩa sáng màu bậc 0,9 s, chỉ máy mình (người khác không biết quẻ)
   const stick = new THREE.Mesh(box(0.03, 0.02, 0.38), new THREE.MeshStandardMaterial({ color: '#fde68a', emissive: '#fbbf24', emissiveIntensity: 0.9 })); stick.visible = false; root.add(stick);
   const stickGlow = new THREE.Mesh(new THREE.CircleGeometry(0.45, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fde68a', transparent: true, opacity: 0.45, depthWrite: false })); stickGlow.visible = false; root.add(stickGlow);
   // Bồ đoàn đỏ ở tâm vòng sáng (gộp vào cảnh tĩnh) + chỗ quỳ (seat pose 'quy': máy khác nhận ra theo vị trí, như máy tập; không có hộp bấm, chỉ index.js đặt)
   put(cyl(0.42, 0.45, 0.16, 16), '#b91c1c', RING.x, MY + 0.08, RING.z); put(new THREE.TorusGeometry(0.4, 0.04, 4, 16).rotateX(Math.PI / 2), '#fbbf24', RING.x, MY + 0.16, RING.z);
   const KNEEL = { x: RING.x, z: RING.z, rot: -Math.PI / 2, h: 0.56, name: 'bồ đoàn', pose: 'quy' }; seats.push(KNEEL);
- // Ống xăm trong hai tay (~1,3 lần ống mockup 16): một hình gộp, mỗi người đang quỳ một mesh con của nhân vật
+  // Ống xăm trong hai tay (~1,3 lần ống mockup 16): một hình gộp, mỗi người đang quỳ một mesh con của nhân vật
   const handTubeG = (() => { const S = 1.3, g = [tint(cyl(0.13 * S, 0.11 * S, 0.42 * S, 12), '#c81e1e')]; for (const y of [0.17, -0.16]) g.push(tint(cyl(0.135 * S, 0.135 * S, 0.03 * S, 12).translate(0, y * S, 0), '#fbbf24'));
     for (let i = 0; i < 11; i++) { const a = i * 0.57, x = Math.cos(a) * 0.06 * S, z = Math.sin(a) * 0.06 * S, y = (0.3 + (i % 3) * 0.02) * S; g.push(tint(box(0.018 * S, 0.34 * S, 0.018 * S).translate(x, y, z), '#e9c98a'), tint(box(0.02 * S, 0.05 * S, 0.02 * S).translate(x, y + 0.17 * S, z), '#b91c1c')); }
     return mergeGeometries(g); })();
@@ -129,7 +129,7 @@ export function mountDen(o) {
   for (const [x, z] of SP.PINES) pine(x, z, MY); // 12 thông quanh mép đảo và lưng đền
   bloom(...SP.DAO, MY, '#f9a8d4'); bloom(...SP.MAI, MY, '#fde047'); for (const [x, z, c] of SP.BLOOMS) bloom(x, z, MY, c); // mai dời lên bắc sân: không che người quỳ
   let bodeMotes = null, pileGlow = null; // 🍃 đốm sáng quanh tán bồ đề + vệt sáng đống lá (animate trong update)
- // 🍃 Cây bồ đề v3 chi tiết ("Chi tiết thêm": "đẹp hơn, to hơn, đặc biệt hơn", 05/11: "làm detail hơn"): cao ≈ 8,6 m, tán 5 cụm ≈ 9 m, thân + 3 nhánh hở đầu, rễ bạnh, bệ 2 tầng
+  // 🍃 Cây bồ đề v3 chi tiết ("Chi tiết thêm": "đẹp hơn, to hơn, đặc biệt hơn", 05/11: "làm detail hơn"): cao ≈ 8,6 m, tán 5 cụm ≈ 9 m, thân + 3 nhánh hở đầu, rễ bạnh, bệ 2 tầng
   // 32 lá tim (6 lá vàng phát sáng), 3 lá rủ, 7 dải vải mỏng, 3 đèn lồng có tua, lư hương 3 nén, bệ 10 cạnh, 5 rễ (gọt −204 tam giác 05/11 cho trần 64.500 sau Lô tô); phần lớn chi tiết là tô màu đỉnh (shT theo mặt, shV theo đỉnh: 0 tam giác).
   // Tất cả gộp vào `parts` / `glows` (+0 lệnh vẽ tĩnh). Đốm sáng (Points 3 sắc) + quầng nắng lốm đốm (1 tấm) là 2 mesh riêng ngoài khu tĩnh.
   const BAN = SP.BAN, PILE = SP.PILE;
@@ -194,7 +194,7 @@ export function mountDen(o) {
   for (const [x, z] of SP.LANTERNS) lantern(x, MY, z);
   const bat = mountBatZone({ THREE, CSS2DObject, put, lantern, parts, root, seats, nav, actionHits, MX, MZ, MY, weak, pos: () => o.pos?.() || null, me, busy, walkTo, members: () => o.members?.() || [],
     sit: (seat) => !!o.batSit?.(seat), seatTaken: (seat) => !!o.seatTaken?.(seat), lockWalk: (on) => o.lockWalk?.(on), view: (x, z, half) => o.view?.(x, z, half), viewBack: (zoom) => o.viewBack?.(zoom) });
- // ---------- Trang trí 4 đảo am ("mấy cái đền ở đảo nhỏ trang trí cho đẹp hơn nhé, bàn uống trà các kiểu") ----------
+  // ---------- Trang trí 4 đảo am ("mấy cái đền ở đảo nhỏ trang trí cho đẹp hơn nhé, bàn uống trà các kiểu") ----------
   // Khung đặt đồ: spots.js amLayout (La = hướng đầu cầu, am quay mặt về đó; back = sau lưng am so với camera). Đồ cao > 0,8 m chỉ đặt quanh back,
   // góc trà và vòng 2 m quanh bồ đoàn chỉ có đồ thấp nên người ngồi luôn thấy rõ. Mọi thứ gộp vào parts / glows (+0 lệnh vẽ).
   const solid = (x, z, r) => nav.blockCircle(x, z, r);
@@ -203,7 +203,7 @@ export function mountDen(o) {
   const tree = (x, y, z, trunk, crown, h = 2.6, k = 1) => { put(cyl(0.12 * k, 0.18 * k, h * 0.55, 6), trunk, x, y + h * 0.27, z);
     for (const [dx, dy, dz, r] of [[0, 0.62, 0, 0.95], [0.5, 0.5, 0.2, 0.62], [-0.45, 0.48, -0.25, 0.66], [0.1, 0.82, -0.35, 0.55]]) put(new THREE.IcosahedronGeometry(r * k, 0), crown, x + dx * k, y + h * dy + 0.4, z + dz * k);
     solid(x, z, 0.3 * k); };
- // Góc trà = bàn chơi (18.1) ở 3 am có trò (CO_GAME): chỗ Lo.tea (spots.js amLayout, xoay −3π/4) dựng bàn cờ src/den/co/table.js (mountBoard): chiếu cói, bàn + mặt cờ
+  // Góc trà = bàn chơi (18.1) ở 3 am có trò (CO_GAME): chỗ Lo.tea (spots.js amLayout, xoay −3π/4) dựng bàn cờ src/den/co/table.js (mountBoard): chiếu cói, bàn + mặt cờ
   // khay trà, đèn giấy, 2 chỗ chơi + 1 chỗ xem (cùng khung teaSeats). Luật / máy / màn chơi nạp lười khi ngồi vào bàn.
   const coTables = [], bangs = []; let thay = null, gal = null, loto = null;
   const raw = (g) => parts.push(g); // hình đã có màu đỉnh, toạ độ thế giới (thầy nướng sẵn)
@@ -284,11 +284,11 @@ export function mountDen(o) {
     return { I, a, tagEl, bub, bo, near: false, tea: Lo.tea };
   });
   bangs.push(mountBang({ THREE, put, roofG, root, M, nav: { blockCircle: (x, z, r) => solid(x, z, r) }, actionHits, CSS2DObject, pos: () => o.pos?.() || null, idle, walkTo, open: (v) => openCal(v) })); // 📅 bảng lịch tháng duy nhất ở Chính Đài (4 am không còn bảng)
- // 🎐 Bảng Nguyện Vọng: giàn ở nửa nam Chính Đài (spots.js wishSpot); thẻ tải từ Worker khi mình tới gần, bảng đọc / viết nạp lười
+  // 🎐 Bảng Nguyện Vọng: giàn ở nửa nam Chính Đài (spots.js wishSpot); thẻ tải từ Worker khi mình tới gần, bảng đọc / viết nạp lười
   const wishB = mountWish({ THREE, put, lit, roofG, root, M, nav: { blockCircle: (x, z, r) => solid(x, z, r) }, actionHits, CSS2DObject, pos: () => o.pos?.() || null, idle, walkTo,
     load: async () => { if (!o.session) return null; const [U, st] = await Promise.all([loadWishUi(), petStore(o.session)]); return st.on ? U.fetchWishes(st) : null; },
     open: async () => { if (wishOpen || !idle() || !o.session) return; wishOpen = true;
- // Lần đầu nạp chunk bảng 1–3 s: quá 150 ms thì hiện "Đang mở bảng…", tắt ngay khi bảng mở / lỗi
+      // Lần đầu nạp chunk bảng 1–3 s: quá 150 ms thì hiện "Đang mở bảng…", tắt ngay khi bảng mở / lỗi
       let tip = null; const tipT = setTimeout(() => { tip = document.createElement('div'); tip.className = 'den-toast'; tip.textContent = '🎐 Đang mở bảng…'; document.body.appendChild(tip); }, 150);
       try { const [U, st] = await Promise.all([loadWishUi(), petStore(o.session)]); clearTimeout(tipT); tip?.remove();
         U.openWish({ store: () => st, setWishes: (l) => wishB.setWishes(l), onClose: () => { wishOpen = false; } }); } catch (e) { clearTimeout(tipT); tip?.remove(); wishOpen = false; console.warn('[den] wish', e); } } });
@@ -324,7 +324,7 @@ export function mountDen(o) {
   add(new THREE.Mesh(mergeGeometries(glows), stdV({ emissive: '#fbbf24', emissiveIntensity: 0.55, flatShading: false })));
   add(new THREE.Mesh(mergeGeometries(water), new THREE.MeshStandardMaterial({ color: '#5fb3d6', roughness: 0.2, transparent: true, opacity: 0.85 })));
 
- // ---------- Mây v2: cụm bông tròn mịn đáy bằng, sương bông lấp khe (InstancedMesh), bóng mềm đảo, đá nhỏ trôi ----------
+  // ---------- Mây v2: cụm bông tròn mịn đáy bằng, sương bông lấp khe (InstancedMesh), bóng mềm đảo, đá nhỏ trôi ----------
   // Cụm mây: 10 bông Icosahedron(r, 1) gộp đỉnh (pháp tuyến mịn), đỉnh dưới −0,3 r ép phẳng (đáy bằng như mây thật), màu đỉnh trắng trên → #aebcd6 dưới.
   const cumG = (() => { const top = new THREE.Color('#ffffff'), bot = new THREE.Color('#aebcd6'), tmp = new THREE.Color(), gs = [];
     for (const [x, y, z, r] of [[0, 0.1, 0, 1], [1.15, -0.05, 0.35, 0.8], [-1.05, -0.05, -0.25, 0.84], [0.25, 0.55, -0.45, 0.7], [0.55, 0.5, 0.5, 0.62], [-0.55, 0.42, 0.55, 0.6], [1.95, -0.2, -0.2, 0.55], [-1.9, -0.22, 0.25, 0.56], [0.1, -0.15, 1.15, 0.6], [-0.2, -0.18, -1.1, 0.58]]) {
@@ -345,7 +345,7 @@ export function mountDen(o) {
       list.push({ x, y: y0 + rnd() * (y1 - y0), z, k: k0 + rnd() * (k1 - k0), rot: rnd() * 6.28, ph: rnd() * 6.28, per: 6 + rnd() * 4 }); }
     return { im, list };
   };
- // Cụm to (tỉ lệ 1,9–3,2). Thiết kế 44 cụm nhưng đo thật cả khu 73.800 tam giác > trần 60.000 → dùng phương án dự phòng của thiết kế: 32 cụm
+  // Cụm to (tỉ lệ 1,9–3,2). Thiết kế 44 cụm nhưng đo thật cả khu 73.800 tam giác > trần 60.000 → dùng phương án dự phòng của thiết kế: 32 cụm
   // sương bông lấp khe; máy yếu 20 cụm, đứng yên. Đếm: scripts/count-den-tris.mjs (check-den).
   const CLOUDS = weak ? 20 : 32, MIDS = 6;
   const sea = cloudSet(CLOUDS, 0.3, 0.9, 1.9, 3.2, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, emissive: '#dfe7f7', emissiveIntensity: 0.28 }), B0.z0 + 4.2);
@@ -448,7 +448,7 @@ export function mountDen(o) {
   const la = mountLa({ THREE, root, MY, PILE, actionHits, CSS2DObject, pos: () => o.pos?.() || null, idle, walkTo, key, open: openLa, preload: loadLa });
   const openToday = async () => { try { (await loadLich()).openToday(uiCtx); } catch (e) { console.warn('[den] lich', e); } };
   async function openCal(viec) { if (overlay || lac) return; try { (await loadLich()).openCal(uiCtx, viec); } catch (e) { console.warn('[den] lich', e); } }
- // Gieo (19.1): quẻ xác định ngay lúc bấm (thoát giữa chừng vẫn tính đã gieo) → quỳ bồ đoàn (lần đầu trong ngày) → lớp phủ lắc → que rơi → thẻ "Hôm nay của bạn"
+  // Gieo (19.1): quẻ xác định ngay lúc bấm (thoát giữa chừng vẫn tính đã gieo) → quỳ bồ đoàn (lần đầu trong ngày) → lớp phủ lắc → que rơi → thẻ "Hôm nay của bạn"
   // (lá xăm mở bằng nút "📜 Mở lá xăm ›" trên thẻ). Lần đầu (chưa có tuổi, chưa bỏ qua) hỏi "Bạn tuổi gì?" trước khi lắc.
   async function draw() {
     if (lac || overlay || busy()) return;
@@ -473,7 +473,7 @@ export function mountDen(o) {
   });
   const hitBox = (w, h, d, x, y, z, action, title) => { const m = new THREE.Mesh(box(w, h, d), new THREE.MeshBasicMaterial({ visible: false })); m.position.set(x, y, z); m.userData.action = action; m.userData.title = title; root.add(m); actionHits.push(m); return m; };
   hitBox(1.1, 1.6, 1.6, TABLE.x, MY + 0.9, TABLE.z, goDraw, 'Gieo quẻ hôm nay');
- // Hoá giải vui quẻ Hạ (bỏ chuông đồng): nút "Vái 3 lần" ngay trong thẻ / thẻ Hôm nay, không đi tới đâu cả. 3 lần cách 0,9 s, mỗi lần 1 tiếng khánh + toast đếm; đủ 3 thì mở lại thẻ có dấu 已解
+  // Hoá giải vui quẻ Hạ (bỏ chuông đồng): nút "Vái 3 lần" ngay trong thẻ / thẻ Hôm nay, không đi tới đâu cả. 3 lần cách 0,9 s, mỗi lần 1 tiếng khánh + toast đếm; đủ 3 thì mở lại thẻ có dấu 已解
   let vaiBusy = false;
   const vai = async () => {
     if (vaiBusy) return; const no = todayNo(); if (!no) return;
@@ -495,7 +495,7 @@ export function mountDen(o) {
     am.bub.innerHTML = html; am.bo.visible = am.near && !coNear();
   }
 
- // ---------- Quỳ lắc ----------
+  // ---------- Quỳ lắc ----------
   // Ai có m.sitting.pose === 'quy' (mình: index.js đặt qua o.kneel; máy khác: tin vị trí sit + chỗ ngồi KNEEL) thì gắn ống vào nhân vật.
   // ch.quyK (−1..1): nhịp lắc cho tư thế 'quy' ở world.js. Mình: theo nhịp bấm. Máy khác: tự lắc 2 s đầu sau khi quỳ, rồi giữ yên (đang đọc thẻ).
   const held = new Map(); // member → { mesh, t0 }
@@ -511,7 +511,7 @@ export function mountDen(o) {
     tube.visible = held.size === 0;
   }
 
- // ---------- Chỉ đường (UX, "bàn cờ khó thấy"): 4 biển CSS2D ở đầu cầu đảo chính (≤ 12 m)
+  // ---------- Chỉ đường (UX, "bàn cờ khó thấy"): 4 biển CSS2D ở đầu cầu đảo chính (≤ 12 m)
   // thẻ "☁️ Chào mừng lên Thiên Cảnh Đài" lần đầu chạm Chính Đài (localStorage['den-chao']) + nút nhỏ "❔ Thiên Cảnh" mở lại; 0 tam giác. ----------
   const guide = (() => {
     const SIGN = { hh: [`${CO_LABEL.vua} · ${CO_LABEL.tuong}`, 'Am Học Hành'], cv: [`${LOTO_LABEL} (${LOTO_SOON})`, 'Am Công Việc'], vv: [CO_LABEL.caro, 'Am Tình Duyên'], ba: ['🔮 Thầy xem số & sao', 'Am Bình An'] };

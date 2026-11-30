@@ -56,7 +56,7 @@ test('bốn thanh và phân', () => {
 
 test('nhịp ị theo giờ đồng hồ VN (sửa lần 3 + 4 ngày 29/10, lần 5 ngày 14/11)', () => {
   assert.equal(advance(pet(at('2026-11-06', 17)), at('2026-11-09', 9)).poop, 16); // T6 17h → T2 9h: kẹp trần POOP_MAX 16
- // Lần 5: phân đều mọi giờ, kể cả T7 CN và ngoài giờ = 2 cục / giờ như giờ làm
+  // Lần 5: phân đều mọi giờ, kể cả T7 CN và ngoài giờ = 2 cục / giờ như giờ làm
   assert.equal(advance(pet(at('2026-11-07', 0)), at('2026-11-07', 3)).poop, 6); // thứ Bảy 0h–3h: 3 giờ × 2 = 6
   assert.equal(advance(pet(at('2026-11-02', 18)), at('2026-11-02', 21)).poop, 6); // thứ Hai 18h–21h (ngoài giờ): 3 × 2 = 6
   const p = pet(at('2026-11-02', 9)); // thứ Hai

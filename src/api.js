@@ -186,19 +186,19 @@ function takeLink() {
   return m ? { kind: m[1], token: m[2] } : { kind: 'bad' };
 }
 
-// Màn hình đăng nhập: email -> người trong team: (đã có mật khẩu) nhập mật khẩu | (lần đầu) link tạo mật khẩu qua email, hoặc tạo
-// thẳng khi server chưa bật email | email chỉ khớp đuôi tên miền (selfDomain): một bước gộp "mật khẩu / gửi link kích hoạt / quên
-// mật khẩu" (server không cho biết email đó có tài khoản chưa). link: vừa mở link trong email.
+// Màn hình đăng nhập: email -> luôn tới bước mật khẩu (máy chủ không cho biết email có trong team / đã có mật khẩu hay chưa, bảo mật
+// 29/11), kèm lối "Lần đầu vào / chưa có mật khẩu? Tạo mật khẩu bằng mã mời" (hoặc gửi link kích hoạt khi máy chủ bật email) và
+// "Quên mật khẩu?". auth:status chỉ trả cờ chung inviteRequired / emailLinks. link: vừa mở link trong email.
 function login(c, link = null) {
   return new Promise((resolve) => {
     const box = document.createElement('div');
     box.className = 'gate';
     document.body.appendChild(box);
-    let email = '', name = '', inviteRequired = false, waitTimer = null, mustReset = false, requestPending = false;
+    let email = '', name = '', inviteRequired = false, waitTimer = null, resetTicket = '';
     let selfName = '', selfDept = ''; // form kích hoạt: giữ lại khi báo lỗi (vd tên trùng)
     let pendingPassword = ''; // mật khẩu mới vừa nhập, giữ trong bộ nhớ để tự đăng nhập khi admin duyệt
     let linkKind = 'signup', linkToken = '', linkMember = false, sentAt = 0, gen = 0;
-    let selfDomain = false, emailLinks = false; // từ auth:status
+    let emailLinks = false; // từ auth:status (cờ chung, như nhau cho mọi email)
     const clean = (err) => errText(err).replace(/^.*ConvexError:\s*/, '');
     const done = (token) => { clearInterval(waitTimer); box.remove(); resolve(token); };
 
@@ -216,33 +216,30 @@ function login(c, link = null) {
           ${err}<button type="submit">Tiếp tục</button></form>`;
       } else if (step === 'password') {
         box.innerHTML = `<form class="gate-card panel">${head}
-          <p>${selfDomain ? `Đăng nhập với <b>${esc(email)}</b>.` : `Chào <b>${esc(name)}</b> 👋 nhập mật khẩu của bạn.`}</p>
-          ${requestPending ? '<p class="muted">Yêu cầu đổi mật khẩu đang chờ admin duyệt (nhớ mật khẩu cũ thì cứ đăng nhập, yêu cầu sẽ huỷ).</p>' : ''}
+          <p>Đăng nhập với <b>${esc(email)}</b>.</p>
           <input type="password" name="password" placeholder="Mật khẩu" autocomplete="current-password" required />
           ${err}<button type="submit">Vào văn phòng</button>
-          ${selfDomain ? '<button type="button" class="secondary" data-first>Lần đầu vào văn phòng? Gửi link kích hoạt</button>' : ''}
+          <button type="button" class="secondary" data-first>${emailLinks ? 'Lần đầu vào văn phòng? Gửi link kích hoạt' : `Lần đầu vào / chưa có mật khẩu? Tạo mật khẩu${inviteRequired ? ' bằng mã mời' : ''}`}</button>
           <button type="button" class="link" data-forgot>Quên mật khẩu?</button>
           <button type="button" class="link" data-back>← Dùng email khác</button></form>`;
       } else if (step === 'forgot') {
         box.innerHTML = `<form class="gate-card panel">${head}
-          <p>${mustReset ? 'Admin đã đặt lại mật khẩu của bạn. ' : ''}Gửi link đặt ${mustReset ? '' : 'lại '}mật khẩu tới <b>${esc(email)}</b>${selfDomain ? ' (nếu email có tài khoản)' : ''}. Mở email, bấm link (hết hạn sau 30 phút) rồi đặt mật khẩu mới.</p>
-          ${err}<button type="submit">📧 Gửi link đặt ${mustReset ? '' : 'lại '}mật khẩu</button>
-          ${selfDomain ? '' : '<button type="button" class="link" data-admin>Không nhận được email? Nhờ admin đặt lại</button>'}
+          <p>Gửi link đặt lại mật khẩu tới <b>${esc(email)}</b> (nếu email có tài khoản; cả khi admin vừa đặt lại mật khẩu cho bạn). Mở email, bấm link (hết hạn sau 30 phút) rồi đặt mật khẩu mới.</p>
+          ${err}<button type="submit">📧 Gửi link đặt lại mật khẩu</button>
+          <button type="button" class="link" data-admin>Không nhận được email? Nhờ admin đặt lại</button>
           <button type="button" class="link" data-back>← Quay lại</button></form>`;
       } else if (step === 'forgotAdmin') {
         // Dự phòng: nhờ admin duyệt trong app (không cần email).
         box.innerHTML = `<form class="gate-card panel">${head}
-          <p>Nhập mật khẩu mới cho <b>${esc(email)}</b> rồi gửi. Admin (SangLN) bấm Duyệt là mật khẩu có hiệu lực và bạn vào luôn.</p>
+          <p>Nhập mật khẩu mới cho <b>${esc(email)}</b> rồi gửi. Nếu email có tài khoản, admin (SangLN) sẽ thấy yêu cầu; bấm Duyệt là mật khẩu có hiệu lực và bạn vào luôn.</p>
           ${pw2()}
           ${err}<button type="submit">🔑 Gửi cho admin duyệt</button>
           <button type="button" class="link" data-back>← Quay lại</button></form>`;
       } else if (step === 'sendLink') {
         box.innerHTML = `<form class="gate-card panel">${head}
-          <p>${selfDomain
-    ? `Lần đầu vào văn phòng với <b>${esc(email)}</b>? Bấm gửi để nhận link kích hoạt qua email (hết hạn sau 60 phút), rồi chọn tên nhân vật, bộ phận và mật khẩu.`
-    : `Chào <b>${esc(name)}</b> 👋 lần đầu vào văn phòng: bấm gửi để nhận link tạo mật khẩu qua email <b>${esc(email)}</b> (hết hạn sau 60 phút).`}</p>
+          <p>Lần đầu vào văn phòng với <b>${esc(email)}</b>? Bấm gửi để nhận link kích hoạt qua email (hết hạn sau 60 phút), rồi tạo mật khẩu (người mới tự đăng ký chọn thêm tên nhân vật và bộ phận).</p>
           ${err}<button type="submit">📧 Gửi link kích hoạt</button>
-          <button type="button" class="link" data-back>← Dùng email khác</button></form>`;
+          <button type="button" class="link" data-back>← Quay lại</button></form>`;
       } else if (step === 'linkSent') {
         const left = () => Math.max(0, Math.ceil((sentAt + 60_000 - Date.now()) / 1000));
         box.innerHTML = `<form class="gate-card panel">${head}
@@ -285,39 +282,38 @@ function login(c, link = null) {
           ${err}<button type="button" class="link" data-back>← Về màn đăng nhập</button></form>`;
       } else if (step === 'waiting') {
         box.innerHTML = `<form class="gate-card panel">${head}
-          <p>Đã gửi. Admin (SangLN) đang mở văn phòng sẽ thấy và duyệt ngay; nhắn một tiếng cho nhanh nhé.</p>
-          <p class="muted">⏳ Đang chờ duyệt… duyệt xong bạn sẽ được đưa thẳng vào văn phòng. Hãy giữ nguyên màn hình này.</p>
+          <p>Đã gửi. Nếu email có tài khoản, admin (SangLN) đang mở văn phòng sẽ thấy và duyệt; nhắn một tiếng cho nhanh nhé.</p>
+          <p class="muted">⏳ Đang chờ duyệt… ${resetTicket ? 'duyệt xong bạn sẽ được đưa thẳng vào văn phòng. Hãy giữ nguyên màn hình này.' : 'duyệt xong hãy đăng nhập bằng mật khẩu mới vừa nhập.'}</p>
           ${err}<button type="button" class="link" data-back>Tôi nhớ mật khẩu rồi → đăng nhập</button></form>`;
-        // Hỏi lại trạng thái mỗi 3 giây: admin duyệt xong -> hasPassword=false -> sang bước tạo mật khẩu.
-        waitTimer = setInterval(async () => {
+        // Hỏi lại mỗi 3 giây bằng vé chờ (auth:resetRequestState, không lộ email có tài khoản): 'done' -> admin đã duyệt, đăng nhập bằng
+        // mật khẩu vừa nhập; 'gone' -> hết hạn / bị huỷ. t: phút hiện tại, để Convex không trả mãi kết quả cache cũ khi yêu cầu hết hạn.
+        if (resetTicket) waitTimer = setInterval(async () => {
           try {
-            const st = await c.query('auth:status', { email });
-            if (my !== gen || !st.allowed) return;
-            if (!st.hasPassword) { mustReset = !!st.mustReset; return show(st.emailLinks ? 'forgot' : 'create'); } // admin đặt lại trực tiếp
-            if (st.requestPending || !pendingPassword) return;
+            const st = await c.query('auth:resetRequestState', { email, ticket: resetTicket, t: Math.floor(Date.now() / 60_000) });
+            if (my !== gen || st.state === 'pending') return;
             clearInterval(waitTimer);
-            // Yêu cầu không còn chờ: admin đã duyệt -> đăng nhập bằng mật khẩu vừa nhập; hoặc đã bị huỷ/hết hạn.
+            if (st.state === 'gone' || !pendingPassword) return show('password', 'Yêu cầu đã hết hạn hoặc bị huỷ, hãy gửi lại.');
             try { done((await c.action('authActions:signIn', { email, password: pendingPassword })).token); }
             catch { if (my === gen) show('password', 'Yêu cầu đã hết hạn hoặc bị huỷ, hãy gửi lại.'); }
           } catch { /* thử lại lần sau */ }
         }, 3000);
       } else {
         box.innerHTML = `<form class="gate-card panel">${head}
-          <p>Chào <b>${esc(name)}</b> 👋 ${mustReset ? 'mật khẩu của bạn đã được admin đặt lại, hãy tạo mật khẩu mới.' : 'lần đầu vào văn phòng, hãy tạo mật khẩu của bạn.'}</p>
+          <p>Tạo mật khẩu cho <b>${esc(email)}</b>: dùng khi lần đầu vào văn phòng, hoặc khi admin vừa đặt lại mật khẩu cho bạn (trong 30 phút).</p>
           ${pw2()}
-          ${inviteRequired ? '<input type="text" name="invite" placeholder="Mã mời của team" autocomplete="off" required />' : ''}
+          ${inviteRequired ? '<input type="text" name="invite" placeholder="Mã mời của team (hỏi admin)" autocomplete="off" required />' : ''}
           ${err}<button type="submit">Tạo mật khẩu & vào văn phòng</button>
-          <button type="button" class="link" data-back>← Dùng email khác</button></form>`;
+          <button type="button" class="link" data-back>← Quay lại</button></form>`;
       }
       const form = box.querySelector('form');
       form.querySelector('input')?.focus(); // các bước chỉ có nút thì không có ô nhập
       box.querySelector('[data-back]')?.addEventListener('click', () => {
         pendingPassword = '';
-        const toPw = ['forgotAdmin', 'waiting'].includes(step) || (step === 'forgot' && !mustReset) || (step === 'sendLink' && selfDomain);
+        const toPw = ['forgot', 'forgotAdmin', 'waiting', 'sendLink', 'create'].includes(step);
         show(toPw ? 'password' : 'email');
       });
-      box.querySelector('[data-first]')?.addEventListener('click', () => show('sendLink'));
-      box.querySelector('[data-forgot]')?.addEventListener('click', () => show('forgot'));
+      box.querySelector('[data-first]')?.addEventListener('click', () => show(emailLinks ? 'sendLink' : 'create'));
+      box.querySelector('[data-forgot]')?.addEventListener('click', () => show(emailLinks ? 'forgot' : 'forgotAdmin'));
       box.querySelector('[data-admin]')?.addEventListener('click', () => show('forgotAdmin'));
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -329,15 +325,10 @@ function login(c, link = null) {
             email = f.email.trim().toLowerCase();
             const st = await c.query('auth:status', { email });
             if (my !== gen) return;
-            if (!st.allowed) return show('email', 'Email này không có trong team (chỉ email công ty mới vào được).');
-            name = st.name ?? '';
+            if (!st.allowed) return show('email', 'Email chưa đúng, kiểm tra lại nhé.');
             inviteRequired = !!st.inviteRequired;
-            mustReset = !!st.mustReset;
-            requestPending = !!st.requestPending;
-            selfDomain = !!st.selfDomain;
             emailLinks = !!st.emailLinks;
-            if (selfDomain || st.hasPassword) return show('password');
-            return show(!emailLinks ? 'create' : mustReset ? 'forgot' : 'sendLink');
+            return show('password');
           }
           if (step === 'sendLink' || step === 'forgot' || step === 'linkSent') {
             if (step !== 'linkSent') linkKind = step === 'forgot' ? 'reset' : 'signup';
@@ -348,10 +339,10 @@ function login(c, link = null) {
           }
           if (step === 'forgotAdmin') {
             if (f.password !== f.confirm) return show('forgotAdmin', 'Hai mật khẩu chưa khớp.');
-            await c.action('authActions:requestAdminReset', { email, password: f.password });
+            const r = await c.action('authActions:requestAdminReset', { email, password: f.password });
             if (my !== gen) return;
             pendingPassword = f.password;
-            requestPending = true;
+            resetTicket = r?.ticket ?? '';
             return show('waiting');
           }
           if (step === 'linkSignup') {
@@ -378,7 +369,9 @@ function login(c, link = null) {
         } catch (err) {
           if (my !== gen) return;
           // Link đã dùng / hết hạn: về bước email (form kích hoạt không còn ý nghĩa). Lỗi khác: ở lại bước này.
-          const msg = clean(err);
+          let msg = clean(err);
+          // Đăng nhập sai: máy chủ trả một câu chung cho mọi trường hợp; nhắc lối tạo mật khẩu cho người mới / vừa được admin đặt lại.
+          if (step === 'password' && /^Sai email hoặc mật khẩu$/.test(msg)) msg += `. Lần đầu vào, hoặc admin vừa đặt lại mật khẩu cho bạn? Bấm "${emailLinks ? 'Gửi link kích hoạt' : 'Tạo mật khẩu'}" bên dưới.`;
           show(/^Link không hợp lệ/.test(msg) ? 'email' : step, msg);
         }
       });

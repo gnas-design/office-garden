@@ -119,7 +119,7 @@ test('Đua xe /race và nhập tiền cũ /import đã gỡ (hotfix 12/11): 410,
 
 test('luật 24 giờ: nhận nuôi mà không chăm lần nào thì lên bảng, mở nhận ngay; người khác nhận', async () => {
   // Hùng nhận nuôi thứ Hai 02/11 09:00 rồi không chăm lần nào (chỉ giúp Lan): đủ 24 giờ tính lúc 03/11 09:00 thì lên bảng, không có hạn ưu tiên chủ cũ.
- // Luật bỏ bê 5 ngày + ưu tiên 3 ngày có test riêng ở rules.test.mjs.
+  // Luật bỏ bê 5 ngày + ưu tiên 3 ngày có test riêng ở rules.test.mjs.
   setNow(at('2026-11-10', 9));
   const g = await call('moi@x.vn', 'GET', '/garden');
   const hung = g.body.pets.find((x) => x.ownerName === 'hung');
@@ -265,7 +265,7 @@ test('ai cũng dọn phân + bảng Lao công + danh hiệu Chiến thần dọn
   const team = pet.poop; // thứ Năm 15h: chuồng đầy từ mấy hôm trước, mọi cục ≥ 3 giờ
   const solo = await call('tu@x.vn', 'POST', '/act', { aid: aid(), acts: [{ t: 'clean', pet: pet.id, dt: 0, ts: [pet.poopT[0]] }] });
   assert.equal(solo.body.results[0].ok, false); assert.equal(solo.body.pet.poop, team); // cục ≥ 3 giờ: dọn lẻ không được (chỉ dọn chung)
- // Dọn chung: một người chưa đủ (wait), người thứ hai khác → xoá mọi cục ≥ 3 giờ, chia điểm Lao công theo tỉ lệ cú
+  // Dọn chung: một người chưa đủ (wait), người thứ hai khác → xoá mọi cục ≥ 3 giờ, chia điểm Lao công theo tỉ lệ cú
   const p1 = await call('tu@x.vn', 'POST', '/act', { aid: aid(), acts: [{ t: 'pile', pet: pet.id, pile: pet.poopT[0], dt: 0, taps: 30, ms: 6000 }] });
   assert.equal(p1.body.results[0].ok, true); assert.equal(p1.body.results[0].wait, true); assert.equal(p1.body.pet.poop, team);
   const dup = await call('tu@x.vn', 'POST', '/act', { aid: aid(), acts: [{ t: 'pile', pet: pet.id, pile: pet.poopT[0], dt: 0, taps: 30, ms: 6000 }] });
@@ -332,7 +332,7 @@ test('Chiến thần dọn 💩: hoà thì ai đạt trước thắng, trao mộ
   assert.equal((await env.DB.prepare("SELECT COUNT(*) AS k FROM ledger WHERE kind = 'title' AND ref = ?").bind(D).first()).k, 1);
   assert.equal(await bal('lan@x.vn'), b0 + s1.body.titles.cleaner.reward);
   await env.DB.prepare("DELETE FROM badges WHERE kind = 'chien-than' AND data LIKE ?").bind(`%${D}%`).run(); // giả lập isolate khác: ledger đã có thì không trao lại
- // lỗi D1 khác UNIQUE khi trao (giả lập mất bảng badges) → vườn vẫn trả 200, danh hiệu không kèm thưởng, ví không đổi, không có ledger
+  // lỗi D1 khác UNIQUE khi trao (giả lập mất bảng badges) → vườn vẫn trả 200, danh hiệu không kèm thưởng, ví không đổi, không có ledger
   const E = '2026-11-23'; await env.DB.prepare('INSERT INTO clean_stats (day, email, n, at) VALUES (?, ?, 5, 1)').bind(E, 'tu@x.vn').run();
   const bt = await bal('tu@x.vn'); await env.DB.prepare('ALTER TABLE badges RENAME TO badges_x').run();
   setNow(at('2026-11-24', 8));

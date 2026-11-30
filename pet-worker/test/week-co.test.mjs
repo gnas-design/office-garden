@@ -86,7 +86,7 @@ test('Chốt thứ Năm: top 1 mỗi trò cờ nhận danh hiệu + 150 🪷 (ho
   const r = await top3Settle(env, CLOSE);
   assert.equal(r.weekError, null);
   // Kỳ 12/11 áp TỐI ĐA 2 DANH HIỆU (titlecap.js): Nhiều đứng đầu cờ tướng, cờ vua, Gym ⇒ ĐEO cờ tướng + cờ vua (ưu tiên trước Gym), Gym nhường (không còn ai
- // khác ⇒ không ai đeo. 🪷 KHÔNG đổi theo luật nhường: Nhiều Gym 150 + cờ vua 150 = 300 (trần) ⇒ cờ tướng 0; Hoà 1 / Hoà 2 mỗi người 150; tester / Vũ không nhận
+  // khác ⇒ không ai đeo. 🪷 KHÔNG đổi theo luật nhường: Nhiều Gym 150 + cờ vua 150 = 300 (trần) ⇒ cờ tướng 0; Hoà 1 / Hoà 2 mỗi người 150; tester / Vũ không nhận
   assert.deepEqual(await weekLed('nhieu@x.vn'), [['week:gym:2026-11-12:nhieu@x.vn', 150], ['week:co_vua:2026-11-12:nhieu@x.vn', 150]]);
   assert.deepEqual((await kvExtra()).games.gym, undefined); assert.equal((await kvExtra()).cap, 2);
   assert.equal(await bal('nhieu@x.vn'), n0 + 300);
@@ -103,7 +103,7 @@ test('Chốt thứ Năm: top 1 mỗi trò cờ nhận danh hiệu + 150 🪷 (ho
   const g = (await call('a@x.vn', 'GET', '/top3')).body;
   assert.ok(!/@/.test(JSON.stringify(g)), 'GET /top3 không được có email');
   const t = g.titles.filter((x) => x.game.startsWith('co_')).map((x) => [x.game, x.name, x.label]);
- // Nhiều đạt 3 (cờ tướng, cờ vua, Gym) ⇒ ÁP NGAY mặc định: đeo cờ tướng + cờ vua, Gym không còn ai ⇒ trống; không chờ
+  // Nhiều đạt 3 (cờ tướng, cờ vua, Gym) ⇒ ÁP NGAY mặc định: đeo cờ tướng + cờ vua, Gym không còn ai ⇒ trống; không chờ
   assert.deepEqual(t, [['co_vua', 'Nhiều', '♛ Napoleon'], ['co_tuong', 'Nhiều', '🐘 Tôn Tử'], ['co_caro', 'Hoà 1', '🪶 Gia Cát Lượng'], ['co_caro', 'Hoà 2', '🪶 Gia Cát Lượng']]);
   assert.equal(g.pending, null); assert.equal(await balAll(), all0 + 600, 'áp danh hiệu không đụng ví');
   assert.equal(weekTitles(ex, CLOSE + 8 * D + 1).length, 0, 'đeo tới lần chốt kế (+1 ngày chờ chạy bù)');

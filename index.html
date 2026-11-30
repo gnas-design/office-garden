@@ -18,7 +18,7 @@
     }
   </script>
   <style>
- /* Màn tải lúc vào app (src/boot.js): CSS nằm ngay trong HTML để hiện tức thì, trước khi CSS / JS tải xong. */
+    /* Màn tải lúc vào app (src/boot.js): CSS nằm ngay trong HTML để hiện tức thì, trước khi CSS / JS tải xong. */
     #boot { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; font-family: Inter, system-ui, sans-serif; color: #e8ecf5;
       background: radial-gradient(ellipse at 50% 35%, #2a3557 0%, #141a30 55%, #0b1020 100%); transition: opacity .35s ease; }
     #boot.boot-out { opacity: 0; pointer-events: none; }
@@ -44,7 +44,7 @@
     @keyframes boot-shine { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
     @keyframes boot-spin { 0%, 70% { transform: rotate(0); } 100% { transform: rotate(180deg); } }
     @media (prefers-reduced-motion: reduce) { .boot-track::after, .boot-brand .logo { animation: none; } }
- /* Trang Splendor riêng (#splendor / #splendor-xem, 7.15): màn "Đang vào bàn…" từ khung hình đầu, tông bàn; văn phòng không hiện. */
+    /* Trang Splendor riêng (#splendor / #splendor-xem, 7.15): màn "Đang vào bàn…" từ khung hình đầu, tông bàn; văn phòng không hiện. */
     #splBoot { display: none; }
     html.spl-route #boot, html.spl-route #stage { display: none; }
     html.spl-route body { background: #0b1020; }
@@ -100,7 +100,7 @@
     <ul id="taskList" class="tasklist"></ul>
   </aside>
 
- <!-- 🧭 Hàng nút khu (viên thuốc trên cùng ngay phải "≡ Dự án": 🎮 Game (menu trò chơi), ⛩️ Thiên Cảnh Đài, 🌾 Nông Trại, 🏋️ Gym, 🕹️ Game zone.
+  <!-- 🧭 Hàng nút khu (viên thuốc trên cùng ngay phải "≡ Dự án": 🎮 Game (menu trò chơi), ⛩️ Thiên Cảnh Đài, 🌾 Nông Trại, 🏋️ Gym, 🕹️ Game zone.
        Bấm là nhân vật tự đi tới khu (main.js), khu đang đứng viền vàng. Thanh dưới không còn nút Game / Thiên Cảnh Đài. -->
   <div id="zonebar" class="zonebar" hidden>
     <span class="emote-wrap"><button id="meGames" title="Chọn trò chơi">🎮 Game</button>
@@ -143,7 +143,7 @@
     <button id="goGame" title="Tới Game Room">🎮</button>
   </div>
 
- <!-- Thanh tên (mebar): hàng nút kiểu cột nút cạnh phải (.rd-btn của src/quest/dock.js): mỗi nút icon (<i>) trên, chữ (<span>) dưới; thẻ tên = avatar chữ cái đầu trên, tên dưới. -->
+  <!-- Thanh tên (mebar): hàng nút kiểu cột nút cạnh phải (.rd-btn của src/quest/dock.js): mỗi nút icon (<i>) trên, chữ (<span>) dưới; thẻ tên = avatar chữ cái đầu trên, tên dưới. -->
   <div id="mebar" class="mebar" hidden>
     <span class="me-card"><span class="me-av"><span class="me-dot"></span></span><b class="me-name"></b></span>
     <button id="meFind" title="Đưa camera tới nhân vật của bạn"><i aria-hidden="true">📍</i><span>Tìm tôi</span></button>

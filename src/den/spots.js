@@ -11,10 +11,10 @@ export function mainSpots(M) {
     TX: MX - 10.5, // tâm nền đền (đền quay mặt về đông)
     RING: { x: MX - 3.3, z: MZ, r: 0.9 }, // vòng sáng + bồ đoàn quỳ lắc xăm
     TABLE: { x: MX - 4.5, z: MZ }, // bàn quẻ
- // Cây mai dời khỏi quạt đông nam vòng sáng để không che người quỳ (dev báo 03/11); bảng Quẻ cả nhà gỡ 04/11
+    // Cây mai dời khỏi quạt đông nam vòng sáng để không che người quỳ (dev báo 03/11); bảng Quẻ cả nhà gỡ 04/11
     MAI: R(-0.4, -5.4), DAO: R(-0.4, -1.6), // mai vàng, đào hồng cạnh sân
- // 🍃 Cây bồ đề: đổi cây đa, dời ra khoảng trống đông bắc sân (chỗ cũ bị chuông, đào, mai che đống lá); PILE = đống lá dưới cây (điểm Space / bấm)
- // v2: cây to hơn (cao ≈ 8,6 m, bệ Ø 4,2 m), tâm R(1.5, −11.5); đống lá = tâm + (1,95; 1,95), phía camera, ngoài mép bệ
+    // 🍃 Cây bồ đề: đổi cây đa, dời ra khoảng trống đông bắc sân (chỗ cũ bị chuông, đào, mai che đống lá); PILE = đống lá dưới cây (điểm Space / bấm)
+    // v2: cây to hơn (cao ≈ 8,6 m, bệ Ø 4,2 m), tâm R(1.5, −11.5); đống lá = tâm + (1,95; 1,95), phía camera, ngoài mép bệ
     BAN: { x: MX + 1.5, z: MZ - 11.5 }, PILE: { x: MX + 3.45, z: MZ - 9.55 },
     // 4 đèn đá sân (giữ chỗ tương đối cũ); đèn tây bắc lùi 2 m về bắc (chỗ cũ của bảng quẻ, bảng đã gỡ 04/11)
     LANTERNS: [R(-5.6, -5.3), R(-5.6, 3.3), R(-1.4, -3.3), R(-1.4, 3.3)],

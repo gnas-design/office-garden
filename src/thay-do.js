@@ -203,7 +203,7 @@ ${xm ? '<div class="td-note" style="margin-top:10px"><b>Đang mặc trang phục
       .then((x) => { if (!alive) { x?.dispose(); return; } xmas = x; const b = $('[data-t="xmas"]'); b.hidden = !x; if (x?.locked) b.textContent = `🎄 Cửa hàng Noel · 🔒 ${x.openDay}`; })
       .catch((e) => console.warn('[thay-do] cửa hàng Noel', e?.message || e));
   }
- // ✨ Aura pet (quanh năm): chunk src/pet/aura-shop.js; mua / đeo gọi thẳng Worker /shop (không đụng nháp avatar).
+  // ✨ Aura pet (quanh năm): chunk src/pet/aura-shop.js; mua / đeo gọi thẳng Worker /shop (không đụng nháp avatar).
   if (makeAura) {
     $('[data-t="aura"]').hidden = false;
     makeAura({ pv, toast })

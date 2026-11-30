@@ -82,7 +82,7 @@ export function createStatues(ctx) {
     const key = JSON.stringify(avatar || DEFAULT_AV);
     if (bodyCache.has(key)) return bodyCache.get(key);
     const ch = createCharacter({ name: '', role: 'dev' }, ROLES.dev, { avatar: avatar || DEFAULT_AV });
- // Dáng: chân trước chân sau, tay phải giơ cao xẻng hốt phân, tay trái chống hông, ngẩng nhẹ.
+    // Dáng: chân trước chân sau, tay phải giơ cao xẻng hốt phân, tay trái chống hông, ngẩng nhẹ.
     ch.legL.hip.rotation.x = -0.32; ch.legR.hip.rotation.x = 0.26; ch.legR.knee.rotation.x = 0.12;
     ch.armR.sh.rotation.set(-2.75, 0, -0.12); ch.armR.el.rotation.x = -0.2;
     ch.armL.sh.rotation.set(0, 0, 0.7); ch.armL.el.rotation.z = -1.9;
@@ -140,7 +140,7 @@ export function createStatues(ctx) {
     return [halo, disk];
   }
 
- // ---------- Chữ bảng đồng + biển đầu hàng: VẼ LÊN MẶT BẢNG (canvas atlas, "chữ tràn khỏi bảng") ----------
+  // ---------- Chữ bảng đồng + biển đầu hàng: VẼ LÊN MẶT BẢNG (canvas atlas, "chữ tràn khỏi bảng") ----------
   // Chữ là kết cấu dán đúng mặt bảng 1,3 × 0,55 m (thu nhỏ theo camera như bảng), không còn nhãn HTML cỡ cố định: zoom xa / gần đều nằm gọn trong khung.
   // Mọi bảng + biển chung MỘT canvas (ô 384 × 162 px, 4 cột) và MỘT lưới ⇒ +1 lệnh vẽ cho cả hàng tượng. Chữ thường (fillText), không HTML.
   const PLQ = { w: 1.22, h: 0.49, cw: 384, ch: 162, cols: 4, pad: 14 }, SIGN = { w: 1.5, h: 0.42 };

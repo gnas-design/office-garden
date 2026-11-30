@@ -10,7 +10,7 @@ export function make(q, o) {
   const end = (ok, why, r = 1, pass = 0.7) => { if (!e.res) e.res = { ok, stars: ok ? starsOf(r, pass) : 0, why }; };
   const say = (s, c) => o.say?.(s, c), fx = (k, v) => o.fx?.(k, v);
   const bg = (g, w, h) => { clear(g, w, h); g.fillStyle = 'rgba(15,23,42,.85)'; g.fillRect(0, 0, w, h); };
- // "gồng max rồi thả ra rồi làm gì nữa?": làn chèo vẽ rõ VÒNG MỘT NHÁT = 3 ô ① KÉO (giữ Space) → ② THẢ (vùng xanh) → ③ TRƯỢT VỀ (đếm ngược tới
+  // "gồng max rồi thả ra rồi làm gì nữa?": làn chèo vẽ rõ VÒNG MỘT NHÁT = 3 ô ① KÉO (giữ Space) → ② THẢ (vùng xanh) → ③ TRƯỢT VỀ (đếm ngược tới
   // nhát sau). ph = 0 / 1 / 2 (ô sáng), sub = dòng trạng thái dưới ô, res = { ok, s, at } kết quả nhát vừa rồi (chớp ✓ / ✗ 1 s). Dòng hướng dẫn cố định trên cùng.
   const LINE = 'GIỮ Space để KÉO · THẢ để trượt về';
   const PH = [['1 · KÉO', 'giữ Space', '#f59e0b'], ['2 · THẢ', 'ở vùng xanh', '#22c55e'], ['3 · TRƯỢT VỀ', 'chờ nhát sau', '#38bdf8']];

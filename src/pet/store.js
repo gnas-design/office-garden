@@ -17,14 +17,14 @@ export function createStore(session) {
   const q = new URLSearchParams(location.search);
   // ?petdev=1 (bản local): token dev do server local ký phía máy (GET /__petdev, chỉ khi bật PET_DEV_SECRET), không nằm trong URL.
   const petdev = session?.local && q.has('petdev');
- // peturl chỉ nhận localhost / 127.0.0.1: link ?petdev=1&peturl=<ngoài> không gửi token dev ra máy khác.
+  // peturl chỉ nhận localhost / 127.0.0.1: link ?petdev=1&peturl=<ngoài> không gửi token dev ra máy khác.
   const pu = q.get('peturl'), localUrl = (u) => { try { return ['localhost', '127.0.0.1'].includes(new URL(u).hostname); } catch { return false; } };
   const dev = session?.local && (q.get('pettoken') || petdev) ? { url: pu && localUrl(pu) ? pu : 'http://localhost:8788', token: q.get('pettoken') || null } : null;
   const base = (dev?.url || PET_URL || '').replace(/\/$/, '');
   let tk = null, tkPromise = null, roster = null, rosterSent = '', ver = null, last = null, lastAt = 0;
   // Hàng đợi hành động chăm sóc: gom theo một pet, gửi 1 lần / 30 s (hoặc khi đổi pet, rời vườn, đóng tab). `pending` giữ mã aid để thử lại không bị tính hai lần.
   let queue = [], qPet = null, qT0 = 0, qTimer = null, pending = null, onActed = null;
- // Chơi tự do: ở màn Đồng hành gom 60 s (batchMs), nơi khác 30 s. Worker chặn hai lần ghi play của một người cách < 50 s
+  // Chơi tự do: ở màn Đồng hành gom 60 s (batchMs), nơi khác 30 s. Worker chặn hai lần ghi play của một người cách < 50 s
   // nên lô có play gửi sớm hơn PLAY_GAP_MS kể từ lần play trước thì hoãn tới đủ giờ (không mất chạm).
   let batchMs = FLUSH_MS, playAt = 0, flushedAt = 0;
   const PLAY_GAP_MS = 52_000;
@@ -34,7 +34,7 @@ export function createStore(session) {
       if (!dev.token && petdev) dev.token = (await (await fetch(`/__petdev?as=${encodeURIComponent(session.me?.name || '')}`, { cache: 'no-store' })).json()).token || null;
       return dev.token;
     }
- // Vé bị máy chủ cắt hạn tới đầu giờ khoá (capped): xin lại cũng ra cùng hạn, nên dùng tới sát hạn thay vì xin lại liên tục trong 10 phút cuối.
+    // Vé bị máy chủ cắt hạn tới đầu giờ khoá (capped): xin lại cũng ra cùng hạn, nên dùng tới sát hạn thay vì xin lại liên tục trong 10 phút cuối.
     if (tk && tk.exp * 1000 - Date.now() > (tk.capped ? 5_000 : TOKEN_SLACK_MS)) return tk.petToken;
     tkPromise ||= session.client.action('petAuth:token', { token: session.token })
       .then((r) => { tk = { ...r, capped: r.exp * 1000 - Date.now() <= TOKEN_SLACK_MS }; roster = r.roster; return r.petToken; })
@@ -100,9 +100,9 @@ export function createStore(session) {
   return {
     get on() { return !!base; },
     set onActed(fn) { onActed = fn; },
- /** Nhịp gom lô (ms): 60 000 ở màn Đồng hành, 30 000 nơi khác. Áp cho lô mới bắt đầu. */
+    /** Nhịp gom lô (ms): 60 000 ở màn Đồng hành, 30 000 nơi khác. Áp cho lô mới bắt đầu. */
     set batchMs(ms) { batchMs = ms; },
- /** Lúc lô gần nhất gửi xong (ms): màn chải dùng để không báo thời gian lượt dài hơn khoảng từ lô trước. */
+    /** Lúc lô gần nhất gửi xong (ms): màn chải dùng để không báo thời gian lượt dài hơn khoảng từ lô trước. */
     get flushedAt() { return flushedAt; },
     /** Đưa một hành động vào hàng đợi (chỉ gửi ý định). a = { t: 'feed' | 'clean' | 'play' | ..., ... }. clean liên tiếp trên cùng pet gộp thành một (n tăng dần);
      *  play gộp thành một (cộng taps / snacks, giữ dt đầu để mốc thời gian các hành động sau không lùi). */
@@ -136,7 +136,7 @@ export function createStore(session) {
     async summary() { return call('GET', '/garden/summary'); },
     /** Bảng Lao công tab Tuần / Tổng (GET /garden/cleaners, Worker cache 5 phút): máy giữ 5 phút mỗi tab. */
     async cleaners(range) { const c = lao[range]; if (c && Date.now() - c.at < 300_000) return c.d; const d = await call('GET', `/garden/cleaners?range=${range}`); lao[range] = { at: Date.now(), d }; return d; },
- /** Top 3 tuần các game: GET /top3 (Worker đọc kết quả đã chốt, không ghi); cache theo lần chốt ở src/top3.js. */
+    /** Top 3 tuần các game: GET /top3 (Worker đọc kết quả đã chốt, không ghi); cache theo lần chốt ở src/top3.js. */
     async top3() { return call('GET', '/top3'); },
     /** Sau một hành động có ghi: lần garden() kế phải đọc đầy đủ. */
     dirty() { ver = null; lastAt = 0; },

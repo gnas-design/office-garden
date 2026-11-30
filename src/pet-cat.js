@@ -1464,9 +1464,9 @@ export function createCat({ style = 'ngau', lod = 'full', shells = true } = {}) 
   // Điểm mẫu trên da (thân, đuôi, đầu, 4 chân; hệ toạ độ thân lúc đứng yên) để giữ đáy mô hình trên mặt sân khi ngã nằm (flop):
   // tư thế xoay thân quanh gốc ở mặt đất, mỗi kiểu to nhỏ khác nhau nên không dùng hằng số nhấc thân chung (lỗi "lún" 28/10).
   const skin = groundSamples(torso, (o) => !!o.userData.own && !o.isInstancedMesh && o.material !== mFur, [legs.legL, legs.legR, legs.hlegL, legs.hlegR, headG, tailG]);
- // Ngửa bụng (ảnh mèo lơ lửng chổng đầu): lưng (thân + đuôi) phải áp sân; đầu vốn cao hơn thân lúc đứng nên lật ra nằm DƯỚI lưng
+  // Ngửa bụng (ảnh mèo lơ lửng chổng đầu): lưng (thân + đuôi) phải áp sân; đầu vốn cao hơn thân lúc đứng nên lật ra nằm DƯỚI lưng
   // trước đây kéo cả con lên cho đầu chạm sân. Giờ: đặt độ cao theo lưng, rồi dời đầu về phía bụng (lên trên khi đã lật) cho má chạm sân ngang lưng.
- // Lông (thẻ lông, không kể vỏ instanced): ảnh mèo ngồi phịch / lật dở "lún chân" là lông đùi, lông bụng cắm sâu 5–8 cm dù da đã chạm sân.
+  // Lông (thẻ lông, không kể vỏ instanced): ảnh mèo ngồi phịch / lật dở "lún chân" là lông đùi, lông bụng cắm sâu 5–8 cm dù da đã chạm sân.
   // Mọi hoạt ảnh: lông được ép xuống sân tối đa FUR_TOL, sâu hơn thì nhấc cả thân (con lông dày nằm trên lớp lông của nó).
   const furSet = groundSamples(torso, (o) => !!o.userData.own && !o.isInstancedMesh && o.material === mFur, [legs.legL, legs.legR, legs.hlegL, legs.hlegR, headG, tailG], 3000), FUR_TOL = 0.012; // lông lấy dày (chóp thẻ lông mới là điểm thấp)
   const backSet = skin.filter((x) => !x.g || x.g === tailG), headSet = skin.filter((x) => x.g === headG), HEAD0 = headG.position.clone(), HEAD_MAX = 0.9 * HEAD0.y, headFur = furSet.filter((x) => x.g === headG);
@@ -1565,7 +1565,7 @@ export function createCat({ style = 'ngau', lod = 'full', shells = true } = {}) 
           if (jig.tongue) { const f = Math.max(0, Math.sin(k * 4.8)) * w; jig.tongue.rotation.set(-2.4 * f, 0, (0.15 + 0.5 * Math.max(0, Math.sin(k * 4.8 - 1.1))) * w); }
           headG.rotation.x -= 0.1 * w; lid = Math.min(lid, 1 - 0.5 * w);
         } else if (s.act === 'flop') { // ngồi phịch xuống (mông chạm đất, má xệ nảy), rồi nằm sấp kiểu nhân sư một lúc (chân trước duỗi ra trước,
- // chân sau gập dưới bụng, cằm hơi cúi, lim dim, thân đung đưa nhẹ, tự đứng dậy.: không ngã nghiêng 90° (trông như đổ), không lún.
+          // chân sau gập dưới bụng, cằm hơi cúi, lim dim, thân đung đưa nhẹ, tự đứng dậy.: không ngã nghiêng 90° (trông như đổ), không lún.
           const sit = ramp(k, 0, 0.35) * (1 - ramp(k, 3.4, 4.0)), lie = ramp(k, 1.1, 1.6) * (1 - ramp(k, 2.9, 3.4)), up = sit * (1 - lie);
           torso.rotation.x = -0.5 * up; torso.position.z = -0.1 * up; torso.rotation.z = 0.05 * Math.sin(k * 2.4) * lie;
           tailG.rotation.x = TAIL_UP * up; tailG.rotation.y = 0.5 * lie; // nằm: đuôi quặt sang một bên ôm thân

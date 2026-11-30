@@ -111,7 +111,7 @@ export function createNet(o) {
     if (!G || G.over || G.spect || G.S.hist.length - G.drawSent < DRAW_EVERY) return false;
     G.drawSent = G.S.hist.length; send('draw', opp(), { mid: G.mid }); return true;
   }
- // Trả lời xin hoà. exp: tự từ chối vì hết DRAW_MS (hộp phải tự gỡ, đồng ý muộn thì báo hết hạn, không im lặng). Trả true nếu đã xử lý.
+  // Trả lời xin hoà. exp: tự từ chối vì hết DRAW_MS (hộp phải tự gỡ, đồng ý muộn thì báo hết hạn, không im lặng). Trả true nếu đã xử lý.
   function answerDraw(yes, exp = false) {
     if (!G || G.over) return false;
     if (!G.drawFrom) { if (yes) emit('note', 'Lời xin hoà đã hết hạn'); emit('drawGone'); return false; }

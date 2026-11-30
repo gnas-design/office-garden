@@ -25,18 +25,18 @@ export const GAMES = {
   splendor: { icon: '💎', name: 'Phú Hộ Đá Quý', head: 'Splendor', cls: 't1-gem', min: 0, unit: 'ván', sc: 'Elo hiện tại', by: 'Elo hiện tại · phải chơi ≥ 1 ván trong tuần', idle: true },
   photobooth: { icon: '📸', name: 'Xí Xọn', head: 'Photobooth', cls: 't1-photo', min: 1, unit: '', sc: 'Số ảnh chụp trong tuần', by: 'Số ảnh chụp trong tuần · chỉ hạng 1 nhận thưởng', one: true },
   snake2048: { icon: '🐍', name: 'Xà Vương Luồn Lách', head: 'Rắn Công Sở', cls: 't1-snake', min: 1, unit: '', sc: 'Điểm cao nhất trong tuần', by: 'Điểm cao nhất trong tuần' },
- // Game mới (chỉ danh hiệu, không 🪷; khớp WEEK_TITLES ở pet-worker/src/week.js). Chỉ dùng cho pill trên thẻ tên (không có tab trong bảng: TABS bên dưới).
+  // Game mới (chỉ danh hiệu, không 🪷; khớp WEEK_TITLES ở pet-worker/src/week.js). Chỉ dùng cho pill trên thẻ tên (không có tab trong bảng: TABS bên dưới).
   leaf: { icon: '🍂', name: 'Kim Diệp Hữu Duyên', head: 'Lá Bồ Đề', cls: 't1-leaf', leaves: 1, tip: 'lá vàng: nhặt Lá của ngày càng nhiều ngày càng dễ trúng, đeo 3 ngày' },
   gym: { icon: '🏋️', name: 'Ông Hoàng Bá Khí', head: 'Gym', cls: 't1-gym', tip: 'điểm thể lực Gym cao nhất tuần trước' },
   bat: { icon: '🥣', name: 'Tâm Tịnh Như Bát', head: 'Bát xướng', cls: 't1-bat', tip: 'nghe bát xướng nhiều phút nhất tuần trước' },
   loto: { icon: '🎱', name: 'Thần Kinh Lô Tô', head: 'Lô tô', cls: 't1-loto', tip: 'kinh nhiều nhất tuần trước' },
   karaoke: { icon: '🚿🎤', name: 'Ca Sĩ Phòng Tắm', head: 'Karaoke', cls: 't1-kara', tip: 'tổng 5 bài karaoke cao nhất tuần trước, ≥ 3 bài hát hết' }, // khớp WEEK_TITLES.karaoke ở Worker
- // Cờ ("có danh hiệu là có thưởng"): top 1 Elo bảng người tuần trước (có ván với người trong tuần), khớp WEEK_TITLES.co_* ở Worker.
+  // Cờ ("có danh hiệu là có thưởng"): top 1 Elo bảng người tuần trước (có ván với người trong tuần), khớp WEEK_TITLES.co_* ở Worker.
   ...Object.fromEntries([['vua', 'Cờ vua', 't1-covua'], ['tuong', 'Cờ tướng', 't1-cotuong'], ['caro', 'Caro', 't1-cocaro']].map(([g, head, cls]) => {
     const [icon, ...rest] = CO_TITLE[g].split(' ');
     return [`co_${g}`, { icon, name: rest.join(' '), head, cls, tip: `Elo ${head.toLowerCase()} (đấu người) cao nhất tuần trước` }];
   })),
- // Đã đặt tên, CHƯA trao (WEEK_SOON ở Worker): arcade 🕹️ Ông Hoàng Game Thùng, race 🏎️ Ma Tốc Độ, que 🀄 Đại Cát Chi Nhân (quẻ chưa cần). Thêm vào đây khi game mở.
+  // Đã đặt tên, CHƯA trao (WEEK_SOON ở Worker): arcade 🕹️ Ông Hoàng Game Thùng, race 🏎️ Ma Tốc Độ, que 🀄 Đại Cát Chi Nhân (quẻ chưa cần). Thêm vào đây khi game mở.
 };
 export const BONUS = '🥇150 🥈100 🥉50 🪷';
 export const IDLE_NOTE = 'Không chơi trận / ván nào trong tuần: sau chốt thứ Năm 21:00 Elo về 1000'; // (top3:resetIdle); chữ nháp, thiết kế chỉnh // khớp hằng số Worker

@@ -30,7 +30,7 @@ export function makePanels(c) {
   const champTail = (t) => (t.n ? ` (hôm qua dọn ${t.n} đống${t.days >= 2 ? ` · ${t.days} ngày liên tiếp` : ''})` : '');
   const dayLeft = () => { const left = 86_400_000 - ((serverNow() + 7 * 3_600_000) % 86_400_000); return [Math.floor(left / 3_600_000), Math.floor((left % 3_600_000) / 60_000)]; }; // tới 00:00 giờ VN (chốt Chiến thần dọn phân)
   const TITLE = `<div style="margin-bottom:3px">${fireBadge(15)}</div>hôm nay`; // thiết kế 6.7: huy hiệu 💩 15 px ở tab Lao công // BA: danh hiệu "Chiến thần dọn phân" của hôm nay = người dọn nhiều nhất hôm qua
- // Thẻ "🧹 Lao công" dời sang cửa sổ 🏆 Xếp hạng chung ("dồn về 1 nơi"; src/xephang.js mục Lao công / Danh hiệu ngày): Bảng vườn còn 2 tab + nút "🏆 Lao công".
+  // Thẻ "🧹 Lao công" dời sang cửa sổ 🏆 Xếp hạng chung ("dồn về 1 nơi"; src/xephang.js mục Lao công / Danh hiệu ngày): Bảng vườn còn 2 tab + nút "🏆 Lao công".
   const BTABS = [['today', '🌿 Vườn hôm nay'], ['wait', '🏷️ Pet đợi chủ']];
   const btabs = (on) => { const n = gardenNums(), dot = { today: n.free > 0 && !myPet() && store.on, wait: n.waiting > 0 }; return `<div class="pg-tabs pg-bt">${BTABS.map(([k, lb]) => `<button data-bt="${k}" class="${k === on ? 'on' : ''}">${lb}${dot[k] ? `<i class="pg-dot${k === 'wait' ? ' pink' : ''}"></i>` : ''}</button>`).join('')}<button data-rank title="Mở cửa sổ 🏆 Xếp hạng ở mục Lao công">🏆 Lao công</button></div>`; };
   const wireTabs = (pn) => (pn.classList.add('pg-mid'), pn).addEventListener('click', (e) => {

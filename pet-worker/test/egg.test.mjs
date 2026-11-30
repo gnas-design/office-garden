@@ -75,7 +75,7 @@ test('trước giờ xuất hiện: soon, claim 409 chua, không ghi', async () 
   setNow(APPEAR - 1000);
   const g = await garden('chi@x.vn');
   assert.equal(g.egg.state, 'soon');
- // trước khi rơi KHÔNG lộ giờ thật / vị trí; chỉ khung EGG_SHOW 18:00–18:30
+  // trước khi rơi KHÔNG lộ giờ thật / vị trí; chỉ khung EGG_SHOW 18:00–18:30
   assert.equal(g.egg.appearAt, undefined); assert.equal(g.egg.seed, undefined);
   assert.deepEqual(g.egg.win, [at('2026-10-30', 18, 0), at('2026-10-30', 18, 30)]);
   const { r, stmts } = await writes(() => claim('chi@x.vn'));
@@ -172,7 +172,7 @@ test('nở đúng hatchAt: Píp ô 21, loài bat, là pet duy nhất của chủ
 });
 
 test('bỏ bê Píp → ô 21 thành trứng nest; chủ cũ không nhặt lại; người có pet phải replace', async () => {
- // Đẩy mốc nhận Píp về trước để luật 24 giờ tính đã quá hạn.
+  // Đẩy mốc nhận Píp về trước để luật 24 giờ tính đã quá hạn.
   const old = at('2026-10-29', 8);
   await raw.prepare(`UPDATE pets SET created_at = ?, care_at = ?, care_day = '2026-10-29', upd_at = ? WHERE plot = ${BIP.plot}`).bind(old, old, old).run();
   setNow(at('2026-11-01', 9));

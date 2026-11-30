@@ -450,7 +450,7 @@ const KEYS = {
 
 export function createFight({ client, token, me, bot, anchor, sign, scene, lockWalk, enter, exit, cam: camRaw, spark, onMove, relay = null, memberByName = () => null, ringPeople = () => [], checkUpdate = async () => false, sim = false }) {
   const game = { active: false, near: false };
- // ---- Đấu người với người qua relay (tin `duel`, ----
+  // ---- Đấu người với người qua relay (tin `duel`, ----
   // Người được thách = host: là P (bên trái), chạy toàn bộ mô phỏng như đấu bot nhưng B nhận phím của khách thay cho AI.
   // Người thách = khách: là B (bên phải), chỉ gửi phím và vẽ lại trạng thái host gửi (~20 lần/giây) + hiệu ứng host ghi lại.
   // duel = { role, opp (tên), mid (mã trận), oppM (nhân vật đối thủ), myPick, oppPick, h (phím đang giữ của khách), lastRx, seq, ps, how, cine }
@@ -1452,7 +1452,7 @@ export function createFight({ client, token, me, bot, anchor, sign, scene, lockW
   }
   function sparkAt(pos, sc, t) { rec(['sp', pos.x, pos.y, pos.z, sc, t]); spark.position.copy(pos); spark.scale.setScalar(sc); spark.visible = true; sparkT = t; } // tia lửa lúc trúng đòn
   function clearFx() { for (const e of fx) e.obj.visible = false; fx.length = 0; for (const o of shields.values()) o.a.visible = o.c.visible = false; for (const d of shards) { d.t = 0; d.s.visible = false; } ropeAt[-1] = ropeAt[1] = -9; if (ropes) for (const r of [...ropes[-1], ...ropes[1], ...ropes.back]) r.o.position.copy(r.base); }
- // ---- Khiên đỡ (chỉ hình + tiếng): vòng cung xanh mờ trước người lúc đỡ, đậm theo thanh thủ, < 30 % thì nứt nhấp nháy
+  // ---- Khiên đỡ (chỉ hình + tiếng): vòng cung xanh mờ trước người lúc đỡ, đậm theo thanh thủ, < 30 % thì nứt nhấp nháy
   // vỡ thủ thì vỡ 6 mảnh văng 0,4 s + tiếng kính. Mọi máy (đấu máy / host / khách / khán giả) tự suy từ state + gd, không có tin mới.
   const shields = new Map(), shards = []; let shTex = null;
   function shieldTex(crack) {
@@ -1462,7 +1462,7 @@ export function createFight({ client, token, me, bot, anchor, sign, scene, lockW
     else { g.fillStyle = 'rgba(103,232,249,0.42)'; g.fill(); g.strokeStyle = '#67e8f9'; g.lineWidth = 12; g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.stroke(); } // xanh ngọc sáng: nổi trên sàn đài xanh dương lẫn võ phục trắng
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   }
- // ---- Dây đài võng (chỉ hình): người bị đánh văng chạm dây → 3 dây bên đó võng ra (lò xo tắt dần 0,5 s), người bật lại 0,3 m
+  // ---- Dây đài võng (chỉ hình): người bị đánh văng chạm dây → 3 dây bên đó võng ra (lò xo tắt dần 0,5 s), người bật lại 0,3 m
   // (chỉ vị trí vẽ, vị trí logic vẫn kẹp ở mép). Mọi máy tự suy từ vị trí / trạng thái.
   let ropes = null; const ropeAt = { '-1': -9, 1: -9 };
   function findRopes() {
@@ -1766,7 +1766,7 @@ export function createFight({ client, token, me, bot, anchor, sign, scene, lockW
   function renderTop() {
     const el = overlay?.querySelector('.fight-top');
     if (!el) return;
- // Bảng xếp hạng nhúng đã gỡ ("dồn về 1 nơi"): chỉ còn một dòng hạng của mình + nút mở cửa sổ 🏆 Xếp hạng chung (src/xephang.js) ở mục Võ đài.
+    // Bảng xếp hạng nhúng đã gỡ ("dồn về 1 nơi"): chỉ còn một dòng hạng của mình + nút mở cửa sổ 🏆 Xếp hạng chung (src/xephang.js) ở mục Võ đài.
     const pvp = duel || mode === 'pvp', list = pvp ? topPvp : topBot, i = list.findIndex((r) => r.name === myName()), elo = pvp ? stats?.pvpElo ?? 1000 : stats?.botElo ?? BOT_START_ELO;
     const html = `<span class="lbl" title="Điểm xếp hạng: thắng +, thua −">Hạng của bạn: ${i >= 0 ? `#${i + 1}` : 'ngoài top 5'} · ${pvp ? 'Elo đấu người' : 'Elo đấu máy'} ${Math.round(elo)}</span><button class="ghost fight-rank" data-rank>🏆 Xem bảng</button>`;
     if (el.lastHtml !== html) { el.lastHtml = html; el.innerHTML = html; el.querySelector('[data-rank]').onclick = (e) => { e.currentTarget.blur(); import('./xephang.js').then((t) => t.openRank('fight')).catch(() => {}); }; }

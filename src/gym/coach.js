@@ -81,7 +81,7 @@ export function createCoaches({ scene, dock, inGym, clampXZ, water = null, legDa
   function targetOf(r, m) {
     if (r === mine.pt && mine.target && tNow < mine.targetUntil) return { p: _t.copy(mine.target), face: null };
     const p = m.ch.root.position;
- // Chủ trên mặt hồ (bơi / lặn / đang bay từ bục, cầu xuống): PT đứng bờ trên ngang theo chủ, nhìn theo (không đi trên mặt nước).
+    // Chủ trên mặt hồ (bơi / lặn / đang bay từ bục, cầu xuống): PT đứng bờ trên ngang theo chủ, nhìn theo (không đi trên mặt nước).
     if (water && (m.swimming || (!m.sitting && inWater(p, water, 0.2)))) return { p: _t.copy(deckOf(p, water)).setY(0), face: null };
     if (m.sitting) {
       const s = m.sitting;

@@ -96,7 +96,7 @@ for (const q of swim.filter((x) => x.eng === 's')) {
   const ch = () => ({ pelvis: bone(), spine: bone(), head: bone(), armL: { sh: bone(), el: bone() }, armR: { sh: bone(), el: bone() }, legL: { hip: bone(), knee: bone() }, legR: { hip: bone(), knee: bone() }, root: bone(), phase: 0, H: 0.98 });
   const finite = (c) => JSON.stringify(c, (k, v) => (typeof v === 'number' && !Number.isFinite(v) ? 'NaN' : v)).indexOf('NaN') < 0;
   const near = (a, b) => Math.abs(a - b) < 1e-6;
- // 01/11 tối (boxing v5, chủ sản phẩm "vẫn nhanh"): mọi pha đòn thường × STRIKE_SLOW 1,8 (đà theo + hồi còn × BOX_SLOW 1,7), khựng × HIT_SLOW 1,5, đòn mạnh × POWER_SLOW 2,55.
+  // 01/11 tối (boxing v5, chủ sản phẩm "vẫn nhanh"): mọi pha đòn thường × STRIKE_SLOW 1,8 (đà theo + hồi còn × BOX_SLOW 1,7), khựng × HIT_SLOW 1,5, đòn mạnh × POWER_SLOW 2,55.
   const j = boxTiming('jab', 'A', 'perfect'), cr = boxTiming('cross', 'A', 'good'), hk = boxTiming('hook'), up = boxTiming('upper', 'A', 'perfect'), K = BOX_SLOW, PS = POWER_SLOW;
   ok(K === 1.7 && F === 1.8 && HS === 1.5 && PS === 2.55, `chậm ( + 01/11 tối): mọi pha ×${F}, hồi thêm ×${K}, khựng ×${HS}, đòn mạnh ×${PS}`);
   ok(near(j.wind, 0.06 * F) && near(j.impactAt, 0.13 * F) && near(j.hit, 0.07 * HS) && near(j.dur, 0.13 * F + 0.07 * HS + 0.12 * K * F), `jab 60 / 70 / 70 / 120 ms × chậm (${JSON.stringify(j)})`);

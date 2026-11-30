@@ -80,7 +80,7 @@ export function openBuoi(o) {
   const sndBtn = tr.querySelector('.snd'), drawSnd = () => { setTxt(sndBtn, sfx.on ? '🔊' : '🔇'); mute.style.display = sfx.on ? 'none' : ''; };
   const banEl = tr.querySelector('.ban'), banTxt = () => `🎵 Bản ${q.pos}/${BAN.length} · ${BAN[cur].ic} ${BAN[cur].ten} · 🔀 ngẫu nhiên · 🔁 lặp`;
   drawBan = () => setTxt(banEl, banTxt());
- // Thẻ chào, tự ẩn sau 4 s
+  // Thẻ chào, tự ẩn sau 4 s
   startBan(q.next()); drawBan();
   const hi = el('bat-hi', `<div style="font-size:34px">🎧</div><h3>Bạn đang nghe âm thanh chữa lành</h3><div>Cô Thanh Âm đang chơi bản "${BAN[cur].ic} ${BAN[cur].ten}" · ${BAN.length} bản phát ngẫu nhiên, lặp liên tục</div>
     <div class="bat-sm" style="margin-top:6px;color:#78350f">Thả lỏng vai, thở chậm theo vòng sáng. Bấm Esc hoặc "Dừng nghe" khi muốn về.</div><div class="bat-sm" style="margin-top:6px;color:#9a3412">Âm thanh giúp thư giãn, không thay thế điều trị</div>`);

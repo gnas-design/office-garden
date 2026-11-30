@@ -58,10 +58,13 @@ export default defineSchema({
     email: v.string(),
     name: v.string(),
     at: v.number(),
-    status: v.string(), // pending | approved
+    status: v.string(), // pending | approved (đã áp mật khẩu mới, giữ tới khi người đó đăng nhập)
     by: v.optional(v.string()),
     passwordHash: v.optional(v.string()), // mật khẩu MỚI người dùng tự nhập khi gửi yêu cầu (băm scrypt); admin duyệt = áp dụng
     salt: v.optional(v.string()),
+    ticketHash: v.optional(v.string()), // SHA-256 vé chờ (auth:resetRequestState) — màn chờ biết admin đã duyệt mà không lộ email có tài khoản
+    n: v.optional(v.number()), // số lần gửi yêu cầu cho email này trong 30 phút (≥ 2: admin thấy cảnh báo, gọi xác nhận trước khi duyệt)
+    approvedAt: v.optional(v.number()), // mốc admin duyệt (cron dọn bản ghi approved sau 30 phút)
   }).index('by_email', ['email']).index('by_status', ['status']),
 
   sessions: defineTable({
@@ -80,7 +83,7 @@ export default defineSchema({
     since: v.number(), // đầu cửa sổ (ms)
     lockedUntil: v.optional(v.number()), // đủ số lần thì khoá tới mốc này
     last: v.optional(v.number()), // key mail:<email>: lần gửi gần nhất (chặn gửi lại trong 60 s)
-  }).index('by_key', ['key']),
+  }).index('by_key', ['key']).index('by_since', ['since']), // by_since: cron auth:cleanupAuth dọn dòng cũ
 
   // Link gửi qua email (auth.js reserveMail): kind 'signup' = kích hoạt tài khoản tự đăng ký (60 phút), 'reset' = đặt lại mật khẩu
   // (30 phút). Chỉ lưu SHA-256 của token (token 32 byte ngẫu nhiên nằm trong #fragment của link); dùng một lần, gửi link mới thì
@@ -103,7 +106,7 @@ export default defineSchema({
     name: v.string(),
     score: v.number(),
     updatedAt: v.number(),
- // Rắn Công Sở (snake2048): điểm cao nhất trong kỳ top 3 tuần (convex/top3.js). Chỉ thêm trường optional, dòng cũ không đổi.
+    // Rắn Công Sở (snake2048): điểm cao nhất trong kỳ top 3 tuần (convex/top3.js). Chỉ thêm trường optional, dòng cũ không đổi.
     weekKey: v.optional(v.number()), // mốc chốt của kỳ (thứ Năm 21:00 VN, ms)
     weekBest: v.optional(v.number()),
     weekAt: v.optional(v.number()), // lúc đạt weekBest (hoà điểm: ai sớm hơn)
@@ -123,7 +126,7 @@ export default defineSchema({
     boss: v.optional(v.number()), // CŨ (02/11, gym:boss đã thôi ghi, thay bằng bảng gymBoss): ngày VN hạ Boss bao cát thứ Sáu; giữ để dòng cũ hợp lệ
   }).index('by_game_score', ['game', 'score']).index('by_game_email', ['game', 'email']),
 
- // Boss chung tuần ở góc Yoga (thiết kế gym, convex/gym.js bossHit / bossGet, luật thuần convex/lib/gymcore.js bossApply): MỘT dòng mỗi đợt
+  // Boss chung tuần ở góc Yoga (thiết kế gym, convex/gym.js bossHit / bossGet, luật thuần convex/lib/gymcore.js bossApply): MỘT dòng mỗi đợt
   // (week = trước 06/11 weekOf(vnDay), từ 06/11 bossKey = ngày VN của T3 / T6 gần nhất; máy chủ tính; chỉ đổi giá trị, không đổi kiểu), tạo lười ở cú đầu tiên, không cron. dmg là MẢNG (không map khoá bằng email); < 60 người nên dòng < 6 KB.
   // Ghi ≤ 1 lần / lượt boxing / người (cách ≥ 20 s); chỉ thứ Ba + thứ Sáu (từ 06/11; `week` = khoá đợt, ngày VN của T3 / T6). Bảng mới, không đụng dữ liệu cũ.
   gymBoss: defineTable({
@@ -198,7 +201,7 @@ export default defineSchema({
   // mới tính Elo (b, winner điền đủ), không khớp thì `disputed`. Mỗi cặp + `mid` một lần.
   // Cờ đảo am chơi với người (convex/co.js pvpResult / pvpClaim, 04/11): mỗi ván một dòng, hai bên cùng báo (mẫu fightMatches). Bảng mới, không đụng dữ liệu cũ.
   // 05/11: thêm game 'loto' (🎱 lô tô: mỗi người thua một dòng, a = người thua, b = người kinh). Trường `capped` (coMatches / fightMatches) và `botDay`
- // (fightStats) chỉ còn ở dữ liệu cũ: trần cặp 3 ván / 24 giờ và 30 trận thắng bot / ngày đã bỏ (chủ sản phẩm "elo phải + full cho các game khi chơi, ko limit").
+  // (fightStats) chỉ còn ở dữ liệu cũ: trần cặp 3 ván / 24 giờ và 30 trận thắng bot / ngày đã bỏ (chủ sản phẩm "elo phải + full cho các game khi chơi, ko limit").
   coMatches: defineTable({
     mid: v.string(), // mã ván (người mời tạo)
     game: v.string(), // 'vua' | 'tuong' | 'caro'
@@ -304,7 +307,7 @@ export default defineSchema({
     thumbSize: v.optional(v.number()),
     at: v.number(),
   }).index('by_at', ['at']).index('by_storage', ['storageId']).index('by_thumb', ['thumbId']), // 2 index sau: photos:add từ chối file đã thuộc ảnh khác
- // 🙏 Sổ cảm ơn Thầy xem (convex/thay.js, 04/11; bản vận hành): MỖI NGƯỜI MỘT DÒNG, cảm ơn ngày mới thì sửa đè. Bảng mới, không đụng dữ liệu cũ.
+  // 🙏 Sổ cảm ơn Thầy xem (convex/thay.js, 04/11; bản vận hành): MỖI NGƯỜI MỘT DÒNG, cảm ơn ngày mới thì sửa đè. Bảng mới, không đụng dữ liệu cũ.
   thayThanks: defineTable({
     email: v.string(), // khoá, KHÔNG bao giờ trả về client
     name: v.string(), // tên hồ sơ lấy từ phiên

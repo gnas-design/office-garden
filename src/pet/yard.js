@@ -108,7 +108,7 @@ export function createYard({ G, root, nav, avoid, weak }) {
   const gate = [G.x1 - 0.6, G.doorZ], B0 = [BIG.x, BIG.z - 2.55], REST = [[G.x0 + 24, G.z0 + 7, 0], [G.x0 + 24, G.z1 - 7, Math.PI]];
   path(gate[0], gate[1], B0[0] + 1.5, B0[1] - 0.4, 2); path(B0[0] + 1.5, B0[1] - 0.4, B0[0], B0[1], 2); path(B0[0], B0[1] - 0.2, BATH.x + 0.6, BATH.z + BATH.rz + 0.9, 1.6); // cổng → cầu → hồ tắm
   for (const [x, z] of REST) path(gate[0] - 3, gate[1] + Math.sign(z - gate[1]) * 1.2, x, z, 1.2);
- // 🌾 Nông Trại (chỉnh hình v1): lối cát chính đi tiếp từ đầu cầu sang tây, qua cầu ván trên suối, ra lối hàng hoa tới quảng trường giếng (src/farm/index.js vẽ phần ngoài vườn)
+  // 🌾 Nông Trại (chỉnh hình v1): lối cát chính đi tiếp từ đầu cầu sang tây, qua cầu ván trên suối, ra lối hàng hoa tới quảng trường giếng (src/farm/index.js vẽ phần ngoài vườn)
   // lối phụ là đá bước từ lối chính tới khe hàng hoa thứ hai (giữa chuồng 13 và 14). Bụi / cỏ / cây rơi trên lối bị bỏ (lọc sau, không đổi chuỗi ngẫu nhiên).
   const FARM = [];
   if (G.farmGates) {
@@ -129,7 +129,7 @@ export function createYard({ G, root, nav, avoid, weak }) {
     }
   }
   const onFarmPath = (x, z, r) => FARM.some(([ax, az, bx, bz, w]) => segD(x, z, ax, az, bx, bz) < w + r);
- // Hai góc nghỉ: ghế dài gỗ + đèn lồng (người ngồi xem pet; ngồi được để sau).
+  // Hai góc nghỉ: ghế dài gỗ + đèn lồng (người ngồi xem pet; ngồi được để sau).
   for (const [x, z, ry] of REST) group(x, z, () => {
     const L = (g, hex, lx, ly, lz, list) => { const c = Math.cos(ry), s = Math.sin(ry); put(g, hex, x + lx * c + lz * s, ly, z - lx * s + lz * c, ry, list); };
     L(box(1.8, 0.07, 0.45), '#a0703f', 0, 0.45, 0); L(box(1.8, 0.4, 0.06), '#946538', 0, 0.75, -0.22); for (const lx of [-0.75, 0.75]) L(box(0.08, 0.45, 0.4), '#6b4a2b', lx, 0.22, 0);
@@ -150,7 +150,7 @@ export function createYard({ G, root, nav, avoid, weak }) {
   const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, u = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(px - ax - dx * u, pz - az - dz * u); };
   const free = (x, z, r) => !avoid(x, z, r) && !G.ponds.some((p) => G.inPond(p, x, z, r)) && Math.hypot(x - G.mud.x, z - G.mud.z) > G.mud.r + r && segD(x, z, gate[0], gate[1], B0[0], B0[1]) > 1 + r
     && Math.hypot(x - BT[0], z - BT[1]) > 1.6 + r && !REST.some(([rx, rz]) => Math.hypot(x - rx, z - rz) < 1.6 + r) && !(x > G.x1 - 5 && Math.abs(z - G.doorZ) < 9) && segD(x, z, ...S0, ...S2) > 0.6 + r && !G.nearStream?.(x, z, r); // 💧 né suối thác (main.js layout)
- // Cây (cây che chuồng / pet → bớt, dời ra rìa và sau lưng; thiết kế: ≥ 3 dáng, cỡ 0,8–1,4): chỉ đặt ở dải sau lưng dãy sau
+  // Cây (cây che chuồng / pet → bớt, dời ra rìa và sau lưng; thiết kế: ≥ 3 dáng, cỡ 0,8–1,4): chỉ đặt ở dải sau lưng dãy sau
   // (sát rặng tre) và sau lưng cánh bắc (camera nhìn từ đông nam nên cây ở đó không che pet); cánh nam và giữa sân chỉ có bụi thấp ≤ 0,6 m có hoa.
   const trees = [], bushes = [], tufts = [], flowers = [];
   const SHAPES = ['round', 'pine', 'wide'];
@@ -201,7 +201,7 @@ export function createYard({ G, root, nav, avoid, weak }) {
   if (glow.length) root.add(new THREE.Mesh(mergeGeometries(glow), vcol({ emissive: '#ff6a1a', emissiveIntensity: 0.8 })));
 
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
- // Màn Đồng hành (ảnh 19: bụi / cây che gần hết Mướp): ẩn mọi cây, bụi, hoa, cụm cỏ trong bán kính 4 m quanh pet (scale 0), trả lại khi thoát.
+  // Màn Đồng hành (ảnh 19: bụi / cây che gần hết Mướp): ẩn mọi cây, bụi, hoa, cụm cỏ trong bán kính 4 m quanh pet (scale 0), trả lại khi thoát.
   const hidden = []; const Z0 = new THREE.Matrix4().makeScale(0, 0, 0);
   function clearAround(x, z) {
     for (const [m, i, mat] of hidden.splice(0)) { m.setMatrixAt(i, mat); m.instanceMatrix.needsUpdate = true; }

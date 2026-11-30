@@ -170,7 +170,7 @@ const PANELS = {
     const cd = `<div class="xh-cd"><span>⏳ Chốt tuần sau: thứ Năm ${ddmm(next)} 21:00 · còn ${left(next - now)}</span><span>Chốt ${ddmm(last)} · giữ tới thứ Năm ${ddmm(next)} 21:00</span></div>`;
     set(`${cd}<div class="xh-note">Đang tải…</div>`);
     const data = await loadPrev().catch(() => null), t = data?.titles || [], gm = data?.games || {}, ex = data?.extra?.games || {};
- // Tối đa 2 danh hiệu (rút gọn): bảng hiện như thường theo người ĐEO (Worker áp ngay); không băng / ghi chú. by: game trao cho người xếp kế ⇒ không ghi +150 🪷 game mới.
+    // Tối đa 2 danh hiệu (rút gọn): bảng hiện như thường theo người ĐEO (Worker áp ngay); không băng / ghi chú. by: game trao cho người xếp kế ⇒ không ghi +150 🪷 game mới.
     const mine = [], by = data?.by || {};
     const sub = (g) => weekNum(g, gm, ex, data?.cap, data?.extra?.cap, !!by[g]?.rank);
     const held = new Set(data?.held || []), hide = (g) => held.has(g) || (by[g] && !by[g].rank); // chưa trao (chờ người đạt > 2 vào app xác nhận) / cả top 3 đã đủ 2 ⇒ ẩn hẳn
@@ -213,7 +213,7 @@ const PANELS = {
     set(`<div class="xh-ttl">Danh hiệu: ${esc(GAMES.bat.icon)} ${esc(GAMES.bat.name)} · nghe bát xướng nhiều phút nhất tuần · +${WEEK_BONUS} 🪷</div>${col('Tuần trước', data?.extra?.day ? `Đã chốt ${ddmm(data.extra.day)}` : 'Kết quả đã chốt', listHtml(wk, { empty: 'Chưa có ai nghe bát tuần trước.' }))}<div class="xh-fn"><span>Bát xướng ở bãi cỏ phía đông Chính Đài (Thiên Cảnh Đài) · số phút tuần này chốt thứ Năm 21:00</span></div>`,
       rankLine(wk, 'Bát xướng tuần trước'));
   },
- // 🎤 Karaoke VIP: Worker GET /karaoke/top (week | song | busy) + /karaoke/hot cho danh sách bài; open.kind = vid đang xem.
+  // 🎤 Karaoke VIP: Worker GET /karaoke/top (week | song | busy) + /karaoke/hot cho danh sách bài; open.kind = vid đang xem.
   async karaoke(o, set) {
     const sub = o.sub || 'week', bar = `<div class="xh-ttl">Danh hiệu: ${esc(GAMES.karaoke.icon)} ${esc(GAMES.karaoke.name)} · hạng 1 điểm tuần, cần ≥ 3 bài hát hết · +${WEEK_BONUS} 🪷</div><div class="xh-tabs">${tabs([['week', '📅 Tuần này'], ['prev', '🏁 Tuần trước'], ['song', '🎵 Theo bài'], ['busy', '🎙️ Chăm hát']], sub)}</div>`;
     const fn = '<div class="xh-fn"><span>Phòng Karaoke VIP ở nửa phải Game Room · bấm một cây mic để hát · mỗi bài chỉ tính lần cao nhất · tuần chốt thứ Năm 21:00</span></div>';

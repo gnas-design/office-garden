@@ -340,7 +340,7 @@ export function step(world, input = {}, dt = STEP) {
   }
   // ---- va chạm: gom người chết rồi áp dụng cùng lúc (đầu bằng đầu thì cả hai chết) ----
   // Bàn nhiều người (world.edgeGrace, net.js): rắn người vừa bị chủ bàn kéo lệch (s.immuneUntil, net.js onCtl) được miễn va chạm một lúc — trong lúc đó
- // nó cũng không cắt được ai và không ăn số (b2). Viền: chết khi đầu ra ngoài viền > EDGE_OUT liên tục EDGE_HOLD_S (2 tick mạng liên tiếp).
+  // nó cũng không cắt được ai và không ăn số (b2). Viền: chết khi đầu ra ngoài viền > EDGE_OUT liên tục EDGE_HOLD_S (2 tick mạng liên tiếp).
   const dying = new Map(), grace = !!world.edgeGrace;
   for (const s of alive) if (s.pendDeath && world.t >= s.pendDeath.until - 1e-9) { // hết giờ hoãn mà không có tin sửa: chết như chủ bàn đã thấy
     const p = s.pendDeath; s.pendDeath = null; s.immuneUntil = 0; kill(world, s, p.by && world.snakes.includes(p.by) ? p.by : null, p.cause);

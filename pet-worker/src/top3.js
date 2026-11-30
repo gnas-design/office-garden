@@ -14,20 +14,20 @@ export const TOP3 = {
   min: { fight: 1, splendor: 1, snake2048: 1, photobooth: 1 }, // bỏ ngưỡng ≥ 5 / ≥ 3: Võ đài / Splendor `wins` = Elo hiện tại, Convex chỉ gửi người chơi ≥ 1 trận / ván TRONG KỲ (played = số trận trong kỳ); Rắn: điểm cao nhất trong kỳ > 0
   cap: 300, // trần 🪷 mỗi người mỗi kỳ, GỘP thưởng top 3 (sổ 'top', mọi game) + danh hiệu tuần (sổ 'week' cùng ngày chốt, week.js) —; hốt phân / Nông Trại / nguồn khác không tính
   firstFrom: Date.UTC(2026, 9, 30, 0), // kỳ thường đầu tiên: thứ Sáu 30/10/2026 07:00 VN → thứ Năm 05/11 21:00
- // CHỐT BÙ kỳ đầu (03:4x): thứ Sáu 23/10 07:00 → thứ Sáu 30/10 07:00 VN, chạy lúc 07:00 sáng 30/10 (cron `0 * 30 10 *`: mỗi giờ 07:00 30/10 → 06:00 31/10 VN, lần đầu chạy được thì các lần sau tự bỏ qua), ngày chốt ghi '2026-10-29'.
+  // CHỐT BÙ kỳ đầu (03:4x): thứ Sáu 23/10 07:00 → thứ Sáu 30/10 07:00 VN, chạy lúc 07:00 sáng 30/10 (cron `0 * 30 10 *`: mỗi giờ 07:00 30/10 → 06:00 31/10 VN, lần đầu chạy được thì các lần sau tự bỏ qua), ngày chốt ghi '2026-10-29'.
   // Khớp BACKFILL ở convex/lib/top3core.js.
   backfill: { from: Date.UTC(2026, 9, 23, 0), to: Date.UTC(2026, 9, 30, 0), day: '2026-10-29', cron: '0 * 30 10 *' },
   games: ['fight', 'splendor', 'snake2048', 'photobooth'], // photobooth: `wins` = số ảnh chụp trong kỳ; CHỈ hạng 1 nhận thưởng + danh hiệu
   top1Only: ['photobooth'], // snake2048 = Rắn Công Sở: `wins` = điểm cao nhất trong kỳ, played = 1
   show: 5, // số dòng mỗi game lưu cho cột "Tuần trước"
- // TRAO BÙ Gym kỳ 05/11: route admin cần token phiên admin; thay bằng cron một lần, KHÔNG cần token. Chỉ chạy trong cửa sổ [from, to]
+  // TRAO BÙ Gym kỳ 05/11: route admin cần token phiên admin; thay bằng cron một lần, KHÔNG cần token. Chỉ chạy trong cửa sổ [from, to]
   // (05/11 21:00 → 07/11 21:00 VN); đã trao bằng code có thưởng (kv top3:extra cùng ngày có gymPaidAt) thì bỏ qua, không gọi Convex. Cron thay chỗ cron chốt bù
   // 30/10 (đã xong) trong wrangler.jsonc để không tăng số cron; năm sau cron lặp 5–7/11 thì ngoài cửa sổ ⇒ bỏ qua, 0 câu D1.
   // Cron nới thành '30 * 5-8 11 *' (06/11) để chạy chung TRAO BÙ CỜ kỳ 05/11 (coBackfill, cửa sổ tới 08/11 21:00 VN = 08/11 14:00 UTC); cửa sổ Gym giữ nguyên.
   // 06/11: cron '30 * 5-8 11 *' đã gỡ (trao bù kỳ 05/11 xong) ⇒ top3OnceBackfill không còn cron (còn gọi tay / test được).
   gymBackfill: { close: Date.UTC(2026, 10, 5, 14), to: Date.UTC(2026, 10, 7, 14), day: '2026-11-05', cron: '30 * 5-8 11 *' },
- // (06/11) Không còn cron thứ Sáu: chủ sản phẩm bỏ lưới 12:00 ("ko onl thì chọn mặc định 2 cái hiển thị cho đến khi họ vào"); chỉ chốt 21:00 thứ Năm.
- // TRAO BÙ danh hiệu tuần CỜ kỳ 05/11 (chủ sản phẩm 05–06/11 "có danh hiệu là có thưởng", sửa ngay cho người đang chơi cờ): cùng cron với gymBackfill, KHÔNG cần token.
+  // (06/11) Không còn cron thứ Sáu: chủ sản phẩm bỏ lưới 12:00 ("ko onl thì chọn mặc định 2 cái hiển thị cho đến khi họ vào"); chỉ chốt 21:00 thứ Năm.
+  // TRAO BÙ danh hiệu tuần CỜ kỳ 05/11 (chủ sản phẩm 05–06/11 "có danh hiệu là có thưởng", sửa ngay cho người đang chơi cờ): cùng cron với gymBackfill, KHÔNG cần token.
   // Cửa sổ 05/11 21:00 → 08/11 21:00 VN; đã trao (kv top3:extra cùng ngày có coPaidAt) hoặc kv đã sang kỳ mới thì bỏ qua, không gọi Convex.
   coBackfill: { close: Date.UTC(2026, 10, 5, 14), to: Date.UTC(2026, 10, 8, 14), day: '2026-11-05' },
 };
@@ -119,7 +119,7 @@ export async function top3Settle(env, now, period = null) {
   const boards = await convexBoards(env, from, to);
   const ranked = Object.fromEntries(TOP3.games.map((g) => [g, rankGame(boards?.[g], TOP3.min[g], TOP3.top1Only.includes(g) ? 1 : 3)]));
   // TỐI ĐA 2 DANH HIỆU TRÊN THẺ TÊN, NGƯỜI CHƠI TỰ CHỌN, ÁP NGAY (titlecap.js, từ kỳ 05/11): tính TRƯỚC batch 🪷, chỉ đổi người ĐEO danh hiệu.
- // 🪷 KHÔNG đổi ("chỉ nhường danh hiệu, ko cần đổi công đức"): sổ 'top' theo hạng, sổ 'week' theo người đứng đầu gốc.
+  // 🪷 KHÔNG đổi ("chỉ nhường danh hiệu, ko cần đổi công đức"): sổ 'top' theo hạng, sổ 'week' theo người đứng đầu gốc.
   // Batch chính + top3:extra ghi bản mặc định chỉ theo game tuần (tự đứng được); SAU đó, try riêng (G7): ghi ảnh chụp 'top3:pending:<day>' (có email, không trả máy khách)
   // rồi applyNow tính lại có 💩 / 🍂 + lựa chọn (title_keep) và ghi đè top3:last / top3:extra.
   let cap = null, weekRows = null, weekError = null;
@@ -135,7 +135,7 @@ export async function top3Settle(env, now, period = null) {
   }
   const winners = [...new Set(TOP3.games.flatMap((g) => ranked[g].filter((r) => r.award).map((r) => r.email.toLowerCase())))];
   const wallet = new Set(winners.length ? (await db.prepare(`SELECT email FROM players WHERE email IN (${winners.map(() => '?').join(',')})`).bind(...winners).all()).results.map((r) => r.email) : []);
- // Trần gộp: 🪷 sổ 'week' đã trả trong kỳ này (lá vàng trả ngay trong tuần) tính trước vào trần TOP3.cap.
+  // Trần gộp: 🪷 sổ 'week' đã trả trong kỳ này (lá vàng trả ngay trong tuần) tính trước vào trần TOP3.cap.
   const given = new Map(winners.length ? (await db.prepare(`SELECT email, SUM(amount) AS s FROM ledger WHERE kind = 'week' AND ref LIKE ?1 AND email IN (${winners.map((_, i) => `?${i + 2}`).join(',')}) GROUP BY email`).bind(`week:%:${day}:%`, ...winners).all()).results.map((r) => [r.email, r.s]) : []);
   const stmts = [], paid = [], newWallet = [], games = {};
   for (const g of TOP3.games) {
@@ -146,7 +146,7 @@ export async function top3Settle(env, now, period = null) {
       if (!r.award) return out;
       const bonus = Math.max(0, Math.min(TOP3.bonus[r.award - 1], TOP3.cap - (given.get(email) || 0)));
       if (!bonus) return out;
- // người chưa từng mở Vườn Pet vẫn nhận thưởng top: tạo dòng ví 0 🪷 ngay trong CÙNG batch, TRƯỚC câu sổ (changes của câu cộng ví
+      // người chưa từng mở Vườn Pet vẫn nhận thưởng top: tạo dòng ví 0 🪷 ngay trong CÙNG batch, TRƯỚC câu sổ (changes của câu cộng ví
       // vẫn là của câu sổ liền trước). Chống trùng: email là khoá chính players + INSERT OR IGNORE (chạy lại / hai game cùng người chỉ tạo một dòng), Set `wallet`.
       if (!wallet.has(email)) {
         wallet.add(email); newWallet.push({ game: g, rank: r.award, name: r.name });
@@ -154,7 +154,7 @@ export async function top3Settle(env, now, period = null) {
       }
       given.set(email, (given.get(email) || 0) + bonus); out.bonus = bonus;
       const ref = `top:${g}:${day}:${r.award}`;
- // Sổ trước, số đã kẹp trần bằng SQL (SUM các dòng 'top' + 'week' cùng ngày chốt của người này, trần gộp) → chạy lại / chạy bù không vượt trần; trùng ref thì bỏ qua.
+      // Sổ trước, số đã kẹp trần bằng SQL (SUM các dòng 'top' + 'week' cùng ngày chốt của người này, trần gộp) → chạy lại / chạy bù không vượt trần; trùng ref thì bỏ qua.
       stmts.push(db.prepare(`INSERT OR IGNORE INTO ledger (email, kind, amount, ref, day, at, note) SELECT ?1, 'top', g, ?2, ?3, ?4, ?5 FROM (SELECT MIN(?6, ?7 - COALESCE((SELECT SUM(amount) FROM ledger WHERE email = ?1 AND ((kind = 'top' AND ref LIKE ?8) OR (kind = 'week' AND ref LIKE ?9))), 0)) AS g) WHERE g > 0`)
         .bind(email, ref, vnDay(now), now, `Top ${r.award} ${TITLES[g]?.label || g} tuần ${day}`, bonus, TOP3.cap, `top:%:${day}:%`, `week:%:${day}:%`));
       // Ví cộng đúng bằng dòng sổ vừa ghi: changes() = 1 nghĩa là câu INSERT liền trước thật sự thêm dòng (chạy lại cùng mili giây cũng không cộng đôi); ver + 1 để lượt ghi đang dở của người đó (updPlayer, ver = ?) đọc lại.
@@ -168,7 +168,7 @@ export async function top3Settle(env, now, period = null) {
   if (capOn(to) && !cap) stmts.push(db.prepare(`DELETE FROM kv WHERE k = ?1`).bind(`top3:pending:${day}`));
   stmts.push(db.prepare(`INSERT INTO kv (k, v) VALUES ('top3:last', ?1) ON CONFLICT(k) DO UPDATE SET v = excluded.v WHERE ${KV_NEWER}`).bind(JSON.stringify(last)));
   await db.batch(stmts);
- // Danh hiệu tuần game mới (Gym, Bát, Lô tô, 3 trò cờ; src/week.js) + 🪷 sổ 'week' riêng: SAU batch 🪷 4 game cũ, try/catch riêng ⇒ lỗi ở đây KHÔNG chặn thưởng cũ.
+  // Danh hiệu tuần game mới (Gym, Bát, Lô tô, 3 trò cờ; src/week.js) + 🪷 sổ 'week' riêng: SAU batch 🪷 4 game cũ, try/catch riêng ⇒ lỗi ở đây KHÔNG chặn thưởng cũ.
   let week = null;
   try { week = await weekSettle(env, now, { from, to, day }, boards?.gym, boards?.co, cap ? { rows: weekRows, holders: cap.holders } : null); } catch (e) { weekError = String(e?.message || e); console.error('[top3] điểm tuần game mới lỗi', weekError); }
   let pending = null, pendingError = null;
@@ -247,7 +247,7 @@ async function snapFromKv(db, last, extra) {
   for (const g of RANKED) { const rows = extra?.games?.[g] || []; if (rows.some((r) => r.award === 1)) cands[g] = rows.map((r) => [{ name: r.name, rank: r.rank, val: r.s }]); }
   if (extra?.games?.gym?.length) cands.gym = [extra.games.gym.map((r) => ({ name: r.name, rank: 1, val: r.fit }))];
   for (const k of CO_KEYS) if (extra?.games?.[k]?.length) cands[k] = [extra.games[k].map((r) => ({ name: r.name, rank: 1, val: r.elo }))];
- // ghép tên đã chuẩn hoá (trim, NFC, không phân biệt hoa-thường; players ~vài chục dòng, đọc một lần). Không ghép được / tên trùng nhiều email ⇒ khoá giả
+  // ghép tên đã chuẩn hoá (trim, NFC, không phân biệt hoa-thường; players ~vài chục dòng, đọc một lần). Không ghép được / tên trùng nhiều email ⇒ khoá giả
   // '?<tên chuẩn hoá>': vẫn ĐEO như cũ, không bao giờ là người chọn (planTitles bỏ khoá '?'), không ai nhận popup thay.
   const norm = (n) => String(n || '').normalize('NFC').trim().toLowerCase();
   const by = new Map(); for (const r of (await db.prepare(`SELECT email, name FROM players`).all()).results) { const k = norm(r.name); by.set(k, by.has(k) ? null : r.email.toLowerCase()); }
@@ -272,7 +272,7 @@ export async function applyNow(db, now, opt = {}) {
   }
   const ex = await extrasNow(db, now);
   const ks = (await db.prepare(`SELECT email, keep FROM title_keep WHERE period = ?1 ORDER BY email`).bind(day).all()).results;
- // Mọi kỳ: người chọn chưa xác nhận đeo 2 mặc định, danh hiệu dư chưa trao (không hiển thị) tới khi họ xác nhận.
+  // Mọi kỳ: người chọn chưa xác nhận đeo 2 mặc định, danh hiệu dư chưa trao (không hiển thị) tới khi họ xác nhận.
   const hold = true;
   const sig = String(fnv1a(JSON.stringify([ex.sig, ks.map((r) => [r.email, r.keep]), Object.keys(snap.games), snap.at, 'hold'])));
   if (!opt.force && snap.final?.sig === sig) return { skipped: 'khong-doi', day };
@@ -307,7 +307,7 @@ export async function top3Last(db, now) {
   let last = null, extra = null, snap = null;
   try {
     ({ last, extra, snap } = await readKv(db));
- // Áp ngay lười: kỳ đang đeo có luật ⇒ tính lại khi đầu vào đổi (ảnh chụp bù lần đầu, 💩 ngày mới, 🍂 đổi, lựa chọn mới); lỗi không chặn đọc.
+    // Áp ngay lười: kỳ đang đeo có luật ⇒ tính lại khi đầu vào đổi (ảnh chụp bù lần đầu, 💩 ngày mới, 🍂 đổi, lựa chọn mới); lỗi không chặn đọc.
     if (last && capOn(last.to) && last.day === vnDay(lastClose(now))) {
       try { const r = await applyNow(db, now, { kv: { last, extra, snap } }); if (!r.skipped) ({ last, extra, snap } = await readKv(db)); } catch (e) { console.error('[top3] áp tối đa 2 danh hiệu lỗi', String(e?.message || e)); }
     }

@@ -129,7 +129,7 @@ function blankSnake(id) {
 }
 // Đặt danh sách khối theo giá trị mới, giữ lại đối tượng khối cũ (vị trí / animation) theo thứ tự; khối thêm ra thì nhấp nháy "pop".
 function setBlocks(s, vals) {
- // 28/10 (chủ sản phẩm báo "hình chớp"): trước đây ghép theo VỊ TRÍ nên ăn một khối chèn ở đầu là cả thân đổi giá trị từng ô và nhấp nháy "pop" cùng lúc. Nay ghép theo GIÁ TRỊ (cùng ô trước, rồi ô còn dư cùng giá trị)
+  // 28/10 (chủ sản phẩm báo "hình chớp"): trước đây ghép theo VỊ TRÍ nên ăn một khối chèn ở đầu là cả thân đổi giá trị từng ô và nhấp nháy "pop" cùng lúc. Nay ghép theo GIÁ TRỊ (cùng ô trước, rồi ô còn dư cùng giá trị)
   // chỉ khối có giá trị mới (ăn, gộp) mới "pop".
   const old = s.blocks, used = new Array(old.length).fill(false), out = new Array(vals.length).fill(null);
   vals.forEach((v, i) => { if (old[i] && old[i].v === v) { out[i] = old[i]; used[i] = true; } });
@@ -508,7 +508,7 @@ export function stepReplica(rep, dt, input = {}) {
   // Dự đoán ăn: đầu rắn của mình chạm khối ăn được thì ẩn khối ngay và ghi vào `rep.claims` (gửi kèm tin điều khiển); chủ trận kiểm rồi cho ăn (net.js onCtl).
   // Chủ trận không xác nhận thì hiện lại: tính từ lúc tin xin ăn THẬT SỰ được gửi (f.sentAt, net.js; tin xin ăn có thể chờ tới 1,5 s để đi chung tin điều khiển)
   // + CLAIM_HOLD_S (đủ trễ đi về + độ trễ vẽ), chưa gửi được thì giữ tối đa CLAIM_UNSENT_S. Trước 28/10 tính 2,5 s từ lúc chạm nên chủ trận xác nhận tới
- // sát mốc đó: khối hiện lại rồi mới mất (chủ sản phẩm: "số chớp", "chạm không ăn"). Khối chủ trận đã báo mất (f.gone, chờ giờ vẽ) thì không xin.
+  // sát mốc đó: khối hiện lại rồi mới mất (chủ sản phẩm: "số chớp", "chạm không ăn"). Khối chủ trận đã báo mất (f.gone, chờ giờ vẽ) thì không xin.
   const me = rep.player;
   if (I && me?.alive && !rep.dying) detectDeath(rep, me, dt);
   if (me?.alive && !rep.dying) {

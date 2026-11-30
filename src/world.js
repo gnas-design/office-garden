@@ -696,7 +696,7 @@ export function animateCharacter(c, roleKey, t, walking, boosted = false, run = 
       break;
     }
     case 'quy': {
- // Đảo Đền: quỳ bồ đoàn, hai tay cầm ống xăm trước ngực; c.quyK (−1..1, src/den/index.js) = nhịp lắc, vai cộng ±0,35
+      // Đảo Đền: quỳ bồ đoàn, hai tay cầm ống xăm trước ngực; c.quyK (−1..1, src/den/index.js) = nhịp lắc, vai cộng ±0,35
       const k = c.quyK || 0;
       pelvis.position.y = c.H; spine.rotation.set(0.12, 0, 0); head.rotation.set(0.15, 0, 0);
       for (const l of [c.legL, c.legR]) { l.hip.rotation.set(-0.25, 0, 0); l.knee.rotation.set(1.75, 0, 0); }
@@ -717,7 +717,7 @@ export function animateCharacter(c, roleKey, t, walking, boosted = false, run = 
       break;
     }
     case 'box': {
- // Đấm bao cát: hai tay thủ, luân phiên tung đấm thẳng, chân nhún. "người khác nhìn đấm nhanh quá": nhịp 5 → 3 rad/s (chậm ~1,7 lần
+      // Đấm bao cát: hai tay thủ, luân phiên tung đấm thẳng, chân nhún. "người khác nhìn đấm nhanh quá": nhịp 5 → 3 rad/s (chậm ~1,7 lần
       // ~1 cú / giây), tay lao nhanh rồi rút chậm (bình phương phần dương) cho rõ lực; gym/index.js (d.punch → animT) dùng cùng hệ số 3.
       const wv = tt * 3;
       const jab = Math.max(0, s(wv)) ** 2, cross = Math.max(0, -s(wv)) ** 2;
@@ -775,7 +775,7 @@ export function animateCharacter(c, roleKey, t, walking, boosted = false, run = 
       break;
     }
     case 'farmSow': case 'farmWater': case 'farmFert': case 'farmPick': case 'farmHoe': {
- // 🌾 Nông Trại (ui-v2/20–23, 17): động tác 3 khung chuẩn bị → làm → xong trong c.farmDur ms từ c.farmAt (performance.now); hiệu ứng luống ở src/farm/index.js.
+      // 🌾 Nông Trại (ui-v2/20–23, 17): động tác 3 khung chuẩn bị → làm → xong trong c.farmDur ms từ c.farmAt (performance.now); hiệu ứng luống ở src/farm/index.js.
       // Số góc theo ghi chú dưới từng khung mockup (độ → radian; âm = đưa ra trước). Chân mặc định đứng; ngồi xổm (thu) gập gối.
       const u = Math.min(1, Math.max(0, (performance.now() - (c.farmAt || 0)) / (c.farmDur || 900))), D = Math.PI / 180;
       const ph = (a, b) => Math.min(1, Math.max(0, (u - a) / (b - a))), sm = (x) => x * x * (3 - 2 * x); // 0..1 trong đoạn [a, b], làm mượt

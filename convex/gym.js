@@ -141,11 +141,11 @@ export const card = query({
     const row = await gymRow(ctx, email);
     // day: ngày VN máy khách gửi để cache query theo ngày (Convex không tự chạy lại query khi sang ngày); lệch quá 1 ngày với máy chủ thì bỏ. Chỉ đọc.
     const srv = vnDay(Date.now()), today = Number.isInteger(day) && Math.abs(day - srv) <= 1 ? day : srv, s = viewStreak(row, today);
- // Danh hiệu Boss chung đợt này (giữ tới khi đợt sau xuất hiện) do máy chủ tính từ dòng gymBoss (đọc thêm 1 dòng), chỉ trả khoá crown / last / ko.
+    // Danh hiệu Boss chung đợt này (giữ tới khi đợt sau xuất hiện) do máy chủ tính từ dòng gymBoss (đọc thêm 1 dòng), chỉ trả khoá crown / last / ko.
     const bossT = bossTitlesOf(await ctx.db.query('gymBoss').withIndex('by_week', (q) => q.eq('week', bossKey(Date.now()))).unique(), email);
     const base = { name, streak: s.streak, freeze: s.freeze, best: row?.score ?? 0, today, boss: bossT.length > 0, bossT };
     if (email === me.email) return { ...base, fit: s.fit, tier: tierOf(s.fit), lastDay: row?.day ?? null, own: true };
- // Người khác: chỉ nấc đang hiển thị trong avatar.gym ("Giữ dáng" → 0), không fit, không lastDay.
+    // Người khác: chỉ nấc đang hiển thị trong avatar.gym ("Giữ dáng" → 0), không fit, không lastDay.
     const u = await ctx.db.query('users').withIndex('by_email', (q) => q.eq('email', email)).unique();
     return { ...base, tier: parseGym(u?.avatar?.gym)?.tier ?? 0, own: false };
   },

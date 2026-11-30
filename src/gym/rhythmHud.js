@@ -258,7 +258,7 @@ export function createStage() {
       if (side) { // HUD v4: MỘT cụm bên TRÁI nhân vật, cách mép trái ≥ max(120 px, 10 % màn), giữa theo thân; < 1100 px thu còn 320 px
         const narrow = W < SMALL_W; cl.classList.toggle('nw', narrow); put('clw', `${narrow}|${laneW}`, () => { cl.style.width = laneW > 340 ? `${narrow ? 360 : laneW + 40}px` : ''; });
         const cw = cl.offsetWidth || (narrow ? 320 : 380), chh = cl.offsetHeight || 300;
- // Neo NGAY CẠNH nhân vật (sideAnchor); y neo theo MÉP TRÊN: cụm cao / thấp đi (dòng PT, phản hồi) chỉ nở xuống, thanh chơi đứng yên ("khung xê xích").
+        // Neo NGAY CẠNH nhân vật (sideAnchor); y neo theo MÉP TRÊN: cụm cao / thấp đi (dòng PT, phản hồi) chỉ nở xuống, thanh chơi đứng yên ("khung xê xích").
         if (p) { const a = sideAnchor({ W, H, hip: p.hip, feet: p.feet, head: p.head, h: p.h, cw, chh, prev: clSide, drag: clDrag }); clSide = a.side; want.cl = [a.x, a.y]; }
         else want.cl = [Math.max(16, Math.min(W - cw - 16, W / 2 - cw / 2 + clDrag[0])), Math.max(64, Math.min(H - chh - 16, H * 0.55 - 150 + clDrag[1]))];
         if (clDragging) { pos.cl = want.cl.slice(); } // đang kéo: theo tay ngay, không làm mượt

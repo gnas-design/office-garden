@@ -82,7 +82,7 @@ test('bước 2: relay đếm cú trúng khi cả hai đang watch; cú thứ 3 t
   watching.delete('Yến'); now += 30_000;
   for (let i = 0; i < 3; i++) assert.equal(hit('Tú', 'Yến').fz, undefined, 'người bị không watch: không đếm');
   assert.equal(hit('Tú', 'Tú').fz, undefined, 'tự ném mình: không đếm');
- // xa quá 12 m (3 m dung sai) hoặc thiếu vị trí ⇒ cú trúng không được đếm (tin vẫn chuyển)
+  // xa quá 12 m (3 m dung sai) hoặc thiếu vị trí ⇒ cú trúng không được đếm (tin vẫn chuyển)
   watching.add('Yến'); now += 30_000; P.Yến = { x: 40, z: 0, at: now };
   for (let i = 0; i < 3; i++) { const r = hit('Tú', 'Yến'); assert.ok(r.fwd); assert.equal(r.fz, undefined, 'xa 40 m'); }
   delete P.Yến; now += 70_000;

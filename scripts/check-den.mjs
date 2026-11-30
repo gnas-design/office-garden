@@ -281,7 +281,7 @@ ok(overlap === 0, `mặt đi không chồng nhau (${overlap} điểm chồng)`);
     const br = g.bridges.find((b) => b.o === I), dPath = Math.min(...L.path.map(([x, z]) => Math.hypot(x - L.tea.x, z - L.tea.z)));
     return { k: I.k, ok: T.seats.length === 3 && T.seats.every(([x, z]) => inIsl(x, z, 0.35) && Math.max(Math.abs(x - I.x), Math.abs(z - I.z)) > 1.6 + 0.35) && inIsl(L.tea.x, L.tea.z, 1.2) && dPath > 2 && segD(L.tea.x, L.tea.z, br.bx, br.bz, br.bx + br.ux * 1.2, br.bz + br.uz * 1.2) > 2.5 && Math.cos(L.tea.a) + Math.sin(L.tea.a) > -0.5 && Math.abs(L.tea.rot + 3 * Math.PI / 4) < 1e-9 && L.path.every(([x, z]) => inIsl(x, z, 0)) };
   });
- // 📅 MỘT bảng lịch tháng ở Chính Đài (gộp từ 4 am; spots.js bangSpot(M)): trên mặt đảo chính, chỗ đọc cũng trên đảo, cách lối đá / sàn bát xướng (Ø 7 m + vùng Space 2,2) /
+  // 📅 MỘT bảng lịch tháng ở Chính Đài (gộp từ 4 am; spots.js bangSpot(M)): trên mặt đảo chính, chỗ đọc cũng trên đảo, cách lối đá / sàn bát xướng (Ø 7 m + vùng Space 2,2) /
   // vòng quỳ lắc xăm / cây bồ đề + đống lá / bàn quẻ / đèn đá / ghế đá / cây / hồ / đầu cầu / đầu thang, mặt quay về camera (ry = π/4); 4 am không còn bảng (chỉ 1 bảng được dựng)
   const { bangSpot, mainSpots: mSp } = await import(path.join(ROOT, 'src/den/spots.js'));
   { const S = mSp(g.main), B = bangSpot(g.main), MX = g.main.x, MZ = g.main.z, onM = (x, z, m) => ((x - MX) / (g.main.rx - 0.5 - m)) ** 2 + ((z - MZ) / (g.main.rz - 0.5 - m)) ** 2 <= 1;
@@ -297,7 +297,7 @@ ok(overlap === 0, `mặt đi không chồng nhau (${overlap} điểm chồng)`);
   // đợt 2 gộp: góc thầy không chồng sàn bát xướng (tâm (MX + 10; MZ + 1,5), Ø 7 m, vùng Space trên sàn) và không gần cô Thanh Âm (bảng lịch đã dời ra Chính Đài, kiểm ở khối bảng lịch trên)
   { const bz = [g.main.x + 10, g.main.z + 1.5], T = amLayout(g.isl.find((I) => I.k === 'ba'), g.main).tea, d = Math.hypot(T.x - bz[0], T.z - bz[1]);
     ok(d > 3.5 + 2.2 + 3, `góc thầy cách sàn bát xướng ${d.toFixed(1)} m (> sàn 3,5 + vùng Space 2,2 + 3 m; khác đảo nên không chồng vùng Space, thầy và cô không chồng nhau)`); }
- // ♟ 🀄 bàn thứ hai Am Học Hành (dời cờ tướng sang cùng đảo cờ vua; spots.js ben2): trên mặt đi, ngoài nền am, cách lối đá / đầu cầu, cách bàn cờ vua ≥ 3,8 m
+  // ♟ 🀄 bàn thứ hai Am Học Hành (dời cờ tướng sang cùng đảo cờ vua; spots.js ben2): trên mặt đi, ngoài nền am, cách lối đá / đầu cầu, cách bàn cờ vua ≥ 3,8 m
   // cách đồ trang trí Học Hành (giá sách, cây quế, bia, án thư) ≥ 2 m; ghế không chồng ghế bàn cờ vua
   { const { ben2 } = await import(path.join(ROOT, 'src/den/spots.js')), I = g.isl.find((q) => q.k === 'hh'), Lo = amLayout(I, g.main), T2 = ben2(I, Lo), S2 = teaSeats(T2).seats, S1 = teaSeats(Lo.tea).seats, br = g.bridges.find((b) => b.o === I);
     const inIsl = (x, z, m) => ((x - I.x) / (I.rx - 0.5 - m)) ** 2 + ((z - I.z) / (I.rz - 0.5 - m)) ** 2 <= 1, Pd = (r, d) => { const t = Lo.back + (d - 2.25) * 0.7; return [I.x + Math.cos(t) * r * Lo.sx, I.z + Math.sin(t) * r * Lo.sz]; };
@@ -417,7 +417,7 @@ ok(!/onUpdate\(\s*['"`]den:/.test(readFileSync(path.join(ROOT, 'src/main.js'), '
 let B = null; try { B = JSON.parse(execSync(`node ${JSON.stringify(path.join(ROOT, 'scripts/count-den-tris.mjs'))}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })); } catch { console.log('(bỏ qua đếm tam giác: cần three trong node_modules, vd. symlink tạm node_modules/three)'); }
 if (B && B.rev !== '160') { console.log(`(bỏ qua đếm tam giác: node_modules/three là r${B.rev}, cần r160 như CDN prod; r180 đếm thấp hơn ≈ 2.220)`); B = null; }
 if (B) { ok(B.full.staticTris <= 64500 && B.full.draws <= 21, `cảnh đền khu tĩnh ${B.full.staticTris} tam giác ≤ 64.500 đếm node r160 (vận hành nâng MỘT lần 05/11 cho bàn lô tô, lần cuối; trước 64.000 đợt 2 04/11), ${B.full.draws} lệnh vẽ ≤ 21 (mây ${B.full.clouds}, sương ${B.full.haze} tấm)`);
- // 🌌 Am Bình An kiểu thiên hà (thiết kế thay-xem): tổng tam giác (tĩnh + thiên hà) GIẢM ≥ 700 so với trước thiên hà (61.700 r180 = 63.920 r160), thiên hà ≤ 7 lệnh vẽ (Points / Line tính), cầu thạch anh không chặn lối
+  // 🌌 Am Bình An kiểu thiên hà (thiết kế thay-xem): tổng tam giác (tĩnh + thiên hà) GIẢM ≥ 700 so với trước thiên hà (61.700 r180 = 63.920 r160), thiên hà ≤ 7 lệnh vẽ (Points / Line tính), cầu thạch anh không chặn lối
   ok(B.full.tris <= 64500 && B.full.gDraws >= 1 && B.full.gDraws <= 7 && B.full.draws + B.full.gDraws <= 28, `thiên hà: tổng ${B.full.tris} tam giác ≤ 64.500 r160 (trần nâng một lần 05/11 cho bàn lô tô; 63.200 trước cây bồ đề v2 +≈ 860; thiên hà ${B.full.gTris}), ${B.full.gDraws} lệnh vẽ ≤ 7 (khu ${B.full.draws} + ${B.full.gDraws} ≤ 28 khi am trong khung)`);
   ok(B.weak.gDraws >= 1 && B.weak.gDraws <= 4 && B.weak.gTris < B.full.gTris, `thiên hà máy yếu: ${B.weak.gDraws} lệnh vẽ ≤ 4, ${B.weak.gTris} tam giác (bỏ vòm + tinh vân, hành tinh đứng yên)`);
   ok(B.full.galClear != null && B.full.galClear >= 1.2, `thạch anh tím cách đầu lối cầu / bàn / 3 chỗ / thầy ≥ 1,2 m (đo ${B.full.galClear} m)`);

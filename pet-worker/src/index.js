@@ -201,9 +201,9 @@ async function garden(req, env, user, now) {
   const me = await ensurePlayer(db, user, now);
   let egg = await settleHatch(db, egg0, now); // trứng đủ 10 phút: tạo pet Píp ô 21 (một batch, một lần)
   if (egg !== egg0) ver.garden++;
- // Lần vào gần nhất: ghi tối đa 1 lần / ngày; xoá cờ "ô đã nhường" sau khi đã báo.
+  // Lần vào gần nhất: ghi tối đa 1 lần / ngày; xoá cờ "ô đã nhường" sau khi đã báo.
   if (vnDay(me.seen_at) !== vnDay(now) || me.plot_lost) await db.prepare('UPDATE players SET seen_at = ?, plot_lost = 0, ver = ver + 1 WHERE email = ?').bind(now, me.email).run();
- // Roster mới hơn: lưu, người rời team đánh dấu left_at, pet của họ lên bảng ngay không có ưu tiên.
+  // Roster mới hơn: lưu, người rời team đánh dấu left_at, pet của họ lên bảng ngay không có ưu tiên.
   const rh = req.headers.get('X-Pet-Roster');
   let ros = await roster(db);
   if (rh) {
@@ -217,7 +217,7 @@ async function garden(req, env, user, now) {
   const its = await items(db, me.email);
   const xmx = xmOpen(now) ? { stock: await xmStock(db, now) } : {}; // Noel giới hạn: số suất còn (khi mở bán, cache 30 s). Bản số (`ban`) chỉ ở bản đầy đủ, KHÔNG ở nhánh same (không bao giờ đổi, tránh quét kv mỗi 15 s)
   const lao = { cleaners: await cleaners(db, 'today', me, now), titles: await allTitles(db, now), ...(await statueView(env, me, now)) }; // bảng Lao công hôm nay + danh hiệu Chiến thần dọn phân hôm qua (cache 60 s / theo ngày) + titles.games (top 1 tuần)
- // BUG-016: phân sinh lười theo giờ không bump ver.garden, nên tab mở lâu được `same` mãi và không thấy cục mới. v trả máy khách cộng mốc 30 phút
+  // BUG-016: phân sinh lười theo giờ không bump ver.garden, nên tab mở lâu được `same` mãi và không thấy cục mới. v trả máy khách cộng mốc 30 phút
   // (cả hai đều tăng dần nên tổng cũng tăng): mỗi tab lấy bản đầy đủ tối đa 1 lần / 30 phút khi không ai ghi, không thêm câu ghi D1.
   const gv = ver.garden + Math.floor(now / SAME_SLOT_MS);
   if (url.searchParams.get('v') === String(gv)) return { same: true, now, v: gv, me: { ...viewMe(me, user, its, now), ...xmx }, egg: viewEgg(egg, me, now, hol), ...lao };
@@ -407,20 +407,20 @@ async function act(body, env, user, now) {
     if (own) own = { ...advance(own, now, hol), daily: own.daily };
     const owner = target.owner === me.email ? me : await getPlayer(db, target.owner, now);
     if (!owner) fail(500, 'owner');
- // Bảng: chủ cũ lấy lại bằng một lần cho ăn trong hạn ưu tiên, hoặc sau hạn khi không ai đang giữ lượt.
+    // Bảng: chủ cũ lấy lại bằng một lần cho ăn trong hạn ưu tiên, hoặc sau hạn khi không ai đang giữ lượt.
     const d = derive(target, now, hol);
     let off = null, queued = 0;
     if (d.board && d.open) { const sim = await offers(db, now, hol); off = sim.byPet.get(target.id); queued = sim.queue.length; }
     settleBoard(target, d); // lượt hàng chờ chỉ chốt cùng cả mô phỏng (materialize), không chốt lẻ một pet
- // Chủ cũ lấy lại bằng cho ăn: trong hạn ưu tiên; sau hạn chỉ khi hàng chờ trống.
+    // Chủ cũ lấy lại bằng cho ăn: trong hạn ưu tiên; sau hạn chỉ khi hàng chờ trống.
     const canReclaim = d.board && !target.abandoned && (!d.open || (!off?.offer_to && !queued));
     const snap = (row, cols) => JSON.stringify(ser(row, cols)), ownerS = owner !== me && snap(owner, PLAYER_COLS), ownS = own && snap(own, PET_COLS);
- // trần hốt phân 150 🪷 / người / ngày: chỉ lô có 'clean' mới đọc tổng sổ hôm nay (1 câu, chỉ mục ledger_day_kind).
+    // trần hốt phân 150 🪷 / người / ngày: chỉ lô có 'clean' mới đọc tổng sổ hôm nay (1 câu, chỉ mục ledger_day_kind).
     const poopToday = body.acts.some((a) => a?.t === 'clean') ? ((await db.prepare(POOP_TODAY_SQL).bind(me.email, vnDay(now)).first())?.s || 0) : 0;
     const res = applyActs({ me, owner, target, own, acts: body.acts, now, hol, onBoard: d.board, canReclaim, poopToday });
     if (res.cleaned) me.clean_total = (me.clean_total || 0) + res.cleaned;
     if (res.pileShares?.[me.email]) me.clean_total = (me.clean_total || 0) + res.pileShares[me.email]; // dọn chung: điểm Lao công của mình ghi cùng updPlayer
- // P1: không hành động nào được nhận (rate, full, help…) thì không ghi gì (spam /act từng ghi đủ batch + bump mọi lần).
+    // P1: không hành động nào được nhận (rate, full, help…) thì không ghi gì (spam /act từng ghi đủ batch + bump mọi lần).
     if (!res.results.some((r) => r.ok)) return { now, results: res.results, streak: null, gifts: [], pet: viewPet(target, me, now, hol, off), own: own && viewPet(own, me, now, hol), me: viewMe(me, user, await items(db, me.email), now) };
     if (res.reclaimed) unboard(target);
     me.daily.aids = [...me.daily.aids, body.aid].slice(-20);
@@ -433,7 +433,7 @@ async function act(body, env, user, now) {
       stmts.push(db.prepare('INSERT INTO clean_stats (day, email, n, at) VALUES (?, ?, ?, ?) ON CONFLICT(day, email) DO UPDATE SET n = n + excluded.n, at = excluded.at').bind(vnDay(now), me.email, res.cleaned, now)); // at: hoà thì ai đạt trước thắng (0005)
       cleanCache.clear();
     }
- // Công Đức dọn lẻ: mỗi kind một dòng khi > 0, cùng batch; ví đã cộng ở me.balance (updPlayer). Đếm dư ở act.js (me.daily.cOwn / cHelp).
+    // Công Đức dọn lẻ: mỗi kind một dòng khi > 0, cùng batch; ví đã cộng ở me.balance (updPlayer). Đếm dư ở act.js (me.daily.cOwn / cHelp).
     // Đặt TRƯỚC câu sổ dọn chung để trần hốt phân 150 (SQL bên dưới) thấy cả phần dọn lẻ của chính lô này.
     if (res.cleanCoins.own) stmts.push(ledger(db, me.email, 'clean_own', res.cleanCoins.own, `${body.aid}:${me.email}`, now, 'Dọn phân pet mình'));
     if (res.cleanCoins.help) stmts.push(ledger(db, me.email, 'clean_help', res.cleanCoins.help, `${body.aid}:${me.email}`, now, 'Dọn phân giúp'));
@@ -443,12 +443,12 @@ async function act(body, env, user, now) {
         stmts.push(db.prepare('INSERT INTO clean_stats (day, email, n, at) VALUES (?, ?, ?, ?) ON CONFLICT(day, email) DO UPDATE SET n = n + excluded.n, at = excluded.at').bind(vnDay(now), email, pts, now));
         if (email !== me.email) stmts.push(db.prepare('UPDATE players SET clean_total = clean_total + ?, ver = ver + 1 WHERE email = ?').bind(pts, email));
       }
- // Công Đức dọn chung (bảo mật: ledger kind 'pile' UNIQUE (kind, ref) theo đống + email, cùng batch).: không trần
+      // Công Đức dọn chung (bảo mật: ledger kind 'pile' UNIQUE (kind, ref) theo đống + email, cùng batch).: không trần
       // (bỏ trần 30 / người / ngày, không vào trần 300). Ghi sổ trước, rồi cộng ví đúng bằng dòng sổ vừa ghi (at = now); trùng ref thì không ghi, không cộng.
       for (const [email, c] of Object.entries(res.pileCoins || {})) {
         if (!c) continue;
         const ref = `${res.pileRef}:${email}`, day = vnDay(now);
- // kẹp trần hốt phân R.poopDay / người / ngày bằng SQL theo tổng sổ hôm nay của TỪNG người (clean_own + clean_help + pile), cùng lần ghi; hết trần ⇒ không dòng, không cộng.
+        // kẹp trần hốt phân R.poopDay / người / ngày bằng SQL theo tổng sổ hôm nay của TỪNG người (clean_own + clean_help + pile), cùng lần ghi; hết trần ⇒ không dòng, không cộng.
         stmts.push(db.prepare(`INSERT OR IGNORE INTO ledger (email, kind, amount, ref, day, at, note) SELECT ?1, 'pile', g, ?2, ?3, ?4, 'Dọn chung' FROM (SELECT MIN(?5, ?6 - COALESCE((${POOP_SUM}), 0)) AS g) WHERE g > 0`).bind(email, ref, day, now, c, R.poopDay));
         stmts.push(db.prepare(`UPDATE players SET balance = balance + (SELECT amount FROM ledger WHERE kind = 'pile' AND ref = ?1 AND at = ?2), ver = ver + 1 WHERE email = ?3 AND EXISTS (SELECT 1 FROM ledger WHERE kind = 'pile' AND ref = ?1 AND at = ?2)`).bind(ref, now, email));
       }
@@ -555,7 +555,7 @@ async function adoptBoard(body, env, user, now) {
     const stmts = [];
     const plot = await plotFor(db, me, now, stmts);
     p = { ...advance(p, now, hol), daily: { fed: 0, other: 0, vuiO: 0, helpedBy: [] } };
- // giữ tên / loài / giống / cấp / XP / màu lông; Thân 0; ba thanh 60; bộ đếm bỏ bê về 0; đồ mặc của chủ cũ trả về; khoá của chủ cũ xoá.
+    // giữ tên / loài / giống / cấp / XP / màu lông; Thân 0; ba thanh 60; bộ đếm bỏ bê về 0; đồ mặc của chủ cũ trả về; khoá của chủ cũ xoá.
     p.owners_hist = [...p.owners_hist, { email: p.owner, name: p.owner_name, until: now }];
     Object.assign(p, { owner: me.email, owner_name: me.name, plot, than: 0, no: 60, sach: 60, vui: 60, care_at: now, care_day: vnDay(now), renames: 0, sulk_until: null, last_stroke: null, look: { ...p.look, wear: {} } });
     unboard(p);
@@ -580,7 +580,7 @@ async function queue(body, env, user, now) {
   if (join) { if (!user.member) fail(403, 'member'); if (me.pet_id) fail(409, 'has-pet'); }
   const inQ = !!(await db.prepare('SELECT 1 FROM adopt_queue WHERE email = ?').bind(me.email).first());
   if (inQ === join) return { now, ok: true }; // không đổi gì: không ghi, không bump (P1)
- // P1b: vào / rời hàng chờ tối đa 1 lần / 10 s và 20 lần / ngày mỗi người (đếm trong daily, ghi cùng batch).
+  // P1b: vào / rời hàng chờ tối đa 1 lần / 10 s và 20 lần / ngày mỗi người (đếm trong daily, ghi cùng batch).
   const qn = me.daily.qn || 0;
   if (now - (me.daily.qAt || 0) < 10_000 || qn >= 20) fail(429, 'rate');
   me.daily = { ...me.daily, qn: qn + 1, qAt: now };
@@ -878,7 +878,7 @@ async function titles(db, now) { // "Chiến thần dọn phân" (thay "Lao côn
     try { // chỉ UNIQUE là "đã trao"; lỗi D1 khác không được làm GET /garden, /garden/summary trả 500 cả ngày
       if (!(await db.prepare("SELECT 1 FROM ledger WHERE kind = 'title' AND ref = ?").bind(prev).first())) {
         try {
- // Top 2 / 3: cùng batch, ledger 'title' ref `${ngày}:2` / `:3` (dòng top 1 ref = ngày vẫn là khoá chống trùng cả batch), không badge.
+          // Top 2 / 3: cùng batch, ledger 'title' ref `${ngày}:2` / `:3` (dòng top 1 ref = ngày vẫn là khoá chống trùng cả batch), không badge.
           const runners = rows.slice(1, 3).flatMap((x, i) => [db.prepare("INSERT INTO ledger (email, kind, amount, ref, day, at, note) SELECT ?, 'title', ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM players WHERE email = ?1)").bind(x.email, TITLE_RUNNER[i], `${prev}:${i + 2}`, vnDay(now), now, `Top ${i + 2} dọn phân`), // chỉ ghi sổ khi có hàng người chơi (ví cộng cùng lúc)
             db.prepare('UPDATE players SET balance = balance + ?, ver = ver + 1 WHERE email = ?').bind(TITLE_RUNNER[i], x.email)]);
           const st = await statueStmts(db, w, prev, now, isTester).catch((e) => { console.error('[statue] chuỗi ×7', String(e?.message || e)); return []; }); // 🏆 ngày thứ 7 liên tiếp: tượng + hạn tạm gác cùng batch
@@ -903,7 +903,7 @@ async function allTitles(db, now) {
   let games = [];
   try {
     const v = await top3Last(db, now); games = v.titles;
- // Tối đa 2 danh hiệu trên thẻ tên (src/titlecap.js): 💩 hôm nay của người đạt > 2 mà không chọn đeo ⇒ chuyển người dọn nhiều kế tiếp (đang < 2), hoặc ẩn. Cùng ngày mới áp.
+    // Tối đa 2 danh hiệu trên thẻ tên (src/titlecap.js): 💩 hôm nay của người đạt > 2 mà không chọn đeo ⇒ chuyển người dọn nhiều kế tiếp (đang < 2), hoặc ẩn. Cùng ngày mới áp.
     const o = v.cleaner;
     if (o && t.cleaner && o.day === t.cleaner.day && (o.none || o.name !== t.cleaner.name)) { if (o.none) delete t.cleaner; else t.cleaner = { ...t.cleaner, name: o.name, n: o.n, days: 1, reward: 0, moved: true }; }
   } catch (e) { console.error('[top3] đọc kv lỗi', String(e?.message || e)); }
@@ -970,10 +970,10 @@ const ROUTES = {
   'GET /admin/stats': (req, env, u, now) => adminStats(env, u, now),
   'GET /top3': async (req, env, u, now) => { const v = await top3Last(env.DB, now); return { now, ...v, mine: await top3Mine(env.DB, u.email, now) }; }, // { now, last, titles, extra, pending: { games, until, final } | null, mine (G1: chỉ phần của người gọi) }
   'POST /week/keep': async (req, env, u, now, b) => { const r = await top3Keep(env.DB, u.email, b, now); if (r.err) fail(...r.err); return r; }, // chọn 2 danh hiệu muốn đeo (titlecap.js; vận hành 7, G3–G6)
- // Điểm tuần game mới (src/week.js): game cố định, số kẹp, sai → 400; email / tên chỉ từ token; 1 đọc + 1 ghi (lá trúng: 1 batch ghi lá + sổ 'week' + ví).
+  // Điểm tuần game mới (src/week.js): game cố định, số kẹp, sai → 400; email / tên chỉ từ token; 1 đọc + 1 ghi (lá trúng: 1 batch ghi lá + sổ 'week' + ví).
   // Lượt ghé khu mới (src/visit.js): zone trong danh sách cố định, via card | chip | self, sai → 400; email từ token, ngày Worker tính; MỘT câu INSERT OR IGNORE.
   'POST /visit': (req, env, u, now, b) => { const p = parseVisit(b); if (!p) fail(400, 'bad'); if (!u.member) fail(403, 'member'); return visitWrite(env.DB, u, p, now); },
- // 🎤 Karaoke (src/karaoke.js): GET có trần riêng theo email (karaRate), cache tìm + bộ đếm lượt YouTube trong D1 karaoke_q.
+  // 🎤 Karaoke (src/karaoke.js): GET có trần riêng theo email (karaRate), cache tìm + bộ đếm lượt YouTube trong D1 karaoke_q.
   'GET /karaoke/search': (req, env, u, now) => karaSearch(env, u, new URL(req.url).searchParams.get('q'), now),
   'GET /karaoke/lib': (req, env, u, now) => karaLib(env, u, new URL(req.url).searchParams.get('q'), now),
   'GET /karaoke/hot': (req, env, u, now) => karaHot(env, u, now),
@@ -1046,7 +1046,7 @@ export default {
     }
   },
   // Hai cron: '0 17 * * *' (00:00 VN, daily) và TOP3_CRON '0 14 * * THU' (thứ Năm 21:00 VN, chốt top 3 tuần). Phân biệt bằng event.cron.
- // (06/11) Bỏ cron thứ Sáu (chủ sản phẩm bỏ lưới 12:00 danh hiệu); cron trao bù '30 * 5-8 11 *' đã xong.
+  // (06/11) Bỏ cron thứ Sáu (chủ sản phẩm bỏ lưới 12:00 danh hiệu); cron trao bù '30 * 5-8 11 *' đã xong.
   // TOP3.backfill.cron (chốt bù 30/10, đã gỡ khỏi wrangler) còn nhánh nhưng không có trong wrangler.
   async scheduled(ev, env, ctx) { const top3 = ev?.cron === TOP3_CRON ? top3Settle : ev?.cron === TOP3.backfill.cron ? top3Backfill : null; ctx.waitUntil(top3 ? top3(env, nowOf(env)).then((r) => console.log('[top3]', JSON.stringify({ day: r.day, skipped: r.skipped, paid: r.paid?.length, gym: r.gym?.skipped || r.gym?.length || r.gym?.gym?.length, gymError: r.gymError, co: r.co?.skipped || (r.co?.co && Object.keys(r.co.co)), coError: r.coError, newWallet: r.newWallet?.length, resets: r.resets?.length, resetError: r.resetError, week: r.week && Object.keys(r.week.games || {}), weekError: r.weekError, pending: r.pending, pendingError: r.pendingError, finalAt: r.finalAt }))) : daily(env)); },
 };

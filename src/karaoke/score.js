@@ -83,13 +83,13 @@ export function createScorer(sr, det) {
       const p3 = enough ? Math.round(Math.max(0, (PARTS[2] * (0.55 * clamp01((share - 0.4) / 0.5) + 0.45 * clamp01((clar - CL_MIN) / 0.15)) - (clip ? 5 : 0)) * w)) : 0;
       const p4 = Math.round(PARTS[3] * clamp01(progress / 0.95));
       const parts = [p1, p2, p3, p4].map((v, i) => Math.max(0, Math.min(PARTS[i], v)));
- // Câu kết quả bằng lời thường (thiết kế 3c): KHÔNG bao giờ hiện số đếm lỗi (cú nhảy / "lạc N chỗ"); % chỉ cho Cất giọng và Hát trọn bài.
+      // Câu kết quả bằng lời thường (thiết kế 3c): KHÔNG bao giờ hiện số đếm lỗi (cú nhảy / "lạc N chỗ"); % chỉ cho Cất giọng và Hát trọn bài.
       const q2 = parts[1] / PARTS[1], pc = Math.round(cov * 100), pg = Math.round(clamp01(progress) * 100), na = 'Cần nghe giọng nhiều hơn mới chấm';
       const why = [cov < 0.1 ? `Mic chỉ nghe thấy ${pc} % thời gian` : `Hát ${pc} % thời gian bài`,
         !enough ? na : q2 >= 0.85 ? 'Giữ nốt rất vững' : q2 >= 0.65 ? 'Khá vững' : q2 >= 0.4 ? 'Có lúc nốt còn chênh' : 'Nốt còn chênh nhiều',
         !enough ? na : clip ? 'Có đoạn hét to quá, mic bị rè' : share < 0.6 ? 'Còn lẫn nhiều tiếng ồn / tiếng thở' : clar < 0.92 ? 'Giọng hơi đục' : share < 0.8 ? 'Giọng rõ, hơi lẫn tiếng ồn' : 'Giọng trong, rõ',
         pg >= 99 ? 'Nghe trọn 100 % bài' : `Nghe ${pg} % bài`];
- // dbg: số đo ẩn cho chủ sản phẩm / Aha chẩn đoán (ui.js in ra console khi bật kdebug), không gửi đi đâu.
+      // dbg: số đo ẩn cho chủ sản phẩm / Aha chẩn đoán (ui.js in ra console khi bật kdebug), không gửi đi đâu.
       const r2 = (x) => Math.round(x * 100) / 100, pct = (x) => Math.round(x * 100);
       const dbg = { khung: st.total, giongThatPct: pct(cov), giongThatTrenDuToPct: pct(share), clarityTB: r2(clar), sdTB: r2(sd), madTB: r2(mad), cuaSoGiuNotPct: pct(holdR),
         soCuaSo: st.madN, cuNhay: st.jumps, cauLienPct: pct(phr), g: r2(g), w: r2(w), giuNotCu: r2(p2old), giuNotMuot: r2(p2new), voMicPct: pct(st.on ? st.clip / st.on : 0) };

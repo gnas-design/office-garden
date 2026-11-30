@@ -52,6 +52,12 @@ export function signupKind(email) {
   return domainAllowed(e) ? { self: true } : null;
 }
 
+// Tên miền "có thể có tài khoản": tên miền của MỌI rule trong members (kể cả ignore) cùng allowedDomains.
+// Lấy thẳng từ config, KHÔNG qua signupKind, nên chỉ cho biết cả tên miền, không cho biết email nào trong team. Email tên miền khác
+// thì các hàm công khai trả câu chung ngay, không băm scrypt, không ghi authLimits (bảng không phình theo email bịa).
+const KNOWN_DOMAINS = new Set([...(teamConfig.members || []).map((r) => String(r.match || '').toLowerCase().split('@')[1]).filter(Boolean), ...DOMAINS]);
+export const knownDomain = (email) => { const e = normEmail(email); return KNOWN_DOMAINS.has(e.slice(e.lastIndexOf('@') + 1)); };
+
 // Bộ phận của người tự đăng ký (users.dept). Lúc đăng ký chỉ chọn hr / mkt / Khác (để trống); trưởng nhóm do admin đặt.
 export const DEPTS = ['hr', 'mkt', 'hrm', 'mktm'];
 export const SIGNUP_DEPTS = ['hr', 'mkt'];

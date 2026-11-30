@@ -163,7 +163,7 @@ test('Chốt thứ Năm: Bát theo phút, Gym fit, Lô tô; có danh hiệu là 
   const bal0 = await balAll(), b0 = await bal('b@x.vn'), led0 = await ledgerTop();
   const r = await top3Settle(env, CLOSE);
   assert.equal(r.weekError, null);
- // Quân (b) nhận Bát + Lô tô = 2 × 150 = 300 (đúng trần); Dũng nhận Gym dù chưa từng mở Vườn Pet ⇒ máy chủ tạo ví + 150; không ai khác đổi ví
+  // Quân (b) nhận Bát + Lô tô = 2 × 150 = 300 (đúng trần); Dũng nhận Gym dù chưa từng mở Vườn Pet ⇒ máy chủ tạo ví + 150; không ai khác đổi ví
   assert.equal(await bal('b@x.vn'), b0 + 300);
   assert.equal(await bal('d@x.vn'), 150);
   assert.equal((await env.DB.prepare(`SELECT name FROM players WHERE email = 'd@x.vn'`).first()).name, 'Dũng');

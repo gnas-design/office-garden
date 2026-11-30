@@ -79,7 +79,7 @@ export function createChat({ client, token, me, members, showBubble, onGesture, 
   }
   function onList(list) {
     const fresh = list.filter((m) => !isTableMsg(m) && !messages.some((x) => x.id === m.id));
- // Dời mốc `after` TRƯỚC khi bỏ qua danh sách toàn tin bàn Splendor: văn phòng im mà bàn nói chuyện thì mỗi tin mới vẫn chỉ đọc vài dòng.
+    // Dời mốc `after` TRƯỚC khi bỏ qua danh sách toàn tin bàn Splendor: văn phòng im mà bàn nói chuyện thì mỗi tin mới vẫn chỉ đọc vài dòng.
     const next = advanceAfter(list, after, RESUB_AT); // server cũ (chưa có `t`): giữ một lần đăng ký như trước
     if (next) { after = next; queueMicrotask(watch); }
     if (loadedAt && !fresh.length) return;

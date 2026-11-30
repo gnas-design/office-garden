@@ -44,7 +44,7 @@ export function createP2P({ name, sendRelay, onData, now, RTC = globalThis.RTCPe
     try { await p.pc.setLocalDescription(await p.pc.createOffer()); await waitGather(p.pc); if (peers.get(peer) !== p) return; sendRelay('rtc', { o: p.pc.localDescription.sdp }, peer); } catch { p.open = false; }
   }
   let lastOfferAt = -Infinity, nextSpreadAt = -Infinity; // nextSpreadAt: chủ bàn mời lần kế (dàn trải, Tổ Rắn 28/10: mời 5 người cùng lúc lúc đổi chủ = đỉnh 25 tin relay / 1 s)
- /** asHost: vai hiện tại (P-1): chủ bàn chỉ nhận answer cho kết nối mình mời, máy khách chỉ nhận offer (net.js lọc người gửi = chủ), ≤ 1 offer / 2 s. */
+  /** asHost: vai hiện tại (P-1): chủ bàn chỉ nhận answer cho kết nối mình mời, máy khách chỉ nhận offer (net.js lọc người gửi = chủ), ≤ 1 offer / 2 s. */
   async function onSignal(from, d, asHost) {
     if (!ok || !d || typeof d !== 'object') return;
     try {

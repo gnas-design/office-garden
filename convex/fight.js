@@ -31,7 +31,7 @@ async function save(ctx, row, next) {
   const doc = { ...next, updatedAt: Date.now() };
   // 📋 Nhiệm vụ hằng ngày #2 / #3 (convex/quest.js): số trận / trận thắng tăng ⇒ ghi ngày VN vào cùng lần ghi này (không thêm lần ghi).
   const g0 = row ? row.botGames + row.pvpGames : 0, w0 = row ? row.botWins + row.pvpWins : 0;
- // giữ cả ngày trước đó (playPrev / winPrev) để kiểm hôm qua sát 00:00 không mất khi hôm nay đã chơi tiếp.
+  // giữ cả ngày trước đó (playPrev / winPrev) để kiểm hôm qua sát 00:00 không mất khi hôm nay đã chơi tiếp.
   const d = vnDay(doc.updatedAt);
   if (doc.botGames + doc.pvpGames > g0) Object.assign(doc, rollDay(row, 'playDay', 'playPrev', d));
   if (doc.botWins + doc.pvpWins > w0) Object.assign(doc, rollDay(row, 'winDay', 'winPrev', d));

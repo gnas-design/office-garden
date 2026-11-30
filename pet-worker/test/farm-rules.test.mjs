@@ -33,7 +33,7 @@ test('cây chỉ lớn khi ẩm; hết ẩm thì đứng lại, không chết', 
   assert.equal(F.stageOf(b, t0 + 20 * H).eta, null); // không tưới thêm thì không có giờ chín
   const s2 = F.settle({ ...s, w: t0 + 38 * H }, t0 + 30 * H); // tưới lại lúc 20h: chín sau thêm 4 giờ
   assert.equal(s2.r, t0 + 24 * H);
- // bón không còn ×1,25 (phân chỉ còn −10 phút mỗi lần, xem test tăng tốc)
+  // bón không còn ×1,25 (phân chỉ còn −10 phút mỗi lần, xem test tăng tốc)
   const f = F.settle({ ...F.plantBed(F.emptyBed(1), 'raumuong', t0), w: t0 + 18 * H, f: t0 + 24 * H }, t0 + 5 * H);
   assert.equal(f.r, t0 + 2 * H);
 });

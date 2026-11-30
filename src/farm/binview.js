@@ -13,7 +13,7 @@ export function winSeen(b0, t, rob) {
     const s = F.settle(b, t, rob);
     if (s.x) return b;
     { // 🐛: Win bắt sâu ở mốc max(sâu nở + F.BIN_AID_DELAY, bắt đầu thuê), giống Worker; 15 phút đầu bạn bè vẫn thấy sâu và bắt giùm được.
- // Đã chín theo settle thuần thì settle xoá gb: xem sâu ngay trước mốc chín, bắt được (trước khi chín) thì giờ chín đổi ⇒ tính lại.
+      // Đã chín theo settle thuần thì settle xoá gb: xem sâu ngay trước mốc chín, bắt được (trước khi chín) thì giờ chín đổi ⇒ tính lại.
       const sb = s.r == null ? s : F.settle(b, Math.max(b.t, s.r - 1), rob);
       if (sb.gb) {
         const ct = Math.max(sb.gb + F.BIN_AID_DELAY, rob[0], b.t);

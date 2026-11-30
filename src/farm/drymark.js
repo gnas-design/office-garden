@@ -97,7 +97,7 @@ void main() { vec4 t = texture2D(map, vUv); float a = t.a * vA; if (a < 0.04) di
     },
     // ⛏ luống hư (thay chỗ 💧, nhảy nhẹ)
     pick(x, y, z) { put(x, y, z, 2, 1, 0.6, 0); },
- // quanh ngọn cây (y = độ cao ngọn): n ruồi bay vòng · n làn mùi bốc lên · n lấp lánh nhấp nháy. Máy yếu: bỏ (thiết kế do-tuoi).
+    // quanh ngọn cây (y = độ cao ngọn): n ruồi bay vòng · n làn mùi bốc lên · n lấp lánh nhấp nháy. Máy yếu: bỏ (thiết kế do-tuoi).
     fx(x, y, z, flies, smell, sparks) {
       if (low) return;
       for (let j = 0; j < flies; j++) put(x, y, z, 3, 1, 0, (j - (flies - 1) / 2) * 0.4, 0.42, 1, j * 2.1, 0.15 + (j % 2) * 0.2);

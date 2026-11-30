@@ -20,7 +20,7 @@ export const QUESTS = {
     { name: 'Nước rút ngắt quãng 80 s', sec: 80, eng: 'g', seat: ['run'], mode: 'hiit' },
     { name: 'Chạy theo nhạc 82 s', sec: 82, eng: 'g', seat: ['run'], mode: 'music' },
   ],
- // Tạ v2: 5 dạng xoay mod 5; mọi dạng có rep cuối thử thách (gồng 10 lần / 3 s = REP VÀNG). Đĩa tạ thêm theo hiệp (drop set: tháo dần).
+  // Tạ v2: 5 dạng xoay mod 5; mọi dạng có rep cuối thử thách (gồng 10 lần / 3 s = REP VÀNG). Đĩa tạ thêm theo hiệp (drop set: tháo dần).
   lift: [
     { name: 'Cổ điển 8 × 3', sec: 100, eng: 'g', seat: ['lift'], mode: 'rep', sets: [8, 8, 8], top: [0.7], per: [2], hold: 0, need: 20 },
     { name: 'Tempo đổi 8 × 3', sec: 120, eng: 'g', seat: ['lift'], mode: 'rep', sets: [8, 8, 8], tempo: ['slow', 'norm', 'fast'], need: 20 },
@@ -34,12 +34,12 @@ export const QUESTS = {
     { name: 'Nước rút 500 m', sec: 95, eng: 'g', seat: ['row'], mode: 'rowrace', n: 20, need: 15, dist: 500 }, // 01/11: chơi bằng thanh như nhịp đều (20 nhát, cần 15); bộ máy đua bóng ma cũ engines/row.js chỉ còn cho script kiểm
   ],
   legs: [
- // Chân ("nhanh quá"): nhịp chậm hơn ~30 % + cửa sổ chấm rộng hơn 30 % (tol).
+    // Chân ("nhanh quá"): nhịp chậm hơn ~30 % + cửa sổ chấm rộng hơn 30 % (tol).
     { name: 'Đạp chân 20 lần', sec: 100, eng: 'g', seat: ['legpress'], mode: 'rep', sets: [7, 7, 6], top: [1.0], per: [2.6], hold: 0, need: 17, lock: 1, tol: 1.3 }, // 30 → 20 lần (cần 17 ≈ tỉ lệ cũ 25 / 30)
     { name: 'Squat giữ đỉnh 6 × 3', sec: 135, eng: 'g', seat: ['squat'], mode: 'rep', sets: [6, 6, 6], top: [1.0], per: [4.8], hold: 2, need: 15, tol: 1.3 },
     { name: 'Đá đùi từng chân', sec: 125, eng: 'g', seat: ['legext'], mode: 'rep', sets: [16, 16], top: [0.8], per: [3.1], hold: 1, need: 26, side: 1, tol: 1.3 },
     { name: 'Squat nhảy 8 × 3', sec: 110, eng: 'g', seat: ['squat'], mode: 'jump', sets: [8, 8, 8], top: [0.5], per: [3.1], need: 19, tol: 1.3 },
- // Leg Day (thiết kế 19.8 Ⓐ): ĐÁ ĐỔ CHAI bằng chuột ở máy đá đùi, chỉ ngày Leg Day (legDayOnly: ngày thường bốc trong 4 dạng trên).
+    // Leg Day (thiết kế 19.8 Ⓐ): ĐÁ ĐỔ CHAI bằng chuột ở máy đá đùi, chỉ ngày Leg Day (legDayOnly: ngày thường bốc trong 4 dạng trên).
     { name: 'Đá đổ chai', sec: 90, eng: 'g', seat: ['legext'], mode: 'kick', balls: 5, needCans: 6, legDayOnly: 1 },
   ],
   bike: [
@@ -47,7 +47,7 @@ export const QUESTS = {
     { name: 'Leo đèo 90 s', sec: 90, eng: 'l', seat: ['cycle'], mode: 'climb' },
     { name: 'Đua bóng ma 1 km', sec: 60, eng: 'l', seat: ['cycle'], mode: 'ghost' },
   ],
- // 8 dạng bơi: xoay sốNgày mod 8 (questOf), Leg Day ép dạng 2 Ếch. Bộ máy S (engines/seq.js); BPM = BPM bản nhạc (swimMusic.js).
+  // 8 dạng bơi: xoay sốNgày mod 8 (questOf), Leg Day ép dạng 2 Ếch. Bộ máy S (engines/seq.js); BPM = BPM bản nhạc (swimMusic.js).
   swim: [
     { name: 'Tự do', sec: 85, eng: 's', seat: ['dive'], style: 'free', n: 16, bpm: 124, turn: 'flip' },
     { name: 'Ếch', sec: 90, eng: 's', seat: ['dive'], style: 'frog', n: 14, bpm: 120, turn: 'touch' },
@@ -58,7 +58,7 @@ export const QUESTS = {
     { name: 'Bơi đêm đèn mờ', sec: 65, eng: 's', seat: ['dive'], n: 12, missMax: 5, fade: 1.5, night: 1, joinTurn: 'deep', legs: [{ style: 'back', bpm: 122, n: 4 }, { style: 'free', bpm: 122, n: 4 }] },
     { name: 'Nhảy cầu chấm điểm', sec: 20, eng: 'd', seat: ['board'] },
   ],
- // Boxing v5 "một hàng phím": 6 dạng xoay mod 6, cùng bộ máy engines/box4.js 10 vòng, đạt 7 / 10 (rounds / need4 nếu muốn đổi).
+  // Boxing v5 "một hàng phím": 6 dạng xoay mod 6, cùng bộ máy engines/box4.js 10 vòng, đạt 7 / 10 (rounds / need4 nếu muốn đổi).
   // mode: basic nhiều H · hook nhiều J móc · counter dãy dài có 2 ô né · speed +2,5 BPM mỗi vòng · ghost đua điểm bóng ma · boss bao có máu.
   box: [
     { name: 'Cơ bản 1-2', sec: 75, eng: 'n', seat: ['box'], mode: 'basic', bpm: 100, clusters: 28, dodge: 4, pass: 0.75 },

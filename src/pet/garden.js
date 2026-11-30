@@ -101,10 +101,10 @@ export function createGarden(host) {
   petUniforms.uRimDir.value.set(-0.35, 0.6, -0.7).normalize();
 
   // ---------- Vị trí 20 ô: 1–10 dãy sau (sát rặng tre phía tây, quay về +x), 11–15 cánh bắc (quay +z), 16–20 cánh nam (quay −z) ----------
- // Sân v2 32 × 40 m chữ U mở về cổng (khoảng cách ĐỀU; thiết kế vòng 2: cánh phải có dãy riêng, hồ tắm giữa cánh phải và hồ lớn)
+  // Sân v2 32 × 40 m chữ U mở về cổng (khoảng cách ĐỀU; thiết kế vòng 2: cánh phải có dãy riêng, hồ tắm giữa cánh phải và hồ lớn)
   // 1–6 cánh bắc (rào phải khi nhìn từ camera, quay +z, bước 4,4 m), 7–14 dãy sau sát rặng tre (quay +x, bước 4,1 m), 15–20 cánh nam (quay −z).
   // Hướng xoay lệch nhẹ ±6° theo hash(số ô) cho đỡ cứng; vị trí đều. Tất định, mọi máy như nhau, 0 D1.
- // 💧 Hồ bậc thang (05/11, vòng 6): ô 15–20 xếp lại thành dãy giữa vườn bờ bắc ao to, quay mặt về camera (dãy nam cũ bị bậc thác / cây / cổng che ở camera góc A)
+  // 💧 Hồ bậc thang (05/11, vòng 6): ô 15–20 xếp lại thành dãy giữa vườn bờ bắc ao to, quay mặt về camera (dãy nam cũ bị bậc thác / cây / cổng che ở camera góc A)
   // ô 1–14 giữ nguyên. Công thức + luật an toàn "trúng nước thì dời phải" ở src/pet/thac-geo.js plotLayout (D1 chỉ lưu số ô nên không đụng dữ liệu cũ). Phân, máng, nhãn, vòng "chuồng của bạn" đi theo plotSpot.
   const SPOTS = plotLayout(G), plotSpot = (n) => SPOTS[n];
   const jit = (n, k) => ((Math.imul((n * 374761393 + k * 668265263) | 0, 1274126177) >>> 0) / 4294967296) * 2 - 1; // −1…1 (mẫu nhà theo số ô)
@@ -198,7 +198,7 @@ export function createGarden(host) {
   // Bục chọn pet ở giữa lối vào và bảng Nhận nuôi (bấm để mở).
   const podium = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, 0.16, 24), new THREE.MeshStandardMaterial({ color: '#d9b98a', roughness: 0.8 }));
   podium.position.set(PODIUM.x, 0.08, PODIUM.z); root.add(podium);
- // Bảng vườn (thiết kế): MỘT bảng công viên 2,6 × 1,5 m ngay trong cổng, bên trái lối cát. Từ 06/11 mặt bảng là
+  // Bảng vườn (thiết kế): MỘT bảng công viên 2,6 × 1,5 m ngay trong cổng, bên trái lối cát. Từ 06/11 mặt bảng là
   // bảng hướng dẫn "🐾 VƯỜN PET có gì" + số Pet đợi chủ (drawBoard, canvas 512 × 320 vẽ lại chỉ khi số đổi); bấm mở thẻ Bảng vườn 2 tab (openGarden).
   const BV = { x: G.x1 - 2.6, z: G.doorZ - 2.4, yaw: BV_YAW, w: 2.6, h: 1.5, y0: 0.8 };
   const board = new THREE.Group();
@@ -248,7 +248,7 @@ export function createGarden(host) {
   podHit.position.set(PODIUM.x, 0.8, PODIUM.z); brdHit.position.set(0, yc, 0); brdHit.userData.action = () => openGarden(); brdHit.userData.title = '🐾 Vườn Pet có gì · bấm mở Bảng vườn'; brdHit.userData.hover = (on) => { bvFrameM.emissiveIntensity = on ? 0.6 : 0; host.dirty?.(); }; podHit.userData.action = () => openAdopt(); podHit.userData.title = 'Nhận nuôi một bé pet';
   root.add(podHit); board.add(brdHit); actionHits.push(podHit, brdHit);
 
- // ---------- Phân khắp sân (thiết kế pet-chuong-va-don-phan 6.6) ----------
+  // ---------- Phân khắp sân (thiết kế pet-chuong-va-don-phan 6.6) ----------
   // Mỗi cục có mốc giờ (Worker `poopT`); vị trí = chỗ pet đứng lúc đó theo mô phỏng đi dạo d5 (tất định nên mọi máy thấy cùng chỗ).
   // Ai cũng dọn, chỉ BẤM: một cú một cục; cục thuộc cụm (≥ 3 cục trong 1,2 m) thì một cú dọn cả cụm. Vùng bấm cầu 0,35 m, ưu tiên hơn ô / pet
   // (`userData.prio`, main.js actionAt). 3 InstancedMesh: phân, vùng bấm, viền vàng khi rê; ruồi trần 30 con cả vườn.
@@ -257,13 +257,13 @@ export function createGarden(host) {
   const inst = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.count = 0; root.add(m); return m; };
   const poopMesh = inst(poopGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), POOP_CAP);
   poopMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(POOP_CAP * 3).fill(1), 3); // nhân màu: tươi = 1, khô = nâu xám
- // Cục khô (chủ sản phẩm sửa lần 3, 29/10; thiết kế 6.3): tuổi > 24 giờ thì nhỏ 0,7, nâu xám, không ruồi, mùi bán kính nửa, không tính chip Sân hôi. Chỉ hình.
- // Nhân màu theo kênh để lớp giữa (#7a4f2b) ra đúng #b8aca0 (nâu xám nhạt; nhân thẳng #b8aca0 chỉ làm tối).
+  // Cục khô (chủ sản phẩm sửa lần 3, 29/10; thiết kế 6.3): tuổi > 24 giờ thì nhỏ 0,7, nâu xám, không ruồi, mùi bán kính nửa, không tính chip Sân hôi. Chỉ hình.
+  // Nhân màu theo kênh để lớp giữa (#7a4f2b) ra đúng #b8aca0 (nâu xám nhạt; nhân thẳng #b8aca0 chỉ làm tối).
   const DRY = { afterMs: 24 * 3_600_000, scale: 0.7, tint: (() => { const to = new THREE.Color('#b8aca0'), from = new THREE.Color('#7a4f2b'); return new THREE.Color(to.r / from.r, to.g / from.g, to.b / from.b); })(), smellK: 0.5 };
   const isDry = (q, t) => t - q.t > DRY.afterMs;
- // Van xả 48 giờ (thiết kế thiết kế đống thối; Worker rules.VENT_MS): > 40 giờ thêm 2 vết nứt tối + bụi bay 1 hạt / 3 s, tooltip "Sắp tự tiêu"
+  // Van xả 48 giờ (thiết kế thiết kế đống thối; Worker rules.VENT_MS): > 40 giờ thêm 2 vết nứt tối + bụi bay 1 hạt / 3 s, tooltip "Sắp tự tiêu"
   // > 48 giờ thì ẩn ngay ở máy (Worker cũng đã lọc khỏi /garden) và tan thành 6 hạt bụi xám 0,8 s. Chỉ hình, không gửi gì, không tiếng, không toast.
- // Event Mưa phân 29/10 (thiết kế): cục Worker thả có mốc % 1000 = 777 (pet-worker rules.js MUA), vẽ to 5× cả hình lẫn vùng bấm (chủ sản phẩm 16:09 "tăng lên 5 lần"; trước 3,5 / bấm 2,2; vùng bấm lấn pet / chuồng chấp nhận cho event), rơi xuống thì bụi gấp đôi. Gỡ sau 02/11.
+  // Event Mưa phân 29/10 (thiết kế): cục Worker thả có mốc % 1000 = 777 (pet-worker rules.js MUA), vẽ to 5× cả hình lẫn vùng bấm (chủ sản phẩm 16:09 "tăng lên 5 lần"; trước 3,5 / bấm 2,2; vùng bấm lấn pet / chuồng chấp nhận cho event), rơi xuống thì bụi gấp đôi. Gỡ sau 02/11.
   const MUA_BIG = { scale: 5, hit: 5, mark: 777, from: Date.parse('2026-10-29T07:00:00+07:00'), to: Date.parse('2026-10-31T17:00:00+07:00') };
   const isBig = (q) => q.t % 1000 === MUA_BIG.mark && q.t > MUA_BIG.from && q.t < MUA_BIG.to;
   const VENT = { crackMs: 40 * 3_600_000, goneMs: 48 * 3_600_000, dustS: 0.8, dustN: 6, puffMs: 3000, puffS: 1.6, puffMax: 20 };
@@ -280,7 +280,7 @@ export function createGarden(host) {
     return mergeGeometries(gs).scale(POOP_VIS, POOP_VIS, POOP_VIS);
   })();
   const poopRim = inst(poopGeo, new THREE.MeshBasicMaterial({ color: '#facc15', side: THREE.BackSide }), RIM_CAP);
- // Dễ thấy hơn ("khó thấy phân", chỉ hình, không đổi luật / vùng bấm): cục to 1,2× (POOP_VIS, nhân vào hình), viền nâu đen mỏng (mặt sau 1,12×) và bóng tròn mờ dưới đất
+  // Dễ thấy hơn ("khó thấy phân", chỉ hình, không đổi luật / vùng bấm): cục to 1,2× (POOP_VIS, nhân vào hình), viền nâu đen mỏng (mặt sau 1,12×) và bóng tròn mờ dưới đất
   // (đè lên mảng tuyết Noel nhờ polygonOffset), nổi trên cả cỏ lẫn tuyết.
   const poopLine = inst(poopGeo, new THREE.MeshBasicMaterial({ color: '#24140a', side: THREE.BackSide }), POOP_CAP);
   const poopShade = inst(new THREE.PlaneGeometry(0.42, 0.42).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4,
@@ -324,8 +324,8 @@ export function createGarden(host) {
   const poopTag = { visible: false, element: el('div', 'pg-tip', '') }; poopTag.element.style.display = 'none'; document.body.appendChild(poopTag.element);
   let tipX = 0, tipY = 0; addEventListener('pointermove', (e) => { tipX = e.clientX; tipY = e.clientY; if (poopTag.visible) poopTag.element.style.transform = `translate(${tipX + 14}px, ${tipY - 30}px)`; }, { passive: true });
   const clusterOf = (i) => { const q = poops[i]; if (!q) return []; const c = poops.map((o, k) => (Math.hypot(o.x - q.x, o.z - q.z) <= CLUSTER_R ? k : -1)).filter((k) => k >= 0); return c.length >= CLUSTER_N ? c : [i]; };
- // Tooltip 1 dòng (thiết kế dọn chung, "không quan tâm shit của ai, chỉ quan tâm dọn được"): không tên chủ, không giờ, không "Dọn giùm"
- // thiết kế 11c ("nhỏ to gì cũng 3 người", "hiển thị 2 mà cần 3?"): ĐÁM = (pet, mức): 👥2 mọi cục 3–8 giờ, 👥3 mọi cục > 8 giờ của pet đó.
+  // Tooltip 1 dòng (thiết kế dọn chung, "không quan tâm shit của ai, chỉ quan tâm dọn được"): không tên chủ, không giờ, không "Dọn giùm"
+  // thiết kế 11c ("nhỏ to gì cũng 3 người", "hiển thị 2 mà cần 3?"): ĐÁM = (pet, mức): 👥2 mọi cục 3–8 giờ, 👥3 mọi cục > 8 giờ của pet đó.
   // Một nguồn số: need = mức của đám = teamNeed(cục); huy hiệu, tooltip, thẻ HUD, join / store.pile (pile.js) cùng dùng.
   const pileOf = (q) => { const n = teamNeed(q); if (!n) return null; const list = poops.filter((o) => o.p.d.id === q.p.d.id && teamNeed(o) === n); return { n, list, old: list.reduce((a, b) => (b.t < a.t ? b : a)) }; };
   const poopLabel = () => {
@@ -414,7 +414,7 @@ export function createGarden(host) {
   const eul = new THREE.Euler(0, 0, 0, 'YXZ'), posV = new THREE.Vector3();
   const pets = new Map(); // id → { d, kind, pos, yaw, slot (đàn), near (nearFor) }
   const petPos = (n) => local(n, 0, 0, 0.2);
- // Máng ăn theo loài (mockup pet-chuong-v2): mèo bát sứ đôi · chó bát inox + xương · ngỗng chậu nước + rổ thóc · heo máng gỗ dài · rắn đĩa đá.
+  // Máng ăn theo loài (mockup pet-chuong-v2): mèo bát sứ đôi · chó bát inox + xương · ngỗng chậu nước + rổ thóc · heo máng gỗ dài · rắn đĩa đá.
   // Mỗi loài một hình gộp màu đỉnh dùng chung; mỗi ô một Mesh đặt ở góc trước phải (chỗ bát cũ, vùng bấm Cho ăn), đổi khi loài trong ô đổi; ô trống không có máng.
   const FEED = (() => { const mk = (list) => mergeGeometries(list.map(([g, hex, x, y, z]) => { g.translate(x, y, z); return tint(g, hex); })), cyl = (r1, r2, h, n = 12) => new THREE.CylinderGeometry(r1, r2, h, n);
     const bone = () => [[box(0.16, 0.03, 0.03), '#f5f5f4', 0, 0.02, 0], ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => [new THREE.SphereGeometry(0.024, 6, 4), '#f5f5f4', a * 0.085, 0.02, b * 0.018])];
@@ -432,8 +432,8 @@ export function createGarden(host) {
     const m = new THREE.Mesh(FEED[sp], feedMat); m.position.copy(local(n, 0.65, 0, 0.3)); m.rotation.y = plotSpot(n).yaw; root.add(m); feeders.set(n, { sp, mesh: m });
   }
 
- // Cửa hàng Halloween: món đội đầu theo d.look.wear.head ('hw:<id>') trên socket:head của bản vừa; mesh dùng chung bảng mũ người
- // (src/season/halloween-hats.js, nạp lười, không vào chunk này), món trùm (trâu / ngựa / ma / bí ngô) bản đầy đủ ụp trọn đầu pet.
+  // Cửa hàng Halloween: món đội đầu theo d.look.wear.head ('hw:<id>') trên socket:head của bản vừa; mesh dùng chung bảng mũ người
+  // (src/season/halloween-hats.js, nạp lười, không vào chunk này), món trùm (trâu / ngựa / ma / bí ngô) bản đầy đủ ụp trọn đầu pet.
   let hwHats = null;
   function wearOn(cat, sp, id) {
     if (cat.wearId === id) return; cat.wearId = id;
@@ -522,7 +522,7 @@ export function createGarden(host) {
     }
     return out;
   }
- // 5.8b ("pet đi trên mặt nước"): đích đi dạo / điểm hút rơi vào nước (hoặc sát mép 0,4 m) mà không phải chặng bơi thì đẩy ra bờ theo tia từ tâm hồ.
+  // 5.8b ("pet đi trên mặt nước"): đích đi dạo / điểm hút rơi vào nước (hoặc sát mép 0,4 m) mà không phải chặng bơi thì đẩy ra bờ theo tia từ tâm hồ.
   const wetAt = (x, z, pad = 0.05) => G.ponds.find((P) => G.inPond(P, x, z, pad) && !(P.bridge && Math.abs(x - P.x) < P.bridge)) || null;
   function toShore(x, z) {
     const P = wetAt(x, z); if (!P) return [x, z];
@@ -591,14 +591,14 @@ export function createGarden(host) {
   const holdHome = (p) => p.d.angry || p.d.board || p.holdUntil > performance.now(); // phân nằm ngoài sân (6.6) nên không giữ pet ở chuồng khi còn phân
   const GAIT = { cat: [1, 0.012], dog: [1, 0.018], goose: [1, 0.03], pig: [1, 0.02], snake: [0, 0] }; // [có nhún, độ nhún (m)] cho pet xa
   const STRIDE = {}; // kiểu → độ dài chu kỳ bước (strideOf)
- // Máy yếu (≤ 4 nhân hoặc ≤ 4 GB): chỉ 8 pet gần camera nhất đi dạo, còn lại đứng ở chuồng; tắt cảnh chơi (d5).
+  // Máy yếu (≤ 4 nhân hoặc ≤ 4 GB): chỉ 8 pet gần camera nhất đi dạo, còn lại đứng ở chuồng; tắt cảnh chơi (d5).
   const WEAK = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4, MOVERS = WEAK ? 8 : 99, MAX_SCENES = WEAK ? 0 : 3;
- // ✨ Aura pet thường (src/pet/aura.js mountGarden, chunk lười): ≤ 5 lệnh vẽ cả vườn; bậc / màu theo look.wear.aura / auraC (/garden, người khác thấy ở lần tải kế).
+  // ✨ Aura pet thường (src/pet/aura.js mountGarden, chunk lười): ≤ 5 lệnh vẽ cả vườn; bậc / màu theo look.wear.aura / auraC (/garden, người khác thấy ở lần tải kế).
   let aura = null;
   import('./aura.js').then((m) => { aura = m.mountGarden({ root, cap: PLOTS, weak: WEAK, camera, pets, inside, on: simActive, focus: () => modal && companion?.petId }); }).catch(() => {}); // inside / simActive khai sau nhưng đã có khi chunk về
   const scenes = []; // cảnh chơi đang diễn ra: { members[], t0, dur, type, cx, cz, ang, r, w }
   let sceneAt = 0, herdWin = -1, herdAt = 0, herdDone = true;
- // Cảnh theo cặp loài (d5). mode: orbit (đuổi bắt vòng tròn), around (a quanh b đứng yên rồi cả hai đuổi nhau), flee (a lao tới, b lùi rồi đổi chỗ), face (đứng nhìn nhau), heart (hai rắn quấn nhau).
+  // Cảnh theo cặp loài (d5). mode: orbit (đuổi bắt vòng tròn), around (a quanh b đứng yên rồi cả hai đuổi nhau), flee (a lao tới, b lùi rồi đổi chỗ), face (đứng nhìn nhau), heart (hai rắn quấn nhau).
   function sceneFor(sa, sb) {
     const has = (x) => sa === x || sb === x, same = sa === sb, pair = (x, y) => (sa === x && sb === y) || (sa === y && sb === x);
     if (same && sa === 'snake') return { mode: 'heart', r: 0.28, w: 1.3, emote: '💕' };
@@ -770,13 +770,13 @@ export function createGarden(host) {
   // Hiển thị lạc quan ngay, gửi ý định vào hàng đợi store (gom 30 s); số thật do Worker tính và ghi đè khi flush xong (onActed).
   const lastNotice = new Set();
   const poopTs = (d) => (Array.isArray(d.poopT) && d.poopT.length === d.poop ? d.poopT : Array.from({ length: d.poop }, (_, k) => Math.round((d.upd || nowT()) - (d.poop - k) * 3_600_000)));
- // Dấu 👥N lơ lửng + hào quang đất cho mỗi đống: sprite tròn cam (👥2) / đỏ (👥3) viền trắng, số "2" / "3" trắng đậm, cố định ~34 px trên màn (camera trực giao: cỡ theo zoom)
- // trên đỉnh cục già nhất + 0,3 m, nhấp 1,0↔1,12 / 1,2 s, hiện khi zoom ≥ 0,42; mình đứng ≤ TEAM_R (1,8 m) quanh cục nào của đám thì tự mở nhãn DOM của pile.js (không cần bấm) và chỉ ẩn dấu khi nhãn đó đang mở. Vòng đất r 0,7 / 0,9 m additive 0,35 nhấp 2 s.
- // (30/10): huy hiệu viên thuốc "💩 👥N" (thêm ⏳ khi đống sắp tự tiêu), viền vàng #facc15, nền rgba(20,16,12.82), cao ~32 px trên màn; vòng đất chỉ 2 màu: vàng (chỗ đứng) / xanh #4ade80 (mình đang trong vòng)
+  // Dấu 👥N lơ lửng + hào quang đất cho mỗi đống: sprite tròn cam (👥2) / đỏ (👥3) viền trắng, số "2" / "3" trắng đậm, cố định ~34 px trên màn (camera trực giao: cỡ theo zoom)
+  // trên đỉnh cục già nhất + 0,3 m, nhấp 1,0↔1,12 / 1,2 s, hiện khi zoom ≥ 0,42; mình đứng ≤ TEAM_R (1,8 m) quanh cục nào của đám thì tự mở nhãn DOM của pile.js (không cần bấm) và chỉ ẩn dấu khi nhãn đó đang mở. Vòng đất r 0,7 / 0,9 m additive 0,35 nhấp 2 s.
+  // (30/10): huy hiệu viên thuốc "💩 👥N" (thêm ⏳ khi đống sắp tự tiêu), viền vàng #facc15, nền rgba(20,16,12.82), cao ~32 px trên màn; vòng đất chỉ 2 màu: vàng (chỗ đứng) / xanh #4ade80 (mình đang trong vòng)
   const RING_Y = '#facc15', RING_G = '#4ade80', TIER_C = { 2: '#fde68a', 3: '#eab308' }, badgeTex = {}, badges = []; // thiết kế 11c: 👥2 viền vàng nhạt, 👥3 vàng đậm
   // Cục 1 người (< 3 giờ): huy hiệu "🧹" cùng kiểu viên thuốc, viền xám #94a3b8 (một huy hiệu cho mỗi chùm trong 1,2 m, tối đa SOLO_MAX); không vòng đất
   const SOLO_MAX = 40, SOLO_GRAY = '#94a3b8';
- // "đứng gần nhau một chút quanh đống là bấm Space, không cần click trúng": vùng đứng quanh đám = TEAM_R tính từ BẤT KỲ cục nào của đám
+  // "đứng gần nhau một chút quanh đống là bấm Space, không cần click trúng": vùng đứng quanh đám = TEAM_R tính từ BẤT KỲ cục nào của đám
   // (phải bằng PILE.ring ở pile.js; scripts/check-pile.mjs kiểm), vòng đất vẽ đúng bán kính này; cục 1 người: đứng ≤ SOLO_R là Space dọn.
   const TEAM_R = 1.8, SOLO_R = 1.5;
   const badgeMat = (n, crack, many = 1) => { const key = `${n}${crack ? 'c' : ''}x${many}`; if (!badgeTex[key]) { const txt = `${n ? `💩 👥${n}${many >= 2 ? ` ×${many}` : ''}` : '🧹'}${crack ? ' ⏳' : ''}`, font = '800 54px Inter, system-ui, sans-serif', mc = document.createElement('canvas').getContext('2d'); mc.font = font; const w = Math.ceil(mc.measureText(txt).width) + 56, c = Object.assign(document.createElement('canvas'), { width: w, height: 96 }), g = c.getContext('2d'); g.fillStyle = 'rgba(20,16,12,.82)'; g.strokeStyle = n ? TIER_C[n] || RING_Y : SOLO_GRAY; g.lineWidth = 6; g.beginPath(); g.roundRect(3, 3, w - 6, 90, 45); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, 51); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; badgeTex[key] = { tx, k: w / 96 }; } return badgeTex[key]; };
@@ -805,7 +805,7 @@ export function createGarden(host) {
   function stepBadges(t) {
     if (!badges.length) return;
     const me = host.getMe(), zoomOk = camera.zoom >= 0.42, now = performance.now(), pulse = WEAK ? 1 : 1 + 0.06 * (1 + Math.sin(t * Math.PI * 2 / 1.2)), px = 32 * (camera.top - camera.bottom) / (camera.zoom || 1) / Math.max(300, innerHeight); // camera trực giao: đổi 28 px ra đơn vị thế giới theo zoom
- // Đám gần mình nhất trong TEAM_R (khoảng cách tới cục gần nhất của đám): hai đám (👥2 / 👥3) sát nhau thì tự mở đúng đám mình đứng gần hơn (vùng 1,8 m dễ chồng)
+    // Đám gần mình nhất trong TEAM_R (khoảng cách tới cục gần nhất của đám): hai đám (👥2 / 👥3) sát nhau thì tự mở đúng đám mình đứng gần hơn (vùng 1,8 m dễ chồng)
     // Đang tự mở một đám mà mình vẫn trong vùng của nó thì giữ (không nhảy qua lại ở ranh giới hai đám); ra khỏi vùng đó mới đổi sang đám gần nhất.
     let best = null, bestD = TEAM_R, curIn = false;
     if (me) for (const b of badges) { if (!b.q || b.solo) continue; const cur = pile?.active && pile.pet === b.q.p.d.id && pile.tier === b.tier; for (const o of poops) if (o.p === b.q.p && teamNeed(o) === b.tier) { const d = Math.hypot(me.x - o.x, me.z - o.z); if (d <= TEAM_R && cur) curIn = true; if (d <= bestD) { bestD = d; best = b; } } }
@@ -814,7 +814,7 @@ export function createGarden(host) {
       if (!b.q) continue;
       if (b.solo) { const near = me && Math.hypot(me.x - b.q.x, me.z - b.q.z) <= SOLO_R; b.s.visible = zoomOk && !modal && !(near && pile?.soloOn); b.s.scale.set(px * 0.75 * (b.k || 1), px * 0.75, 1); continue; } // thẻ "🧹 Dọn" đang hiện: ẩn huy hiệu
       const close = me && poops.some((o) => o.p === b.q.p && teamNeed(o) === b.tier && Math.hypot(me.x - o.x, me.z - o.z) <= TEAM_R), mine = pile?.active && pile.pet === b.q.p.d.id && pile.tier === b.tier;
- // Đứng sát cục cần đồng đội mà chưa bấm: tự mở nhãn dọn chung tại chỗ ("cần thêm N" / nút Dọn phân thôi!), "đứng gần chả thấy dấu hiệu gì"; ≤ 1 lần / 3 s
+      // Đứng sát cục cần đồng đội mà chưa bấm: tự mở nhãn dọn chung tại chỗ ("cần thêm N" / nút Dọn phân thôi!), "đứng gần chả thấy dấu hiệu gì"; ≤ 1 lần / 3 s
       // đang tự mở (chưa vào thanh) một đám khác mà đám này gần hơn thì đổi sang đám này (join tự rời đám cũ)
       if (b === best && autoOk && !mine) { autoAt = now; const q = b.q; loadPile().then((pl) => pl && (!pl.active || (pl.idleAuto && !(pl.pet === q.p.d.id && pl.tier === b.tier))) && pl.join(q.p.d.id, q, true)); } // q = cục già nhất của đám
       b.s.visible = zoomOk && !(close && mine && pile.shown) && !modal; b.s.scale.set(px * pulse * (b.k || 1), px * pulse, 1); // thẻ HUD đang hiện cho đống này: ẩn huy hiệu
@@ -835,7 +835,7 @@ export function createGarden(host) {
       const fresh = poops.filter((q) => !seenPoop.has(qKey(q))).sort((a, b) => a.t - b.t);
       for (const q of fresh) seenPoop.add(qKey(q));
       // Chỉ diễn "rơi dần" khi mình đang đứng trong vườn và có ít cục mới (2–6). Lần tải mang về nhiều cục (vừa vào vườn sau một lúc ở ngoài, tính lười)
- // thì hiện NGAY tất cả: trước đây 1 cục / 2 s nên vào vườn sau 1 giờ có ~40 cục bị giấu hơn 1 phút, người khác tưởng không có phân.
+      // thì hiện NGAY tất cả: trước đây 1 cục / 2 s nên vào vườn sau 1 giờ có ~40 cục bị giấu hơn 1 phút, người khác tưởng không có phân.
       if (seenInit && insideNow && (fresh.length > 1 || fresh.some(isBig)) && fresh.length <= REVEAL.maxAnim) for (const q of fresh) { hiddenNew.add(qKey(q)); revealQ.push(qKey(q)); }
       if (poops.length) seenInit = true;
     }
@@ -888,7 +888,7 @@ export function createGarden(host) {
   const qKey = (q) => `${q.p.d.id}:${q.t}`;
   // ---------- Dọn phân đồng đội (cục ≥ 3 giờ cần 2 / 3 người; src/pet/pile.js nạp khi cần) ----------
   const TEAM_H2 = 3 * 3_600_000, TEAM_H3 = 8 * 3_600_000, TEAM_TINT2 = new THREE.Color(0.62, 0.55, 0.45), TEAM_TINT3 = new THREE.Color(0.42, 0.4, 0.3);
- // Cỡ cục (thiết kế đống thối: "cục 👥3 nhỏ xíu, không ai thấy"): cục GIÀ NHẤT của đống 👥2 ×2,2 (≈ 0,42 m) / 👥3 ×3,0 (≈ 0,57 m), cục khác của đống ×1,4; event ×5
+  // Cỡ cục (thiết kế đống thối: "cục 👥3 nhỏ xíu, không ai thấy"): cục GIÀ NHẤT của đống 👥2 ×2,2 (≈ 0,42 m) / 👥3 ×3,0 (≈ 0,57 m), cục khác của đống ×1,4; event ×5
   const pileOld = new Map(); // `<id pet>:<mức 2|3>` → mốc cục già nhất của đám (tính lại mỗi lần xếp cục; thiết kế 11c)
   const poopK = (q, t) => { if (isBig(q)) return MUA_BIG.scale; const n = teamNeed(q, t); if (!n) return 1; return pileOld.get(`${q.p.d.id}:${n}`) === q.t ? (n >= 3 ? 3.0 : 2.2) : 1.4; };
   const poopTop = (q) => 0.05 + 0.17 * POOP_VIS * poopK(q, nowT()) * (q.dry ? DRY.scale : 1); // đỉnh cục (m) để neo nhãn dọn chung
@@ -905,18 +905,18 @@ export function createGarden(host) {
     if (res?.cleared) {
       if (p?.d) { const left = poopTs(p.d).filter((t) => teamNeed({ t }) !== tier); p.d.poopT = left; p.d.poop = left.length; } // chỉ xoá đám vừa dọn (Worker cũng vậy)
       if (c) for (let j = 0; j < (res.need >= 3 ? 9 : 6); j++) setTimeout(() => floatText(new THREE.Vector3(c.x + ((j % 3) - 1) * 0.35, 0.15 * (j % 3), c.z), j === 0 && res.need >= 3 ? 'TUYỆT VỜI!' : '✨'), j * 70);
- // số Lao công / Công Đức hiện trên thẻ HUD "✨ Sạch bong!" của pile.js, không toast trùng
+      // số Lao công / Công Đức hiện trên thẻ HUD "✨ Sạch bong!" của pile.js, không toast trùng
       layoutCare(); renderMe(); drawBoard(); store.dirty(); refresh(true); // người góp trước (wait) cũng được cộng 🪷: lần đọc vườn kế thấy ví
     } else if (res?.wait) {
       // thẻ HUD ghi "Đã góp, chờ đồng đội xác nhận…" (pile.js)
- // "dọn rồi mà nó ko mất liền": người gửi trước nhận wait, người gửi cuối mới xoá trên Worker (bump ver) nên đọc lại vườn sau 1 s và 3 s (trước 3 s / 8 s; lần 3 s chỉ khi lần 1 s vẫn thấy cục)
+      // "dọn rồi mà nó ko mất liền": người gửi trước nhận wait, người gửi cuối mới xoá trên Worker (bump ver) nên đọc lại vườn sau 1 s và 3 s (trước 3 s / 8 s; lần 3 s chỉ khi lần 1 s vẫn thấy cục)
       // thay vì chờ nhịp 60 s; 2 lần GET / người / trận, không thêm tin relay.
       for (const ms of [1000, 3000]) setTimeout(() => { if (poops.some((q) => q.p.d.id === id && teamNeed(q))) { store.dirty(); refresh(true); } }, ms);
     }
   }
   let sw = null, swLoad = null;
   const sweeping = { has: (k) => sw?.sweeping.has(k) }; // khoá cục đang được quét (layoutCare ẩn bản gốc)
- // Nhịp ị lần 4 (thiết kế 6.3): lần tải sau có nhiều cục mới (tính lười lúc lâu không ai mở) thì hiện dần 1 cục / 2 s theo mốc giờ, rơi nhỏ 0,35 s
+  // Nhịp ị lần 4 (thiết kế 6.3): lần tải sau có nhiều cục mới (tính lười lúc lâu không ai mở) thì hiện dần 1 cục / 2 s theo mốc giờ, rơi nhỏ 0,35 s
   // lần tải đầu hiện hết ngay. Chỉ hình: cục chờ ẩn (cả vùng bấm), số liệu / dọn không đổi.
   const REVEAL = { everyMs: 1000, dropS: 0.35, fromY: 0.7, maxAnim: 6 }; // ≤ 6 cục, 1 s / cục (≤ 6 s); nhiều hơn thì hiện ngay
   const seenPoop = new Set(), hiddenNew = new Set(), revealQ = []; let seenInit = false, revealAt = 0, drops = [], shownPoop = new Map(); // shownPoop: cục đã vẽ lần trước (bụi van xả)
@@ -937,7 +937,7 @@ export function createGarden(host) {
     root, el, host, WEAK, poops: () => poops, poopGeo, poopMat: poopMesh.material, DRY, CLUSTER_N, inside, qKey, toast, floatText, layoutCare, cleanList,
   }))).catch((e) => { console.warn('Không nạp được chổi quét', e); swLoad = null; return null; }));
   const cqCancel = (say) => sw?.cancel(say);
- // Cục 1 người: mình đứng ≤ SOLO_R (1,5 m) một cục < 3 giờ → thẻ HUD gọn "🧹 Space: dọn" + nút "Dọn [Space]" (pile.js); bấm = queueClean như bấm cục (chổi quét / cleanList, điểm + luật cũ). 0 tin relay / Convex.
+  // Cục 1 người: mình đứng ≤ SOLO_R (1,5 m) một cục < 3 giờ → thẻ HUD gọn "🧹 Space: dọn" + nút "Dọn [Space]" (pile.js); bấm = queueClean như bấm cục (chổi quét / cleanList, điểm + luật cũ). 0 tin relay / Convex.
   const soloClean = (q) => { const i = poops.findIndex((o) => qKey(o) === qKey(q)); if (i >= 0) queueClean(i); };
   function stepSolo() {
     const m = host.getMe(); let best = null, bd = SOLO_R;
@@ -969,14 +969,14 @@ export function createGarden(host) {
     }
     const t = performance.now(); combo = t - combo.at < 1500 ? { n: combo.n + list.length, at: t } : { n: list.length, at: t };
     const c = list[0]; floatText(new THREE.Vector3(c.x, 0, c.z), list.length > 1 ? `✨ Sạch cả cụm! ×${list.length}` : combo.n >= 3 ? `✨ Sạch bong! ×${combo.n}` : '✨');
- // VP-6 toast "Đã dọn giùm <tên>" bỏ (thiết kế dọn chung: không quan tâm phân của ai); thưởng tích đức Worker vẫn trả sau lô 30 s
+    // VP-6 toast "Đã dọn giùm <tên>" bỏ (thiết kế dọn chung: không quan tâm phân của ai); thưởng tích đức Worker vẫn trả sau lô 30 s
     hot = []; poopTag.visible = false; poopTag.element.style.display = 'none';
     layoutCare(); renderMe(); renderChip(); drawBoard(); if (helpId && byPet.has(pets.get(helpId))) openHelp(pets.get(helpId).d); // số cục ở bảng vườn / thẻ giúp đổi ngay (lạc quan)
   }
   // 🦇 Píp ô 21 không nằm trong `pets` (bầy / chuồng 20 ô): bip.js đưa một đối tượng giống pet vườn (d, pos, home, pin, near { root, play }) qua playExt().
   const extPets = new Map(), petX = (id) => pets.get(id) || extPets.get(id), petsView = { get: petX, has: (id) => pets.has(id) || extPets.has(id), values: () => pets.values() };
   const nearOf = (id) => pets.get(id)?.near?.cat || extPets.get(id)?.near;
- // ---------- 🛁 Tắm (thiết kế 5.8): pet của mình ra hồ tắm 20 s; chó / ngỗng / heo / rắn bơi vòng 1 m, mèo đứng mép nhúng chân ----------
+  // ---------- 🛁 Tắm (thiết kế 5.8): pet của mình ra hồ tắm 20 s; chó / ngỗng / heo / rắn bơi vòng 1 m, mèo đứng mép nhúng chân ----------
   // Bấm lên mặt hồ: té nước (💦, pet lắc / rùng mình). Ở hồ ≥ 10 s thì gửi MỘT lần {t:'bath', durMs} (gom lô /act); máy chủ tự giới hạn 2 lần / ngày.
   // 💕💦 trên pet và chủ sau 10 s. Cảnh chỉ ở máy mình (như chơi tự do), không tin relay; người khác vẫn thấy chủ bơi nhờ vị trí.
   const BATH_MS = 20_000, BATH_MIN = 10_000, SPLASH = { cat: 'sneeze', dog: 'wiggle', goose: 'flap', pig: 'snort', snake: 'boing', bat: 'startle' }; // Píp: té nước thì giật mình vọt lên rồi sà lại
@@ -986,7 +986,7 @@ export function createGarden(host) {
   bathHit.userData.action = () => { const p = bath && petX(bath.id); if (!p) return; floatText(p.pos, '💦'); nearOf(bath.id)?.play?.(SPLASH[KINDX[p.kind].sp.id] || 'bounce');
   }; // VP-5: bấm mặt hồ / nút 💦 Té nước chỉ té nước, KHÔNG làm nhân vật đi hay bơi (tắm chung là chuyện của việc xuống hồ tự do)
   root.add(bathHit);
- // ---------- 🎵 Huýt sáo gọi pet, nối ----------
+  // ---------- 🎵 Huýt sáo gọi pet, nối ----------
   // Chỉ pet của mình, chỉ khi nhân vật đứng trong vườn. Pet chạy tới (tốc độ chạy loài, vòng tránh hồ, xa > 12 m thì nhảy tới), chào theo loài + 💕, rồi đi theo
   // 1,5 m sau-bên (chạy khi > 4 m, nhảy tới khi > 8 m). Dừng: ra khỏi vườn, bấm 🐾 thả, 10 phút (💤), Đồng hành (mở xong thì theo tiếp). Dỗi / giận / ủ rũ / trên bảng:
   // không đi, phản ứng rõ + toast. Hồi 6 s; ≥ 4 lần / 60 s thì "chán nghe" 30 s. Cảnh ở máy: 0 D1 / relay / Convex (máy khác không nhận tiếng huýt).
@@ -1023,7 +1023,7 @@ export function createGarden(host) {
     const p = wh && pets.get(wh.id); if (p) { p.pin = null; floatText(p.pos, why === 'sleep' ? '💤' : why === 'edge' ? '…' : '👋'); nearOf(wh.id)?.play?.(why === 'sleep' ? 'yawn' : 'tilt'); }
     wh = null; whState();
   }
- // Pet chào buổi sáng (thiết kế 3.2.2): lần đầu trong ngày (giờ VN) có dữ liệu vườn mà mình đang trong vườn, thẻ pet hiện bong bóng
+  // Pet chào buổi sáng (thiết kế 3.2.2): lần đầu trong ngày (giờ VN) có dữ liệu vườn mà mình đang trong vườn, thẻ pet hiện bong bóng
   // "<tên> nhớ bạn 💕" (+ "hôm nay chưa ăn" và nút 🍖 Cho ăn ngay nếu còn đói = đúng hành động feed sẵn có), pet chạy tới chủ (cơ chế huýt sáo, không tiếng).
   // Chỉ máy mình, khoá localStorage theo ngày; không tin / request mới.
   let greet = null;
@@ -1118,7 +1118,7 @@ export function createGarden(host) {
     const p = bath && petX(bath.id); if (p) { p.pin = null; nearOf(bath.id)?.play?.('bounce'); }
     bath = null; bathHit.visible = false; const k = actionHits.indexOf(bathHit); if (k >= 0) actionHits.splice(k, 1);
   }
- // Luật 24 giờ: pet mới nhận chưa được chăm lần nào. Nói rõ việc làm được NGAY (pet mới nhận còn no 100, nút Cho ăn mờ tới khi
+  // Luật 24 giờ: pet mới nhận chưa được chăm lần nào. Nói rõ việc làm được NGAY (pet mới nhận còn no 100, nút Cho ăn mờ tới khi
   // No < 99,5, khoảng 15 phút tính; phân có sau ~8 giờ tính) và hạn chót theo giờ đồng hồ (firstDue từ Worker; Worker cũ chỉ có số giờ).
   // act: 'feed' | 'clean' | 'wait' (đổi act thì toast lại).
   function firstTodo(p) {
@@ -1177,7 +1177,7 @@ export function createGarden(host) {
     const m = me(); if (!m) { chip.hidden = true; return; }
     const rest = myRest();
     const needy = insideNow && (data?.pets || []).some((pd) => !pd.mine && !pd.board && (pd.no < 99.5 || pd.poop >= 2)); // chip lượt giúp: chỉ khi trong vườn và có bé khác cần giúp
- // bỏ số 🪷 ví và 🔥 chuỗi khỏi chip (🪷 xem ở nút "🪷 Công Đức" cột phải, src/quest/dock.js; 🔥 vẫn ở thẻ pet). Chip chỉ còn 🤝 lượt giúp (trong vườn) / 🧹 tạm gác xẻng.
+    // bỏ số 🪷 ví và 🔥 chuỗi khỏi chip (🪷 xem ở nút "🪷 Công Đức" cột phải, src/quest/dock.js; 🔥 vẫn ở thẻ pet). Chip chỉ còn 🤝 lượt giúp (trong vườn) / 🧹 tạm gác xẻng.
     chip.hidden = !needy && !rest; chip.innerHTML = `${needy ? `<span class="help${m.left.help > 0 ? '' : ' out'}" title="Lượt giúp hôm nay · làm mới 00:00">🤝 ${m.left.help}/${HELP_OWNERS}</span>` : ''}${rest ? `<span data-rest title="Bấm để xem tượng vàng">🧹 Tạm gác xẻng · tới ${restShort(rest.until)}</span>` : ''}`; // chip dưới topbar (QA VĐ-1, thiết kế): không đè nút Toàn cảnh; 🤝 bên trái 🪷
   }
   const bar = (label, v, cls = '', text = null) => `<div>${label} <span style="float:right">${text ?? Math.round(v)}</span></div><div class="pg-bar ${v < 15 ? 'low' : ''} ${cls}"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></div>`;
@@ -1310,16 +1310,16 @@ export function createGarden(host) {
   // ---------- Ví, bảng Đợi chủ mới, hàng chờ, đổi tên, đổi pet (chặng c) ----------
   const mount = (html) => { if (sw?.cq.length) sw.cancel(true); closePanel(); panel = el('div', 'pg-card', `<button class="x" title="Đóng">×</button>${html}`); document.body.appendChild(panel); panel.addEventListener('click', (e) => { if (e.target.closest('.x')) closePanel(); }); return panel; };
   const serverNow = () => (data?.now || Date.now()) + (Date.now() - fetchedAt);
- // Bảng ít mở (ví, bảng vườn, Lao công, Pet đợi chủ, đổi tên, đổi pet): src/pet/panels.js nạp lười lần đầu mở (gọt chunk garden).
+  // Bảng ít mở (ví, bảng vườn, Lao công, Pet đợi chủ, đổi tên, đổi pet): src/pet/panels.js nạp lười lần đầu mở (gọt chunk garden).
   // Ngữ cảnh dựng lúc gọi (SP_OF, gardenNums… khai báo phía dưới); data / panel / modal là getter vì được gán lại.
   let panels = null;
   const panelCtx = () => ({ get data() { return data; }, get panel() { return panel; }, get modal() { return modal; }, mount, closePanel, store, toast, ERR, CURRENCY, PLOTS, num, esc, me, myPet, breedName, SP_OF, gardenNums, serverNow, refresh, feed, openAdopt, petPos, host });
   const lazyPanel = (k) => (...a) => (panels ||= import('./panels.js').then((m) => m.makePanels(panelCtx())).catch((e) => { panels = null; throw e; }))
     .then((p) => p[k](...a)).catch((e) => { console.warn('Không nạp được bảng vườn', e); toast(ERR.net); });
   const openWallet = lazyPanel('openWallet'), openGarden = lazyPanel('openGarden'), openBoard = lazyPanel('openBoard'), openRename = lazyPanel('openRename'), openSwap = lazyPanel('openSwap');
- // Giúp chăm pet người khác (chặng d): cho ăn giùm khi bé chưa no, tối đa 2 chủ khác nhau mỗi người mỗi ngày (Worker kiểm); dọn phân thì ai cũng bấm thẳng vào đống.
+  // Giúp chăm pet người khác (chặng d): cho ăn giùm khi bé chưa no, tối đa 2 chủ khác nhau mỗi người mỗi ngày (Worker kiểm); dọn phân thì ai cũng bấm thẳng vào đống.
   const helpedOwners = new Set(); // chủ mình đã giúp trong phiên này: giúp tiếp chính chủ đó không tốn thêm lượt
- // Cổng lượt giúp (pet-zone d7): hết lượt (left.help = 0) và chưa giúp chủ đó hôm nay thì không chơi / chải / giúp pet người khác.
+  // Cổng lượt giúp (pet-zone d7): hết lượt (left.help = 0) và chưa giúp chủ đó hôm nay thì không chơi / chải / giúp pet người khác.
   // "Đã giúp chủ đó hôm nay" lấy từ dữ liệu đã tải: pd.helped (tên người giúp hôm nay, Worker trả cho mọi pet) hoặc phiên này; không gọi thêm.
   const helpedToday = (pd) => helpedOwners.has(pd.ownerName) || (pd.helped || []).includes(me()?.name);
   const canHelp = (pd) => { const m = me(); return !m || pd.mine || m.left.help > 0 || helpedToday(pd); }; // chưa tải người chơi: không chặn (Worker vẫn kiểm)
@@ -1338,7 +1338,7 @@ export function createGarden(host) {
     if (pl) hovTag.position.copy(pl.obj.position); else hovTag.position.set(p.pos.x, 1.0, p.pos.z); };
   let hovId = null, hovPinT = 0;
   const hovRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.9, depthWrite: false })); hovRing.visible = false; root.add(hovRing); // viền sáng dưới pet đang rê (VP-3)
- // Bấm pet: của mình vào Đồng hành; của người khác mở thẻ giúp chăm (có nút 🐾 Chơi cùng), vẫn qua cổng lượt giúp. VP-3
+  // Bấm pet: của mình vào Đồng hành; của người khác mở thẻ giúp chăm (có nút 🐾 Chơi cùng), vẫn qua cổng lượt giúp. VP-3
   function clickPet(id) {
     const d = pets.get(id)?.d; if (!d) return;
     if (d.mine) return companion.enter(id);
@@ -1383,10 +1383,10 @@ export function createGarden(host) {
       closePanel(); toast(`💛 Đã cho ${d.name} ăn giùm · ${lft > 0 ? `còn ${lft}/${HELP_OWNERS} lượt` : 'hết lượt hôm nay, cảm ơn bạn!'}`); renderChip();
     });
   }
- // ---------- Bảng vườn: mặt bảng 3D (hướng dẫn khu từ 06/11) + thẻ 2 tab Vườn hôm nay / Pet đợi chủ (Lao công ở cửa sổ 🏆) ----------
+  // ---------- Bảng vườn: mặt bảng 3D (hướng dẫn khu từ 06/11) + thẻ 2 tab Vườn hôm nay / Pet đợi chủ (Lao công ở cửa sổ 🏆) ----------
   const gardenNums = () => { const ps = data?.pets || []; return { free: Math.max(0, PLOTS - ps.length), waiting: ps.filter((x) => x.board).length, poop: ps.reduce((a, x) => a + (x.poop || 0), 0), cared: data?.caredToday ?? 0 }; };
   let bvKey = '';
- // Mặt bảng (06/11, chủ sản phẩm "bảng dựng sẵn thì kiểu bảng hướng dẫn zone đó có gì"): "🐾 VƯỜN PET có gì" + số "Pet đợi chủ" thật; bảng Lao công dời vào cửa sổ 🏆 Xếp hạng.
+  // Mặt bảng (06/11, chủ sản phẩm "bảng dựng sẵn thì kiểu bảng hướng dẫn zone đó có gì"): "🐾 VƯỜN PET có gì" + số "Pet đợi chủ" thật; bảng Lao công dời vào cửa sổ 🏆 Xếp hạng.
   // Chỉ vẽ lại khi số Pet đợi chủ đổi (hoặc lần tải vườn đầu).
   const GUIDE = [['🐾', 'Nhận nuôi pet, cho ăn, chải lông, chơi cùng'], ['🧹', 'Dọn phân nhận 🪷 Công Đức'], ['🍳', 'Ẩm thực: nấu món cho pet'], ['⛩', 'Cổng góc vườn lên Thiên Cảnh Đài']];
   function drawBoard() {
@@ -1414,7 +1414,7 @@ export function createGarden(host) {
     } catch { /* chế độ riêng tư */ }
   }
   const SP_OF = (pd) => KIND[KIND_OF_BREED[pd.breed]]?.sp;
- // ---------- 🏆 Tượng vàng ×7 + "tạm gác xẻng" (chunk statue.js nạp lười khi /garden có statues) ----------
+  // ---------- 🏆 Tượng vàng ×7 + "tạm gác xẻng" (chunk statue.js nạp lười khi /garden có statues) ----------
   // Dữ liệu đi kèm /garden (Worker pet, 0 request mới): statues = [{ name, at, last?, from?, days, times?, avatar?, until? }] theo thứ tự xây;
   // ban = { name?, until, day? } của chính mình khi đang tạm gác; restPaid = { day, amount } khi Worker vừa cộng +200 🪷 hôm nay (dòng sổ riêng).
   // Luật (chặn dọn, +200 🪷 / ngày, hạn 21:00 thứ Năm) do Worker giữ; máy chỉ hiển thị + không cho bấm dọn.
@@ -1454,7 +1454,7 @@ export function createGarden(host) {
     const r = myRest(); if (restWas && !r) { toast('🧹 Cầm xẻng lại được rồi · dọn phân như thường'); renderChip(); }
     restWas = r;
   }
- // Chỗ trống cho tượng: không đè sân ô pet (2,2 m) / chuồng, hồ, bục nhận nuôi
+  // Chỗ trống cho tượng: không đè sân ô pet (2,2 m) / chuồng, hồ, bục nhận nuôi
   function statueFree(x, z) {
     const R = 1.0 + 0.2;
     for (let n = 1; n <= PLOTS; n++) { const q = plotSpot(n); if (Math.abs(x - q.x) < 1.1 + R && Math.abs(z - q.z) < 1.1 + R) return false; }
@@ -1527,10 +1527,10 @@ export function createGarden(host) {
   if (location.search.includes('petdebug')) globalThis.__pg = { buildSchedule, companion, update, loadSweep, pose: (k, ms) => host.actPose?.(k, ms), cq: () => sw?.state(), scenes, startHerd, nowT, WEAK, pets, plots, herds, pool, root, store, camera, controls: host.controls, G, data: () => data, THREE, poops: () => poops, me: () => host.getMe?.(), pile: () => pile }; // chỉ để kiểm thử tay (?petdebug)
   refresh(true);
   const playExt = (ad) => { extPets.set(ad.d.id, ad); return companion.enter(ad.d.id); }; // 🦇 Píp: mở màn Đồng hành (bip.js)
- // 💡 Aha trợ lý: cục phân đang có (Aha bay tới quét khi người mượn đứng gần) + bấm thay lệnh dọn cục 1 người (đúng luồng Space / bấm cục, cú tính cho mình).
+  // 💡 Aha trợ lý: cục phân đang có (Aha bay tới quét khi người mượn đứng gần) + bấm thay lệnh dọn cục 1 người (đúng luồng Space / bấm cục, cú tính cho mình).
   const ahaPoops = () => poops.filter((q) => !sweeping.has(qKey(q)) && !hiddenNew.has(qKey(q))).map((q) => ({ x: q.x, z: q.z, solo: !teamNeed(q) }));
   function ahaClean(x, z) { const m = host.getMe(), q = poops.find((o) => Math.hypot(o.x - x, o.z - z) < 0.05); if (!q || teamNeed(q) || modal || myRest() || host.inGame?.() || !m || Math.hypot(m.x - q.x, m.z - q.z) > SOLO_R || sweeping.has(qKey(q))) return false; soloClean(q); return true; }
- // Nông Trại đẩy số dư ví Công Đức mới (sau mua / bán / tải /farm/me) sang chip 🪷 góc trên phải, để chip khớp ngay (QA). Chỉ đổi số hiển thị; lần nạp /garden sau vẫn lấy số máy chủ.
+  // Nông Trại đẩy số dư ví Công Đức mới (sau mua / bán / tải /farm/me) sang chip 🪷 góc trên phải, để chip khớp ngay (QA). Chỉ đổi số hiển thị; lần nạp /garden sau vẫn lấy số máy chủ.
   const setBalance = (n) => { const m = me(); if (!m || !Number.isFinite(n) || m.balance === n) return; m.balance = n; renderChip(); };
   return { update, open, inside, store, playExt, setBalance, ahaPoops, ahaClean, hasPet: () => !!myPet(), get data() { return data; }, get modal() { return modal; } }; // modal: màn Đồng hành đang mở (main.js bỏ qua bấm chuột / đi lại)
 }

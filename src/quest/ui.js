@@ -58,11 +58,11 @@ export function mountQuest({ session, store, mount = document.body, onBalance = 
     return w.list.map((r) => { const q = BY_ID.get(r.id), done = r.src === 'C' ? !!cd?.has(r.id) : !!r.done; return { ...r, q, done, have: r.src === 'C' ? (done ? 1 : 0) : r.have ?? 0 }; });
   }
   const nDone = () => rows().filter((r) => r.done).length;
- // Nhận bù hôm qua tới 12:00 VN (cách C): Worker trả w.prev khi còn hạn; đủ việc W hôm qua thì mới hỏi Convex phần C hôm qua.
+  // Nhận bù hôm qua tới 12:00 VN (cách C): Worker trả w.prev khi còn hạn; đủ việc W hôm qua thì mới hỏi Convex phần C hôm qua.
   const prevW = () => !!w?.prev && !w.prev.claimed && w.prev.list.every((r) => r.src !== 'W' || r.done);
   const prevReady = () => prevW() && c?.prev?.day === w.prev.day && w.prev.list.every((r) => r.src !== 'C' || c.prev.done.includes(r.id)) && Date.now() < w.prev.until;
 
- // 📣 thông báo một lần (src/quest/notice.js) đi kèm /quest: ?nseen=<id đã xem> để Worker khỏi đọc thêm.
+  // 📣 thông báo một lần (src/quest/notice.js) đi kèm /quest: ?nseen=<id đã xem> để Worker khỏi đọc thêm.
   async function loadW() {
     try {
       const { seenId, showNotice } = await import('./notice.js'), seen = seenId();
@@ -96,7 +96,7 @@ export function mountQuest({ session, store, mount = document.body, onBalance = 
     chip.hidden = !w || (!w.eligible && !w.claimed);
     if (!w) return;
     const n = nDone();
- // Nhãn nhỏ trên nút chỉ hiển thị n/7 (✓ khi đã nhận hôm nay); bấm là mở bảng, nút Nhận nằm trong bảng.
+    // Nhãn nhỏ trên nút chỉ hiển thị n/7 (✓ khi đã nhận hôm nay); bấm là mở bảng, nút Nhận nằm trong bảng.
     badge.textContent = w.claimed ? '✓' : `${n}/${COUNT}`; badge.classList.toggle('ok', !!w.claimed || n >= COUNT); chip.classList.toggle('on', !!panel);
     if (panel) renderPanel();
   }
@@ -176,7 +176,7 @@ export function mountQuest({ session, store, mount = document.body, onBalance = 
     toggle();
   });
 
- // Nhịp: W mỗi 10 phút khi tab hiện; qua 00:00 (giờ VN) thì đọc lại bộ mới. Không có nhắc / thông báo nhận thưởng.
+  // Nhịp: W mỗi 10 phút khi tab hiện; qua 00:00 (giờ VN) thì đọc lại bộ mới. Không có nhắc / thông báo nhận thưởng.
   const schedule = () => { clearTimeout(wTimer); wTimer = setTimeout(tick, W_EVERY); };
   async function tick() { if (!document.hidden) await refresh(); schedule(); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && w && w.day !== today()) refresh({ withC: true }); });

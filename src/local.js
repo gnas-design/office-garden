@@ -38,7 +38,7 @@ export function createLocalSession(members) {
   const subs = new Map(); // tên hàm -> các callback đang theo dõi
   const mates = q.has('mates'), profiles = () => members.map((m) => ({ name: m.name, avatar: readAvatar(m.name) })); // ?mates=1: mọi người trong team để relay giả đặt vị trí tab khác
   const messages = []; // chat:recent tại chỗ (tin của chính mình)
- // ?resume=1 (QA màn tải): nhớ chỗ đứng của mình (people:move) trong localStorage, lần mở sau trả lại qua people:positions
+  // ?resume=1 (QA màn tải): nhớ chỗ đứng của mình (people:move) trong localStorage, lần mở sau trả lại qua people:positions
   // như Convex, để thử "vào lại tại Thiên Cảnh Đài / Vườn Pet". Không cờ thì như cũ.
   const resume = q.has('resume'), POS_KEY = 'office-garden-local-pos:' + def.name;
   const myPos = () => { try { const p = JSON.parse(localStorage.getItem(POS_KEY) || 'null'); return p ? [{ name: def.name, ...p }] : []; } catch { return []; } };
@@ -79,7 +79,7 @@ export function createLocalSession(members) {
     },
     async action() { throw new Error(LOCAL_ONLY_MSG); },
   };
- // ?mates=1: relay giả dùng chung (vị trí + dọn phân chung) để thử nhiều người bằng nhiều tab ?as=<tên> (dọn chung "đứng quanh + Space"). Chỉ bản local.
+  // ?mates=1: relay giả dùng chung (vị trí + dọn phân chung) để thử nhiều người bằng nhiều tab ?as=<tên> (dọn chung "đứng quanh + Space"). Chỉ bản local.
   return { client, token: 'local', me, relay: mates ? createLocalMatesRelay(me.name) : null, local: true };
 }
 
@@ -89,15 +89,15 @@ export function createLocalSession(members) {
 export function createLocalMatesRelay(name) {
   const bc = new BroadcastChannel('office-garden-mates'), people = new Map(), L = { status: new Set(), people: new Set(), message: new Set(), budget: new Set() };
   const emit = (k, ...a) => { for (const fn of L[k]) { try { fn(...a); } catch (err) { console.warn('local mates relay', err); } } };
- // Giống relay thật: tin pos của tab khác CÙNG TÊN cũng tới mình; tab đóng mà tên đó còn tab khác thì mọi kết nối nhận lại vị trí
+  // Giống relay thật: tin pos của tab khác CÙNG TÊN cũng tới mình; tab đóng mà tên đó còn tab khác thì mọi kết nối nhận lại vị trí
   // mới nhất của các tab còn lại (kể cả chính mình), hết tab thì 'leave'. tid phân biệt tab; hello chỉ trả cho tên khác (ready không kèm tên mình).
   const tid = Math.random().toString(36).slice(2), tabs = new Map(); // `${tên}|${tid}` -> { name, p, at }
   let last = null, lastAt = 0, coCh = null; const coStats = (globalThis.__coStats = { sent: {}, n: 0 });
- // Lô tô local (mô phỏng gần đúng giữa các tab): ltOn = đang ở bàn, ltHost = tên cái mình biết; hỏi cái khi vào bàn, không ai trả lời 400 ms thì chưa có cái
- // ?posv=1: giả tính năng 'posv' của relay thật (tin pos theo sự kiện) để đo số tin vị trí như prod; __posStats.walk ≈ by.walk của relay (QA đi theo, 5.7)
+  // Lô tô local (mô phỏng gần đúng giữa các tab): ltOn = đang ở bàn, ltHost = tên cái mình biết; hỏi cái khi vào bàn, không ai trả lời 400 ms thì chưa có cái
+  // ?posv=1: giả tính năng 'posv' của relay thật (tin pos theo sự kiện) để đo số tin vị trí như prod; __posStats.walk ≈ by.walk của relay (QA đi theo, 5.7)
   const posv = new URLSearchParams(location.search).has('posv'), posStats = (globalThis.__posStats = { walk: 0, log: [] });
   let ltOn = false, ltHost = null, ltAskT = null; const ltStats = (globalThis.__ltStats = { sent: {}, n: 0 });
- // ⛄ Ném tuyết (mô phỏng): watch 'sn:vp' + tin sn chuyển cho tab đang watch; đếm ở window.__snStats. ?snbudget=0.65 giả mức hạn mức relay (van 60 / 70 %).
+  // ⛄ Ném tuyết (mô phỏng): watch 'sn:vp' + tin sn chuyển cho tab đang watch; đếm ở window.__snStats. ?snbudget=0.65 giả mức hạn mức relay (van 60 / 70 %).
   let snOn = false; const snStats = (globalThis.__snStats = { sent: {}, n: 0 }), fakeBudget = Number(new URLSearchParams(location.search).get('snbudget')) || 0;
   // Bước 2: mỗi tab tự đếm cú trúng như relay (hitTally, người bị phải đang watch: tin 'snw'); cú thứ 3 do chính tab này ném ⇒ xin vé dev ở server local
   // (GET /__snowdev, chỉ khi chạy server với SNOW_DEV_SECRET = SNOW_SECRET của Worker dev) rồi phát {t:'sn', k:'fz'} như relay thật.

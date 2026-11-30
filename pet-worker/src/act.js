@@ -22,10 +22,10 @@ export function applyActs(ctx) {
   const coins = new Map(), gifts = [], flags = [], results = [];
   const cleanCoins = { own: 0, help: 0 }; // Công Đức dọn lẻ (ledger 'clean_own' / 'clean_help', index.js ghi cùng batch)
   let reclaimed = false, cleaned = 0, pileShares = null, pileCoins = null, pileRef = null; // pileShares: { email: điểm Lao công } khi trận dọn chung xong (index.js ghi clean_stats từng người) // cleaned: số đống người này dọn trong lô (bảng Lao công)
- // Chủ cũ chăm pet đang trên bảng: được làm nhưng KHÔNG có thưởng Công Đức / XP / streak, trừ khi đã lấy lại.
+  // Chủ cũ chăm pet đang trên bảng: được làm nhưng KHÔNG có thưởng Công Đức / XP / streak, trừ khi đã lấy lại.
   let held = mine && ctx.onBoard;
 
- // Công Đức từ pet: kẹp trần 300 / ngày của người nhận; vượt thì cờ admin.
+  // Công Đức từ pet: kẹp trần 300 / ngày của người nhận; vượt thì cờ admin.
   const coin = (row, n) => {
     if (!(n > 0) || (held && row === me)) return 0;
     const g = Math.min(n, Math.max(0, R.coinDay - row.daily.coin));
@@ -34,7 +34,7 @@ export function applyActs(ctx) {
     coins.set(row.email, (coins.get(row.email) || 0) + g);
     return g;
   };
- // XP chăm sóc vào pet của người làm (pet đích nếu là pet mình, không thì pet của chính họ), trần 120 / ngày.
+  // XP chăm sóc vào pet của người làm (pet đích nếu là pet mình, không thì pet của chính họ), trần 120 / ngày.
   const xp = (n) => {
     const p = mine ? target : own;
     if (!p || !(n > 0) || (held && mine)) return 0;
@@ -43,10 +43,10 @@ export function applyActs(ctx) {
     for (const lv of addXp(p, g)) gifts.push({ email: me.email, petId: p.id, level: lv, amount: levelGift(p.id, lv) });
     return g;
   };
- // Công Đức dọn lẻ: +1 🪷 mỗi `per` cục, phần dư cộng dồn trong ngày VN ở me.daily[key] = [cục dư, 🪷 đã nhận hôm nay].
- // không trần ngày, không tính / không kẹp trong trần 300, không đụng me.daily.coin. Không vào res.coins (ledger 'pet')
+  // Công Đức dọn lẻ: +1 🪷 mỗi `per` cục, phần dư cộng dồn trong ngày VN ở me.daily[key] = [cục dư, 🪷 đã nhận hôm nay].
+  // không trần ngày, không tính / không kẹp trong trần 300, không đụng me.daily.coin. Không vào res.coins (ledger 'pet')
   // index.js ghi một dòng ledger riêng mỗi kind khi > 0.
- // trần R.poopDay (150) / người / ngày từ hốt phân; ctx.poopToday = tổng sổ clean_own + clean_help + pile hôm nay của người này (index.js đọc
+  // trần R.poopDay (150) / người / ngày từ hốt phân; ctx.poopToday = tổng sổ clean_own + clean_help + pile hôm nay của người này (index.js đọc
   // trước khi gọi khi lô có 'clean'). Phần vượt trần bỏ (cục vẫn tính bộ đếm dư như thường).
   const poopLeft = () => Math.max(0, R.poopDay - (ctx.poopToday || 0) - cleanCoins.own - cleanCoins.help);
   const cleanCoin = (key, kind, cfg, removed) => {
@@ -65,7 +65,7 @@ export function applyActs(ctx) {
     const l = Array.isArray(me.daily.careO) ? me.daily.careO : (me.daily.careO = []);
     if (!l.includes(target.id) && l.length < 10) l.push(target.id);
   };
- // Một lượt giúp chăm (cho ăn giùm / dọn giùm): tối đa 2 chủ / ngày; thưởng lượt đầu với mỗi chủ, cặp ≤ 2 lần / tuần.
+  // Một lượt giúp chăm (cho ăn giùm / dọn giùm): tối đa 2 chủ / ngày; thưởng lượt đầu với mỗi chủ, cặp ≤ 2 lần / tuần.
   const help = () => {
     const o = target.owner;
     if (self) return { ok: false };
@@ -84,7 +84,7 @@ export function applyActs(ctx) {
     me.help_week[target.owner] = (me.help_week[target.owner] || 0) + 1;
   };
 
- // Giới hạn 20 hành động / phút và mốc thời gian từng hành động: tᵢ = now − (dt_cuối − dtᵢ)
+  // Giới hạn 20 hành động / phút và mốc thời gian từng hành động: tᵢ = now − (dt_cuối − dtᵢ)
   // không nén được nhiều thời gian hơn thời gian thật kể từ flush trước.
   const minute = Math.floor(now / 60_000);
   if (!Array.isArray(me.daily.rl) || me.daily.rl[0] !== minute) me.daily.rl = [minute, 0];
@@ -111,8 +111,8 @@ export function applyActs(ctx) {
       }
       target.daily.fed = 1; care(t); r.ok = true;
     } else if (a.t === 'clean') {
- // ai cũng dọn được từng đống của mọi pet, kể cả 1 đống, không tốn lượt giúp chăm (chỉ còn cho ăn giùm)
- // trừ tồn theo số đống thật (n không vượt số đang có). Dọn vẫn là "có người chăm".
+      // ai cũng dọn được từng đống của mọi pet, kể cả 1 đống, không tốn lượt giúp chăm (chỉ còn cho ăn giùm)
+      // trừ tồn theo số đống thật (n không vượt số đang có). Dọn vẫn là "có người chăm".
       // ts: mốc giờ các cục người này bấm (ị khắp sân, mỗi máy thấy cùng chỗ); không có ts (máy cũ) thì dọn n cục cũ nhất.
       const n0 = target.poop, ts = Array.isArray(a.ts) ? a.ts.slice(0, 20).filter(Number.isInteger) : null, n = ts ? ts.length : int(a.n, 1, 99);
       if (n0 === 0) { r.why = 'clean'; continue; }
@@ -135,7 +135,7 @@ export function applyActs(ctx) {
       }
       target.daily.other = 1; care(t); r.ok = true;
     } else if (a.t === 'pile') {
- // Dọn chung: một người một lượt { taps, ms } (relay đã cho cả nhóm thấy thanh). thiết kế 11c ("hiển thị 2 mà cần 3?"): mỗi pet 2 ĐÁM THEO MỨC
+      // Dọn chung: một người một lượt { taps, ms } (relay đã cho cả nhóm thấy thanh). thiết kế 11c ("hiển thị 2 mà cần 3?"): mỗi pet 2 ĐÁM THEO MỨC
       // đám 👥2 = mọi cục 3–8 giờ, đám 👥3 = mọi cục > 8 giờ; mức = needOf(tuổi cục `pile`), need = mức, chỉ xoá cục của đám đó. Gom trong target.daily.piles.g2 / g3.
       const taps = int(a.taps, 1, 1000), ms = int(a.ms, 0, PILE.maxMs), pile = Number.isInteger(a.pile) ? a.pile : null;
       if (!taps || ms === null || pile === null) { r.why = 'bad'; continue; }
@@ -149,7 +149,7 @@ export function applyActs(ctx) {
       const g = pl[gk];
       for (const [e, v] of Object.entries(g.who)) if (now - v.at > PILE.winMs) delete g.who[e]; // bỏ mục quá 30 s trước khi đếm
       g.who[me.email] = { k, at: now }; // email từ token; mỗi email 1 mục, khai lại thì ghi đè (không cộng dồn)
- // 💡 Aha +1 người ảo: chỉ cờ aha:1 trong lượt của CHÍNH người mượn (email từ token), còn cửa sổ 5 phút; tối đa +1 / đám; mất khi người mượn hết mục (> 30 s)
+      // 💡 Aha +1 người ảo: chỉ cờ aha:1 trong lượt của CHÍNH người mượn (email từ token), còn cửa sổ 5 phút; tối đa +1 / đám; mất khi người mượn hết mục (> 30 s)
       if (a.aha === 1 && ahaOk(me.daily, now, a.ahaMs)) g.aha = { by: me.email, at: now };
       if (g.aha && (!g.who[g.aha.by] || now - g.aha.at > PILE.winMs)) delete g.aha;
       const who = Object.fromEntries(Object.entries(g.who).map(([e, v]) => [e, v.k])), n = Object.keys(who).length + (g.aha ? 1 : 0), sum = Object.values(who).reduce((x, y) => x + y, 0); // who chỉ người thật: điểm / Công Đức không chia cho Aha
@@ -202,7 +202,7 @@ export function applyActs(ctx) {
       }
       target.daily.other = 1; care(t); r.ok = true;
     } else if (a.t === 'bath') {
- // 🛁 Tắm (bảo mật xem trước): KHÔNG là chăm (không care, không vào streak, không đụng prevT); chỉ chủ; máy chủ tự giới hạn 2 lần / pet / ngày.
+      // 🛁 Tắm (bảo mật xem trước): KHÔNG là chăm (không care, không vào streak, không đụng prevT); chỉ chủ; máy chủ tự giới hạn 2 lần / pet / ngày.
       const B = R.bath, P = R.play, dur = int(a.durMs ?? 0, 0, 600_000);
       if (dur === null || dur < B.minMs) { r.why = 'short'; continue; }
       if (!mine || ctx.onBoard || target.abandoned) { r.why = 'bath'; continue; }
@@ -213,7 +213,7 @@ export function applyActs(ctx) {
       r.ok = true; r.sach = Math.round((target.sach - s0) * 10) / 10; r.vui = vAdd; r.left = B.perDay - d.bath;
       continue;
     } else if (a.t === 'drink' || a.t === 'graze') {
- // 🥛 Nước / 🌿 Cỏ: KHÔNG là chăm (không care, streak, prevT, không thưởng); chỉ đặt mốc ở pets.daily (cột JSON sẵn có).
+      // 🥛 Nước / 🌿 Cỏ: KHÔNG là chăm (không care, streak, prevT, không thưởng); chỉ đặt mốc ở pets.daily (cột JSON sẵn có).
       // Nước: mọi pet trong vườn; cỏ: chỉ pet của mình (như giao diện). Thanh còn ≥ 60 thì từ chối 'full', không ghi.
       const C = R[a.t], d = target.daily;
       if (ctx.onBoard || target.abandoned) { r.why = 'board'; continue; }
@@ -222,7 +222,7 @@ export function applyActs(ctx) {
       d[C.key] = t; r.ok = true; r.at = t; careO(); // cho uống nước pet người khác cũng tính #18 (người chơi coi là "cho ăn")
       continue;
     } else if (a.t === 'play') {
- // Chơi tự do. KHÔNG là chăm: không gọi care, không đổi care_at / care_day / daily.fed / daily.other /
+      // Chơi tự do. KHÔNG là chăm: không gọi care, không đổi care_at / care_day / daily.fed / daily.other /
       // streak / than / sulk_until / status; không đụng prevT (kiểm thời gian của stroke). Bỏ qua mọi số "Thoải mái" máy khách gửi.
       const P = R.play, taps = int(a.taps ?? 0, 0, 10_000), snacks = int(a.snacks ?? 0, 0, P.snack);
       if (taps === null || snacks === null || (!taps && !snacks)) { r.why = 'bad'; continue; }
@@ -248,7 +248,7 @@ export function applyActs(ctx) {
   }
   me.daily.flushAt = now;
 
- // Streak của chủ pet đích: đủ "cho ăn" + "việc khác" hôm nay (chủ hoặc người giúp; vuốt của người khác không tính).
+  // Streak của chủ pet đích: đủ "cho ăn" + "việc khác" hôm nay (chủ hoặc người giúp; vuốt của người khác không tính).
   let streak = null;
   if (cared && !held && !target.abandoned && target.daily.fed && target.daily.other) {
     streak = evalStreak(owner, now, hol);

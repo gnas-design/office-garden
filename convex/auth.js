@@ -4,7 +4,7 @@
 import { query, mutation, internalQuery, internalMutation } from './_generated/server';
 import { internal } from './_generated/api';
 import { v, ConvexError } from 'convex/values';
-import { teamMember, teamMemberByName, normEmail, isAdmin, signupKind, foldName, DEPTS, SIGNUP_DEPTS, SIGNUP_APPROVAL, canUse, mailEnabled } from './lib/team.js';
+import { teamMember, teamMemberByName, normEmail, knownDomain, isAdmin, signupKind, foldName, DEPTS, SIGNUP_DEPTS, SIGNUP_APPROVAL, canUse, mailEnabled } from './lib/team.js';
 
 const SESSION_DAYS = 30;
 // Đặt lại bởi admin: cửa sổ tạo mật khẩu mới và thời gian một yêu cầu còn hiệu lực.
@@ -81,26 +81,21 @@ async function userOf(ctx, session) {
   return user;
 }
 
-// Bước 1 của màn hình đăng nhập: email có được vào không. Người trong team.config.json: thêm tên, đã tạo mật khẩu chưa, đang được
-// admin đặt lại không… (danh sách team vốn là nội bộ). Email chỉ khớp đuôi tên miền (selfDomain): KHÔNG cho biết có tài khoản hay
-// chưa, cũng không trả tên nhân vật — client gộp một bước "mật khẩu / gửi link kích hoạt / quên mật khẩu".
-// emailLinks: Convex đã đặt SMTP, tạo / đặt lại mật khẩu đi qua link email.
+// Bước 1 của màn hình đăng nhập: chỉ trả cờ CHUNG, giống hệt nhau cho mọi email (P1 dò danh sách nhân viên): không tên
+// không "đã có mật khẩu", không "đang được đặt lại", không "đang chờ duyệt", không phân biệt người trong team / email đúng đuôi / email
+// lạ. Không đọc DB. allowed: chỉ kiểm hình thức email (có @ và tên miền). selfDomain: true giữ cho client cũ (trước 29/11) đi thẳng
+// vào bước mật khẩu thay vì bước tạo mật khẩu. email: tuỳ chọn (gọi không có email thì Convex cache một kết quả cho mọi người).
+// inviteRequired: tạo mật khẩu cần mã mời; emailLinks: Convex đã đặt SMTP, tạo / đặt lại mật khẩu đi qua link email.
+export const EMAIL_SHAPE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]+$/;
+export const emailShape = (email) => typeof email === 'string' && email.length <= 254 && EMAIL_SHAPE.test(normEmail(email));
 export const status = query({
-  args: { email: v.string() },
-  handler: async (ctx, { email }) => {
-    const kind = signupKind(email);
-    if (!kind) return { allowed: false };
-    const base = { allowed: true, inviteRequired: !!process.env.INVITE_CODE, emailLinks: mailEnabled() };
-    if (!kind.member) return { ...base, selfDomain: true };
-    const user = await ctx.db.query('users').withIndex('by_email', (q) => q.eq('email', normEmail(email))).unique();
-    // mustReset: admin đã đặt lại -> tạo mật khẩu mới.
-    const req = user && (await ctx.db.query('resetRequests').withIndex('by_email', (q) => q.eq('email', user.email)).first());
-    const active = resetActive(user);
-    return {
-      ...base, name: kind.member.name, hasPassword: !!user && !active, mustReset: active,
-      requestPending: !!req && req.status === 'pending' && req.at + REQUEST_TTL_MS > Date.now(),
-    };
-  },
+  args: { email: v.optional(v.string()) },
+  // hasPassword / requestPending: hằng số cho client cũ (trước 29/11) — màn chờ nhờ admin của client cũ chỉ chờ (không nhảy sang
+  // bước tạo mật khẩu, không tự thử đăng nhập); không mang thông tin gì về email. Client mới không đọc.
+  handler: async (_ctx, { email }) => ({
+    allowed: email == null || emailShape(email), selfDomain: true, hasPassword: true, requestPending: true,
+    inviteRequired: !!process.env.INVITE_CODE, emailLinks: mailEnabled(),
+  }),
 });
 
 export const me = query({
@@ -150,7 +145,7 @@ export const loginState = internalQuery({
   },
 });
 
-// signIn sai mật khẩu (cả email ngoài config chưa có tài khoản, để khoá 5 lần sai không thành chỗ dò email nào có tài khoản).
+// signIn sai (mọi email đúng hình thức, có tài khoản hay không, trong team hay không: khoá 5 lần sai không thành chỗ dò email).
 export const signInFailed = internalMutation({
   args: { email: v.string() },
   handler: (ctx, { email }) => bumpLimit(ctx, `signin:${normEmail(email)}`, SIGNIN_MAX_FAILS, SIGNIN_WINDOW_MS, SIGNIN_LOCK_MS),
@@ -228,38 +223,66 @@ export const resetUser = internalMutation({
 });
 
 // ---- Nhờ admin đặt lại mật khẩu (nội bộ, không cần email) ----
-export const SELF_RESET_MSG = 'Email ngoài danh sách team đặt lại mật khẩu qua link gửi tới email: bấm "Quên mật khẩu?"';
-// Người dùng (chưa đăng nhập) gửi yêu cầu kèm MẬT KHẨU MỚI đã băm (từ authActions.requestAdminReset); chỉ email đã có tài khoản.
-// Kiểm chung cho checkResetRequest (trước khi băm) và putResetRequest (lúc ghi): ném lỗi nếu không được gửi.
-async function resetGate(ctx, e) {
-  const kind = signupKind(e);
-  if (!kind) throw new ConvexError('Email không có trong team');
-  // Người tự đăng ký đặt lại qua link email (cùng một câu cho mọi email ngoài config, không lộ có tài khoản hay không).
-  if (!kind.member) throw new ConvexError(SELF_RESET_MSG);
-  const user = await ctx.db.query('users').withIndex('by_email', (q) => q.eq('email', e)).unique();
-  if (!canUse(kind, user)) throw new ConvexError('Email không có trong team');
-  if (!user) throw new ConvexError('Email này chưa tạo mật khẩu, hãy chọn "Tạo mật khẩu" ở bước trước');
-  if (user.pendingAt) throw new ConvexError('Tài khoản đang chờ admin duyệt đăng ký');
-  const old = await ctx.db.query('resetRequests').withIndex('by_email', (q) => q.eq('email', e)).first();
-  if (old && old.status === 'pending' && Date.now() - old.at < 60_000) throw new ConvexError('Vừa gửi yêu cầu rồi, đợi admin duyệt nhé');
-  const wait = lockWait(await limitRow(ctx, `reset:${e}`));
+// Người dùng (chưa đăng nhập) gửi yêu cầu kèm MẬT KHẨU MỚI đã băm (từ authActions.requestAdminReset). Không lộ email có tài khoản hay
+// không: mọi email đúng hình thức đi qua CÙNG giới hạn (60 s giữa hai lần, 3 lần / 30 phút rồi khoá 30 phút, bảng
+// authLimits `reset:<email>`), cùng câu trả lời và cùng một vé chờ; chỉ tài khoản dùng được (có mật khẩu, còn quyền, không chờ duyệt
+// đăng ký) mới thật sự có yêu cầu hiện cho admin. Gồm cả người tự đăng ký (trước 29/11 bị đẩy sang link email, câu báo khác lộ ai là
+// người trong team.config.json).
+export const RESET_REQ_GAP_MS = 60_000;
+async function resetLimitGate(ctx, e) {
+  const row = await limitRow(ctx, `reset:${e}`), now = Date.now();
+  const wait = lockWait(row);
   if (wait) throw new ConvexError(`Gửi yêu cầu nhiều lần quá, ${lockText(wait)}`);
-  return { name: teamMember(e)?.name ?? user.name, old };
+  if (row?.last && now - row.last < RESET_REQ_GAP_MS) throw new ConvexError('Vừa gửi yêu cầu rồi, đợi 1 phút rồi gửi lại nhé');
+}
+async function resetTarget(ctx, e) {
+  const kind = signupKind(e);
+  if (!kind) return null;
+  const user = await ctx.db.query('users').withIndex('by_email', (q) => q.eq('email', e)).unique();
+  if (!user || user.pendingAt || !canUse(kind, user)) return null;
+  return { name: teamMember(e)?.name ?? user.name };
 }
 
 export const checkResetRequest = internalQuery({
   args: { email: v.string() },
-  handler: async (ctx, { email }) => { await resetGate(ctx, normEmail(email)); },
+  handler: async (ctx, { email }) => { await resetLimitGate(ctx, normEmail(email)); },
 });
 
+// ticketHash: SHA-256 của vé chờ (authActions trả vé cho client, client hỏi resetRequestState bằng vé để biết admin đã duyệt chưa).
 export const putResetRequest = internalMutation({
-  args: { email: v.string(), passwordHash: v.string(), salt: v.string() },
-  handler: async (ctx, { email, passwordHash, salt }) => {
-    const e = normEmail(email);
-    const { name, old } = await resetGate(ctx, e);
-    await bumpLimit(ctx, `reset:${e}`, RESET_REQ_MAX, RESET_REQ_WINDOW_MS, RESET_REQ_WINDOW_MS);
-    const doc = { email: e, name, at: Date.now(), status: 'pending', passwordHash, salt };
+  args: { email: v.string(), passwordHash: v.string(), salt: v.string(), ticketHash: v.string(), at: v.number() },
+  handler: async (ctx, { email, passwordHash, salt, ticketHash, at }) => {
+    const e = normEmail(email), key = `reset:${e}`;
+    await resetLimitGate(ctx, e);
+    await bumpLimit(ctx, key, RESET_REQ_MAX, RESET_REQ_WINDOW_MS, RESET_REQ_WINDOW_MS);
+    await ctx.db.patch((await limitRow(ctx, key))._id, { last: Date.now() });
+    const target = await resetTarget(ctx, e);
+    if (!target) return; // email không có / chưa có mật khẩu / không còn quyền: như đã gửi, không ghi gì cho admin
+    const old = await ctx.db.query('resetRequests').withIndex('by_email', (q) => q.eq('email', e)).first();
+    // Đã có yêu cầu pending còn hạn: yêu cầu mới vẫn thay mật khẩu nhưng đếm n để admin thấy "có N yêu cầu trong 30 phút".
+    const n = old?.status === 'pending' && old.at + REQUEST_TTL_MS > Date.now() ? (old.n ?? 1) + 1 : 1;
+    const doc = { email: e, name: target.name, at, status: 'pending', passwordHash, salt, ticketHash, n };
     if (old) await ctx.db.replace(old._id, doc); else await ctx.db.insert('resetRequests', doc);
+  },
+});
+
+// Màn "đang chờ duyệt" hỏi mỗi 3 giây bằng vé `<mốc ms>.<64 hex>` nhận lúc gửi: 'pending' | 'done' (admin đã duyệt, đăng nhập bằng
+// mật khẩu vừa nhập) | 'gone' (hết hạn / bị huỷ). Vé không khớp yêu cầu thật nào (email không có tài khoản, hoặc yêu cầu đã bị thay /
+// xoá) trả 'pending' tới hết 30 phút tính từ mốc trong vé rồi 'gone', y như một yêu cầu thật không ai duyệt: không dò được email.
+// t: client gửi phút hiện tại để kết quả cache của Convex (theo args) không giữ 'pending' quá hạn.
+const sha256Hex = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+export const TICKET_RE = /^(\d{13})\.[0-9a-f]{64}$/;
+export const resetRequestState = query({
+  args: { email: v.string(), ticket: v.string(), t: v.optional(v.number()) },
+  handler: async (ctx, { email, ticket }) => {
+    const m = TICKET_RE.exec(ticket);
+    if (!m || !emailShape(email)) return { state: 'gone' };
+    const now = Date.now(), h = await sha256Hex(ticket);
+    const rows = !knownDomain(email) ? [] : await ctx.db.query('resetRequests').withIndex('by_email', (q) => q.eq('email', normEmail(email))).collect();
+    const req = rows.find((r) => r.ticketHash === h);
+    if (req) return { state: req.status === 'approved' ? 'done' : req.status === 'pending' && req.at + REQUEST_TTL_MS > now ? 'pending' : 'gone' };
+    const at = Number(m[1]);
+    return { state: at <= now + 60_000 && now < at + REQUEST_TTL_MS ? 'pending' : 'gone' };
   },
 });
 
@@ -270,7 +293,7 @@ export const resetRequests = query({
     const user = await requireUser(ctx, token);
     if (!isAdmin(user.email)) return [];
     const rows = await ctx.db.query('resetRequests').withIndex('by_status', (q) => q.eq('status', 'pending')).collect();
-    return rows.filter((r) => r.at + REQUEST_TTL_MS > Date.now()).map((r) => ({ id: r._id, name: r.name, email: r.email, at: r.at }));
+    return rows.filter((r) => r.at + REQUEST_TTL_MS > Date.now()).map((r) => ({ id: r._id, name: r.name, email: r.email, at: r.at, n: r.n ?? 1 }));
   },
 });
 
@@ -295,7 +318,9 @@ export const adminReset = mutation({
     if (req?.status === 'pending' && req.passwordHash && req.at + REQUEST_TTL_MS > Date.now()) {
       // Có yêu cầu kèm mật khẩu mới: duyệt = áp dụng luôn, người đó tự đăng nhập bằng mật khẩu vừa nhập.
       await ctx.db.patch(user._id, { passwordHash: req.passwordHash, salt: req.salt, mustReset: false });
-      await ctx.db.delete(req._id);
+      // Giữ bản ghi ở trạng thái 'approved' (bỏ mật khẩu băm) để màn chờ của người đó (resetRequestState) biết đã duyệt và tự đăng
+      // nhập; signIn thành công (clearResetRequest) xoá hẳn.
+      await ctx.db.patch(req._id, { status: 'approved', by: admin.email, approvedAt: Date.now(), passwordHash: undefined, salt: undefined });
       await clearLimit(ctx, `signin:${e}`); // người đó đăng nhập ngay bằng mật khẩu mới, đừng để khoá do người khác dò mật khẩu cũ
       console.log(`adminReset: ${admin.email} duyệt mật khẩu mới cho ${e}`);
       return { applied: true };
@@ -398,11 +423,32 @@ export const approveSignup = mutation({
   },
 });
 
+// ---- Dọn bảng (cron mỗi ngày, convex/crons.js) ----
+// authLimits: dòng có `since` cũ hơn 24 giờ và không còn khoá (mọi cửa sổ đếm đều ≤ 24 giờ nên đã hết tác dụng), trừ bộ đếm chung
+// (signup:all, mail:signup:all). resetRequests: bản ghi 'approved' quá 30 phút sau khi duyệt. Theo lô nhỏ (đọc theo index, ≤ 100
+// dòng / lần); lô đầy thì hẹn chạy tiếp, tối đa 20 lô / ngày, để hợp gói Free.
+export const CLEAN_BATCH = 100, CLEAN_MAX_ROUNDS = 20;
+const KEEP_KEYS = new Set([SIGNUP_KEY, 'mail:signup:all']);
+export const cleanupAuth = internalMutation({
+  args: { round: v.optional(v.number()) },
+  handler: async (ctx, { round = 0 }) => {
+    const now = Date.now();
+    const old = await ctx.db.query('authLimits').withIndex('by_since', (q) => q.lt('since', now - 864e5)).take(CLEAN_BATCH);
+    let limits = 0;
+    for (const r of old) if (!KEEP_KEYS.has(r.key) && (r.lockedUntil ?? 0) <= now) { await ctx.db.delete(r._id); limits++; }
+    const appr = await ctx.db.query('resetRequests').withIndex('by_status', (q) => q.eq('status', 'approved')).take(CLEAN_BATCH);
+    let reqs = 0;
+    for (const r of appr) if ((r.approvedAt ?? r.at) + REQUEST_TTL_MS < now) { await ctx.db.delete(r._id); reqs++; }
+    const more = (old.length === CLEAN_BATCH && limits > 0) || (appr.length === CLEAN_BATCH && reqs > 0);
+    if (more && round + 1 < CLEAN_MAX_ROUNDS) await ctx.scheduler.runAfter(0, internal.auth.cleanupAuth, { round: round + 1 });
+    return { limits, reqs, more };
+  },
+});
+
 // ---- Link qua email: kích hoạt tài khoản / đặt lại mật khẩu (sinh token + gửi mail ở authActions.js) ----
 // Token 32 byte ngẫu nhiên chỉ nằm trong #fragment của link; DB chỉ lưu SHA-256. Dùng một lần; chỉ link mới nhất cùng loại còn hiệu
 // lực. Giới hạn theo NGƯỜI NHẬN (loại + email): 60 s giữa hai lần, tối đa 3 thư / 24 giờ (rồi khoá tới hết cửa sổ). Không có khoá
-// chung cho cả hệ thống (người lạ không chặn được thư của người khác); riêng thư kích hoạt cho email chưa có tài khoản — bịa được vô
-// số địa chỉ — có nhịp toàn cục: 40 thư đầu mỗi cửa sổ 24 giờ gửi ngay, sau đó tối đa 1 thư / 5 phút cho cả hệ thống (chậm lại, không khoá).
+// chung cho cả hệ thống (người lạ không chặn được thư của người khác); riêng thư kích hoạt — bịa được vô số địa chỉ — có nhịp toàn cục: 40 thư đầu mỗi cửa sổ 24 giờ gửi ngay, sau đó tối đa 1 thư / 5 phút cho cả hệ thống (chậm lại, không khoá).
 export const LINK_TTL_MS = { signup: 60 * 60_000, reset: 30 * 60_000 };
 export const MAIL_COOLDOWN_MS = 60_000, MAIL_PER_RECIPIENT = 3, MAIL_RECIPIENT_WINDOW_MS = 864e5;
 export const SIGNUP_FREE_PER_DAY = 40, SIGNUP_SLOW_GAP_MS = 5 * 60_000;
@@ -443,15 +489,17 @@ async function mailTarget(ctx, e, kind) {
 
 // Xin gửi link: kiểm + ghi giới hạn rồi quyết định có gửi không. Không lộ email có tài khoản hay không: mọi nhánh qua cùng giới hạn,
 // cùng số lần đọc / ghi, và trả cùng kết quả; thư (nếu có) do job nền authActions:deliverLink gửi (ctx.scheduler), nên lời gọi
-// cũng không chậm hơn khi có gửi thật. Người trong team.config.json không bị nhịp thư kích hoạt chung (danh sách team vốn nội bộ).
+// cũng không chậm hơn khi có gửi thật. Email ngoài team cũng vậy: không còn câu "Email không có trong team".
 export const reserveMail = internalMutation({
   args: { email: v.string(), kind: v.string() },
   handler: async (ctx, { email, kind }) => {
     const e = normEmail(email), now = Date.now();
     if (!LINK_TTL_MS[kind]) throw new ConvexError('Loại link không hợp lệ');
-    const k = signupKind(e);
-    if (!k) throw new ConvexError('Email không có trong team');
-    const paced = kind === 'signup' && !k.member;
+    if (!emailShape(e)) throw new ConvexError('Email không hợp lệ');
+    if (!knownDomain(e)) return { ok: true }; // tên miền ngoài config: như đã nhận, không ghi dòng giới hạn
+    // Email ngoài team (signupKind null) đi y như email trong team rồi không gửi; nhịp thư kích hoạt chung áp cho MỌI email, kể cả người
+    // trong team.config.json (trước 29/11 người trong team được miễn nhịp nên lúc hệ thống chậm lại câu báo khác nhau lộ ai trong team).
+    const paced = kind === 'signup';
     const pace = paced ? await signupPaceWait(ctx, now) : 0;
     if (pace) throw new ConvexError(`Hệ thống đang gửi nhiều thư kích hoạt, thử lại sau ${Math.ceil(pace / 60_000)} phút nhé`);
     const key = `mail:${kind}:${e}`, row = await limitRow(ctx, key);

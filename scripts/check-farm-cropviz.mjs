@@ -40,7 +40,7 @@ for (const id of ids) {
     ok(!fr(P.grow0).length && !fr(P.grow1).length && !fr(P.sprout).length, `${id}${low ? ' (máy yếu)' : ''}: mầm / đang lớn chưa có trái`);
     ok(!P.grow0.some((t) => t.r === 'h'), `${id}: dưới 50 % chưa có hoa`);
     ok(P.grow1.some((t) => t.r === 'h') === (FLOWER(id) && !low), `${id}${low ? ' (máy yếu)' : ''}: từ 50 % ${FLOWER(id) && !low ? 'có' : 'không'} hoa / nụ`);
- // độ tươi (do-tuoi): dập trái thâm + xẹp + đốm nâu; hư = trái rụng dưới đất (gd), màu xám nâu; héo / dập / hư khác nhau và khác tươi
+    // độ tươi (do-tuoi): dập trái thâm + xẹp + đốm nâu; hư = trái rụng dưới đất (gd), màu xám nâu; héo / dập / hư khác nhau và khác tươi
     const spots = (ps) => ps.filter((t) => t.r === 'k' && t.c === '#5e3a1c').length, gd = (ps) => ps.filter((t) => t.gd).length;
     ok(fr(P.mush).length > 0 && fr(P.mush).every((t) => tintOf('mush', t.r, t.c) !== t.c && tintOf('mush', t.r, t.c) !== tintOf('wilt', t.r, t.c)), `${id}${low ? ' (máy yếu)' : ''}: dập trái thâm (khác héo)`);
     ok(spots(P.mush) >= (low ? 2 : 4) && spots(P.mush) <= 9 && !spots(P.wilt) && !spots(P.ripe), `${id}${low ? ' (máy yếu)' : ''}: dập có ${spots(P.mush)} đốm nâu, tươi / héo không có`);

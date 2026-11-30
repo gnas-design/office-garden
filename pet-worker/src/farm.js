@@ -110,7 +110,7 @@ const invHave = (T, inv, email, item) => (inv.get(item) || 0) + (T.inv.get(email
 function invStmts(db, T) {
   const out = [];
   for (const [email, m] of T.inv) for (const [item, d] of m) {
- // trừ kho bằng `n >= ?` + GUARD cùng batch: hai tab bán / gieo cùng lúc thì một bên lùi cả batch (không bán lặp, không âm kho).
+    // trừ kho bằng `n >= ?` + GUARD cùng batch: hai tab bán / gieo cùng lúc thì một bên lùi cả batch (không bán lặp, không âm kho).
     if (d < 0) out.push(db.prepare('UPDATE farm_inv SET n = n - ? WHERE email = ? AND item = ? AND n >= ?').bind(-d, email, item, -d), db.prepare(GUARD));
     else if (d > 0) out.push(db.prepare('INSERT INTO farm_inv (email, item, n) VALUES (?, ?, ?) ON CONFLICT(email, item) DO UPDATE SET n = n + excluded.n').bind(email, item, d));
   }
@@ -152,9 +152,9 @@ function robotRun(T, P, owner, inv, now, ev) {
   const from = Math.max(owner.robot_calc_at || rob[0], rob[0]), to = Math.min(now, rob[1]);
   if (!(to > from)) return null;
   const rep = { harvest: 0, pts: 0, rare: 0, items: {}, water: 0, bug: 0, fert: 0, poop: 0 };
- // Win KHÔNG gieo (bỏ gieo lại). Win đi tuần mỗi giờ (mốc from, from + 1 giờ, …, to) và làm đúng việc người chơi làm, cùng hàm luật
- // thu luống chín (như cũ) · 🐛 bắt sâu khi đang lớn, chỉ khi sâu đã nở ≥ 15 phút (t ≥ gb + F.BIN_AID_DELAY, F.catchPest)
- // 💧 tưới luống đang lớn khi đất đã khô ≥ 15 phút (t ≥ w + F.BIN_AID_DELAY; F.boostOf 'water' + ẩm 18 giờ, y như /farm/act 'water')
+  // Win KHÔNG gieo (bỏ gieo lại). Win đi tuần mỗi giờ (mốc from, from + 1 giờ, …, to) và làm đúng việc người chơi làm, cùng hàm luật
+  // thu luống chín (như cũ) · 🐛 bắt sâu khi đang lớn, chỉ khi sâu đã nở ≥ 15 phút (t ≥ gb + F.BIN_AID_DELAY, F.catchPest)
+  // 💧 tưới luống đang lớn khi đất đã khô ≥ 15 phút (t ≥ w + F.BIN_AID_DELAY; F.boostOf 'water' + ẩm 18 giờ, y như /farm/act 'water')
   // · 💩 bón luống đang lớn chưa bón vụ này (fed = 0; F.boostOf 'fert') và bón lót đất đã cày nghỉ xong (s = 3), mỗi lần đúng R.fertCost phân, lấy 'fert' trước rồi 'poop';
   // kho không đủ R.fertCost thì không bón (y như /farm/act 'fert': cùng boostOf, giờ chờ fa, fed, bón lót). Không mua hạt / phân, không cày (tốn 🪷), không cộng 🪷.
   // 15 phút đầu sau khi sâu nở / đất khô để chủ / bạn bè làm (bạn bè +1 🪷); Win đi tuần mỗi giờ nhưng dừng thêm đúng mốc + 15 phút (mốc = max(mốc + 15 phút, from), như thu).
@@ -508,7 +508,7 @@ async function expand(env, user, now, b) {
     touch(u, b.aid, now);
     u.cells = (u.cells | (1 << b.cell)) >>> 0;
     P.beds[b.cell] = F.emptyBed(1); // ô mới đã cày sẵn
- // trừ ví + ghi sổ + đánh dấu ô trong MỘT batch có ver + GUARD; ref '<email>:cell<n>' UNIQUE: bấm 2 lần / 2 tab không trừ 2 lần.
+    // trừ ví + ghi sổ + đánh dấu ô trong MỘT batch có ver + GUARD; ref '<email>:cell<n>' UNIQUE: bấm 2 lần / 2 tab không trừ 2 lần.
     const stmts = [ledger(db, u.email, 'farm_expand', -price, `${u.email}:cell${n}`, now, JSON.stringify({ cell: b.cell, n })), ...pay(db, u.email, w, -price), ...updUser(db, u), ...updPlot(db, P, u, now), logRow(db, now, u.email, 'expand', null, n, -price, { cell: b.cell })];
     return { stmts, out: async () => ({ ok: true, n, price, ...(await me(env, user, now)) }) };
   }, (e) => (isUnique(e, 'ledger') ? async () => ({ now, dup: true, ...(await me(env, user, now)) }) : undefined));
@@ -526,7 +526,7 @@ async function shop(env, user, now, b) {
   }
   if (op === 'buy' && [...lines.values()].some((n) => n > 99)) fail(400, 'bad'); // giỏ mua: tối đa 99 mỗi món sau khi gộp dòng trùng
   for (const item of lines.keys()) {
- // Mục 17: mua 'fert' = phân pet từ kho chung (vào món 'fert', không bán lại được); bán chỉ 'poop' (phân tự dọn) + nông sản.
+    // Mục 17: mua 'fert' = phân pet từ kho chung (vào món 'fert', không bán lại được); bán chỉ 'poop' (phân tự dọn) + nông sản.
     if (op === 'buy' && !(item === 'fert' || (item.startsWith('s:') && Object.hasOwn(F.CROPS, item.slice(2))))) fail(400, 'bad');
     if (op === 'sell' && !(item === 'poop' || (item.startsWith('c:') && F.SELLABLE.has(item.slice(2))))) fail(400, 'bad'); // danh sách trắng
   }
@@ -576,7 +576,7 @@ async function shop(env, user, now, b) {
     }
     touch(u, b.aid, now);
     const sign = op === 'buy' ? -1 : 1, total = sign * (amount + poopAmt), stmts = [];
- // ref '<email>:<aid>' chỉ chặn gửi lại; chống bán lặp là câu trừ kho `n >= ?` + GUARD (invStmts) cùng batch với dòng sổ.
+    // ref '<email>:<aid>' chỉ chặn gửi lại; chống bán lặp là câu trừ kho `n >= ?` + GUARD (invStmts) cùng batch với dòng sổ.
     const cropLines = Object.fromEntries([...lines].filter(([k]) => k !== 'poop' && k !== 'fert'));
     if (amount || Object.keys(cropLines).length) stmts.push(ledger(db, u.email, op === 'buy' ? 'farm_buy' : 'farm_sell', sign * amount, ref, now, JSON.stringify(cropLines)));
     if (poopN) stmts.push(ledger(db, u.email, op === 'buy' ? 'farm_poop_buy' : 'farm_poop_sell', sign * poopAmt, ref, now, JSON.stringify({ n: poopN }))); // sổ riêng
@@ -638,13 +638,13 @@ async function visit(env, user, now, b) {
     P.meta = P.meta.day === today ? { picks: 0, pickBy: {}, ...P.meta } : { day: today, wateredBy: null, picks: 0, pickBy: {} };
     const T = newTx(), oInv = O.robot_until ? await invOf(db, O.email) : new Map(), rep = robotRun(T, P, O, oInv, now, ev), rob = robWin(O);
     const stmts = [], out = { ok: true };
- // (lỗi "Luống vừa được thu hoặc chưa chín" lặp lại): Win của chủ thu LƯỜI, bản đồ (summary) chỉ đổi khi có ghi. Lần thu hộ / tưới / dọn
+    // (lỗi "Luống vừa được thu hoặc chưa chín" lặp lại): Win của chủ thu LƯỜI, bản đồ (summary) chỉ đổi khi có ghi. Lần thu hộ / tưới / dọn
     // mà hỏng sau khi Win vừa làm việc thì vẫn ghi phần của Win (cùng câu như GET /farm/me), để bản đồ hết hiện "Đã chín" cho luống Win đã thu.
     // Câu được bind ngay bây giờ (trước khi hành động sửa P / T / O).
     const robStmts = robotDid(rep) ? [...updUser(db, O), ...updPlot(db, P, O, now), ...invStmts(db, T), ...scoreStmts(db, T), logRow(db, now, O.email, 'robot', null, rep.harvest, 0, { pts: rep.pts, water: rep.water, bug: rep.bug, fert: rep.fert, poop: rep.poop })] : null;
     try {
     if (b.do === 'water' || b.do === 'bug') {
- // (qua-len-cap): bỏ khoá 1 người / ruộng / ngày (wateredBy), bỏ ≤ 5 ruộng / ngày. Máy chủ tự tính luống khô / có sâu; +1 🪷 mỗi lần nếu có ≥ 1 luống đủ điều kiện.
+      // (qua-len-cap): bỏ khoá 1 người / ruộng / ngày (wateredBy), bỏ ≤ 5 ruộng / ngày. Máy chủ tự tính luống khô / có sâu; +1 🪷 mỗi lần nếu có ≥ 1 luống đủ điều kiện.
       const water = b.do === 'water'; let n = 0, boosted = 0, merit = false, first = null;
       P.beds = P.beds.map((x0, i) => {
         if (!x0.o || !x0.c) return x0;
@@ -652,7 +652,7 @@ async function visit(env, user, now, b) {
           if (F.isMerit(x0.c)) return x0; // Cây Công Đức không cần nước: không tính khô, không tưới giùm
           const x = F.settle(x0, now, rob);
           if (x.x || x.r != null || now < x.w || F.winWet(x, now, rob).wet) return x; // chỉ luống đang lớn mà khô thật (Win thuê: 15 phút đầu sau khô vẫn tưới giùm được)
- // tưới giùm cũng −10 phút như chủ tưới, dùng chung đồng hồ chờ tưới của luống (wa): vừa được tưới trong 1 giờ thì chỉ giữ ẩm.
+          // tưới giùm cũng −10 phút như chủ tưới, dùng chung đồng hồ chờ tưới của luống (wa): vừa được tưới trong 1 giờ thì chỉ giữ ẩm.
           const bo = F.boostOf(x, now, 'water', rob); if (bo.boosted) boosted++;
           if (!first) first = aidRef(b.plot, i, x, x.w, 'water');
           n++; return { ...bo.b, w: now + R.wetMs };
@@ -676,7 +676,7 @@ async function visit(env, user, now, b) {
       stmts.push(db.prepare('INSERT INTO farm_inbox (to_email, at, kind, from_email, from_name, crop, n) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(O.email, now, b.do, u.email, u.name, merit ? 'cd' : null, n));
       Object.assign(out, water ? { watered: n, boosted, boost: boosted ? R.boostMin : 0, lotus } : { bugs: n, merit, lotus }); // boosted: số luống được −10 phút
     } else if (b.do === 'clean') {
- // D3: chỉ luống chết thật (máy chủ tính `F.isDead`: héo trái mùa, hoặc HƯ từ 12 giờ sau chín). D1: mỗi luống chết trả một lần, ref '<ruộng>:<luống>:<mốc gieo>' UNIQUE theo kind.
+      // D3: chỉ luống chết thật (máy chủ tính `F.isDead`: héo trái mùa, hoặc HƯ từ 12 giờ sau chín). D1: mỗi luống chết trả một lần, ref '<ruộng>:<luống>:<mốc gieo>' UNIQUE theo kind.
       const max = cleanDayMax(env); if (max && u.helps.cleans >= max) fail(409, 'het-luot');
       const i = b.bed, x0 = P.beds[i];
       if (!x0?.o || !x0.c) fail(409, 'vua-co-nguoi-don');
@@ -694,7 +694,7 @@ async function visit(env, user, now, b) {
       Object.assign(out, { cleaned: i, crop: x.c, lotus: 1 });
     } else {
       const by = P.meta.pickBy[u.email] || 0;
- // bỏ trần theo ruộng; bỏ luôn trần 20 luống / người / ngày (chỉ còn trần điểm R.dayCap + trần POST / ngày chống spam). helps.picks, meta.picks / pickBy giữ làm số thống kê.
+      // bỏ trần theo ruộng; bỏ luôn trần 20 luống / người / ngày (chỉ còn trần điểm R.dayCap + trần POST / ngày chống spam). helps.picks, meta.picks / pickBy giữ làm số thống kê.
       const pmax = pickDayMax(env); if (pmax && u.helps.picks + b.beds.length > pmax) fail(409, 'het-luot', { max: pmax, picks: u.helps.picks }); // van FARM_PICK_DAY_MAX
       const got = [], box = new Map(); let mineLotus = 0, ownLotus = 0; // box: gộp hộp tin chủ mỗi loại cây MỘT dòng mỗi lần hái; Cây Công Đức đi dòng 'merit' riêng
       const nMerit = b.beds.filter((i) => F.isMerit(P.beds[i]?.c)).length;
@@ -715,7 +715,7 @@ async function visit(env, user, now, b) {
         const hv = F.harvestOf(x, now);
         if (hv.keep <= 0) fail(409, 'chet', { i });
         const mine = Math.round(hv.pts * F.pickShareOf(age)), theirs = hv.pts - mine; // thu hộ được ngay khi chín; còn tươi (0–4 giờ): chủ 80 % / người thu hộ 20 %; héo / dập (4–12 giờ): 90 / 10 trên phần còn lại; hư (từ 12 giờ) keep 0 → 409 chet (thiết kế 6b)
- // (hái giùm = hái trộm nông sản thật): nông sản chia như điểm; người hái round(q × tỉ lệ) trái (lạng = trái), chủ q − phần đó (tổng luôn = q, không sinh lạng).
+        // (hái giùm = hái trộm nông sản thật): nông sản chia như điểm; người hái round(q × tỉ lệ) trái (lạng = trái), chủ q − phần đó (tổng luôn = q, không sinh lạng).
         const sp = F.pickSplit(hv.q, age);
         invAdd(T, u.email, `c:${x.c}`, sp.mine); invAdd(T, O.email, `c:${x.c}`, sp.own);
         const oGot = award(T, O, theirs, now, { s3: 0 }, ev), myGot = award(T, u, mine, now, { harvest: 0 }, ev);
@@ -724,7 +724,7 @@ async function visit(env, user, now, b) {
         const g = box.get(x.c) || { beds: 0, n: 0, q: 0, pts: 0 }; box.set(x.c, { beds: g.beds + 1, n: g.n + sp.mine, q: g.q + hv.q, pts: g.pts + oGot });
         P.beds[i] = F.afterHarvest(x, now);
       }
- // farm_inbox 'pick': n = phần người hái lấy (trái; lạng = trái), q = sản lượng cả các luống (chủ còn q − n), beds = số luống. Dòng cũ q NULL: n = cả luống về kho chủ.
+      // farm_inbox 'pick': n = phần người hái lấy (trái; lạng = trái), q = sản lượng cả các luống (chủ còn q − n), beds = số luống. Dòng cũ q NULL: n = cả luống về kho chủ.
       for (const [c, g] of box) stmts.push(db.prepare('INSERT INTO farm_inbox (to_email, at, kind, from_email, from_name, crop, n, q, beds, pts, line) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(O.email, now, 'pick', u.email, u.name, c, g.n, g.q, g.beds, g.pts, b.line ?? 0));
       if (mineLotus) { const w = attempt ? await walletOf(db, u.email) : w0; stmts.push(...pay(db, u.email, w, mineLotus)); } // gộp 🪷 người hái MỘT lần cộng ví (có ver)
       if (ownLotus) stmts.push(db.prepare('INSERT OR IGNORE INTO players (email, name, seen_at, created_at) VALUES (?, ?, ?, ?)').bind(O.email, O.name || O.email.split('@')[0], now, now), // chủ chưa có dòng ví thì tạo (0 🪷) trước, không để GUARD trượt mãi (busy)
@@ -791,9 +791,9 @@ export async function farmDaily(db, now) {
 const POSTS = { '/farm/claim': claim, '/farm/leave': leave, '/farm/queue': queue, '/farm/act': act, '/farm/expand': expand, '/farm/shop': shop, '/farm/robot': robot, '/farm/help': help, '/farm/visit': visit, '/farm/lvgift': lvgift, '/admin/farm-event': adminEvent };
 export async function handle(req, env, user, now, body) {
   const url = new URL(req.url), p = url.pathname;
- // GET /farm/open: giờ mở + mình có được vào sớm không (không D1); app dùng để ẩn / hiện 🌾.
+  // GET /farm/open: giờ mở + mình có được vào sớm không (không D1); app dùng để ẩn / hiện 🌾.
   if (req.method === 'GET' && p === '/farm/open') return { now, open: openAt(env), early: earlyOk(env, user) };
- // Cổng giờ mở: trước FARM_OPEN_AT (secret / var, đổi không cần deploy) mọi POST /farm/* và GET /farm/me, /farm/rank từ chối người ngoài danh sách thử
+  // Cổng giờ mở: trước FARM_OPEN_AT (secret / var, đổi không cần deploy) mọi POST /farm/* và GET /farm/me, /farm/rank từ chối người ngoài danh sách thử
   // (409 chua-mo + at); GET /farm/map vẫn đọc (vẽ ruộng), /admin/farm-event chỉ admin.
   if (p !== '/farm/map' && p !== '/admin/farm-event' && closedFor(env, user, now)) fail(409, 'chua-mo', { at: openAt(env) });
   if (req.method === 'GET') {

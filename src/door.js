@@ -130,7 +130,7 @@ export function mountDoor({ scene, camera, floor, nav, actionHits, me, busy, foc
     const m = me(); if (!m) return;
     const dist = Math.hypot(m.ch.root.position.x - front.x, m.ch.root.position.z - front.z);
     near = dist <= NEAR_M;
- // bình thường chỉ nhãn ngắn "🚪 Cửa thần kỳ" (như nhãn máy game); nhãn dài khi rê chuột hoặc đứng ≤ 1,5 m
+    // bình thường chỉ nhãn ngắn "🚪 Cửa thần kỳ" (như nhãn máy game); nhãn dài khi rê chuột hoặc đứng ≤ 1,5 m
     v.set(x, H + 0.75, z).project(camera);
     pill.hidden = v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05;
     if (!pill.hidden) {

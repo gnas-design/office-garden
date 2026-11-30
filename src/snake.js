@@ -32,7 +32,7 @@ export function createSnake({ client, token, me, machine, screen, lockWalk, tele
   promptObj.visible = false;
   machine.add(promptObj);
   // Biển trên máy: rắn cũ (không có onEnter) = kỷ lục rắn cũ; bảo trì = một dòng maintText. Bàn Rắn Công Sở (onEnter) KHÔNG còn biển bay
- // (đã duyệt "một cái bảng giống vườn thú nhưng dành cho game"): top tuần nằm ở Góc Vinh Danh (src/vinhdanh.js; Bảng Game đứng sàn giữa phòng đã gỡ 05/11)
+  // (đã duyệt "một cái bảng giống vườn thú nhưng dành cho game"): top tuần nằm ở Góc Vinh Danh (src/vinhdanh.js; Bảng Game đứng sàn giữa phòng đã gỡ 05/11)
   // bỏ luôn đăng ký top3:week / scores:top của biển và bảng "🏆 Trận này" (trong màn chơi đã có bảng điểm trận).
   if (maintText || !onEnter) {
     const board = document.createElement('div');

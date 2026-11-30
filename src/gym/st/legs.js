@@ -13,7 +13,7 @@ export const lane = [440, 250]; // sân 2D trong cụm HUD v4
 export const slug = 'chan';
 // Theo máy ("góc nhìn bị kì"): nhìn nghiêng ngang / ¾ trước, thấy rõ toàn thân, camera phía bên kia chỗ PT đứng (coach.js SPOT, +x của máy).
 export const cam = {
- // clip ("tấm đen che gần hết nhân vật"): cắt mọi vật gần camera hơn (tâm − clip) m, như máy chạy / xe đạp, để vách / gương / cột giá không che.
+  // clip ("tấm đen che gần hết nhân vật"): cắt mọi vật gần camera hơn (tâm − clip) m, như máy chạy / xe đạp, để vách / gương / cột giá không che.
   legpress: { az: -1.35, el: 0.45, h: 3.8, clip: 2.2 }, // ngang hông, hơi chếch trước: thấy chân đẩy bàn đạp
   legext: { az: -1.1, el: 0.3, h: 3.6, clip: 2.2 }, // ¾ trước: thấy cẳng chân đá lên
   squat: { az: -0.55, el: 0.26, h: 4.2, clip: 1.2 }, // (clip 1,2: tấm 3,4 × 2,5 × 0,54 m sau lưng camera bị cắt trọn) ¾ trước: nhìn qua khoảng trống giữa hai cột giá, thấy cả người khuỵu / bật

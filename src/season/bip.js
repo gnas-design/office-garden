@@ -79,7 +79,7 @@ export function mountBip(host) {
     const roof = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.55, 8), leafM); roof.position.y = 0.05; hang.add(roof);
     for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2, c = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.15, 3), leafM); c.position.set(Math.cos(a) * 0.42, -0.5, Math.sin(a) * 0.42); hang.add(c); }
     const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.2, 5).rotateZ(Math.PI / 2), leafM); branch.position.set(-0.5, 0.36, 0); hang.add(branch); }
- // ⑥ "Đêm tím" ở hang (3 lệnh vẽ, chỉ một hang): đế + gợn + cột sương dưới Píp đang đậu. Máy yếu: không có.
+  // ⑥ "Đêm tím" ở hang (3 lệnh vẽ, chỉ một hang): đế + gợn + cột sương dưới Píp đang đậu. Máy yếu: không có.
   const hangFx = WEAK ? null : (() => { const g = new THREE.Group(); g.visible = false; scene.add(g);
     const disc = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6).rotateX(-Math.PI / 2), flatMat(auraTex.disc(), '#7c4dff', 0.55)); disc.position.y = 0.02; g.add(disc);
     const rip = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), flatMat(auraTex.ring(), '#c4b5fd', 0.75)); rip.position.y = 0.03; g.add(rip);
@@ -126,7 +126,7 @@ export function mountBip(host) {
   // Píp bay theo người: một con / chủ (thực tế 1), mọi máy tự mô phỏng từ vị trí nhân vật (0 tin relay).
   const bips = new Map(); // tên chủ → { obj, pos }
   let nestBip = null; // Píp lượn quanh hang khi chủ ở trong vườn / không trực tuyến
- // 🦇 Màn Đồng hành của Píp: garden.js playExt(ad) mở đúng màn của pet thường; ad giống pet vườn (d, pos, home, pin, near).
+  // 🦇 Màn Đồng hành của Píp: garden.js playExt(ad) mở đúng màn của pet thường; ad giống pet vườn (d, pos, home, pin, near).
   // Khi màn đặt ad.pin (đứng chơi / sà hồ), Píp ở hang bay tới đó, lơ lửng 0,6 m, quay về phía camera. home rất xa: màn coi như pet đang ở sân.
   const ad = { kind: 'bip', d: null, pos: new THREE.Vector3(), home: { x: 1e9, z: 1e9 }, pin: null, near: null };
   const myKey = () => host.me()?.def?.name || myName;
@@ -145,7 +145,7 @@ export function mountBip(host) {
       toastEl.querySelector('button').onclick = () => { toastEl?.remove(); enterPlay(); }; clearTimeout(toastT); toastT = setTimeout(() => toastEl?.remove(), 4200);
     }
   }
- // 🏋️ Píp ở gym (/ phòng gym): phản ứng suy từ sự kiện trạm trên máy mình (gym/index.js: 'gym-pt' start / end, 'gym-bip' chữ chấm), 0 tin, không đổi điểm.
+  // 🏋️ Píp ở gym (/ phòng gym): phản ứng suy từ sự kiện trạm trên máy mình (gym/index.js: 'gym-pt' start / end, 'gym-bip' chữ chấm), 0 tin, không đổi điểm.
   const cheer = createCheer(); let gymOn = false, gymOff = 0, loopUntil = 0, patUntil = 0;
   function react(r) {
     const b = bips.get(myKey())?.obj; if (!b || !r || STILL) return;
@@ -158,7 +158,7 @@ export function mountBip(host) {
   addEventListener('gym-bip', (e) => { if (gymOn) react(cheer.push(cheerKind(e.detail?.text))); });
   const inGarden = (p) => p.x > G.x0 - 0.3 && p.x < G.x1 && p.z > G.z0 && p.z < G.z1;
   function ownerOut(m) { const p = m.ch.root.position; return host.isOnline(m) && m.ch.root.visible !== false && !inGarden(p); }
- // Nón trên Píp bay theo chủ: của mình theo look.wear.head (Worker /garden); người khác theo avatar.petHat (Convex, 'none' = không nón)
+  // Nón trên Píp bay theo chủ: của mình theo look.wear.head (Worker /garden); người khác theo avatar.petHat (Convex, 'none' = không nón)
   // chưa có khoá thì lấy look của Píp trong dữ liệu vườn nếu đúng chủ.
   function hatOf(m) {
     const bp = S.bipPet, own = bp && (m === host.me() ? bp.mine : !bp.mine && bp.ownerName === m.def.name);
@@ -166,7 +166,7 @@ export function mountBip(host) {
     const h = m.avatar?.petHat; if (typeof h === 'string') return h;
     return own ? bp.look?.wear?.head ?? null : null;
   }
- // ✨ Bậc aura Píp (mua theo bậc, món 'au:*' đeo ở look.wear.aura của Píp ô 21): đọc từ dữ liệu vườn (/garden, mọi máy đã tải để biết trứng / Píp).
+  // ✨ Bậc aura Píp (mua theo bậc, món 'au:*' đeo ở look.wear.aura của Píp ô 21): đọc từ dữ liệu vườn (/garden, mọi máy đã tải để biết trứng / Píp).
   // Không phải Píp trong dữ liệu vườn (chưa tải / khác chủ) = 0 (quầng nhỏ). Không thêm khoá avatar / Convex.
   function auraOf(m) { const bp = S.bipPet, own = bp && (m === host.me() ? bp.mine : !bp.mine && bp.ownerName === m.def.name); return own ? bipTier(bp.look?.wear) : 0; }
   function owners() {
@@ -244,7 +244,7 @@ export function mountBip(host) {
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) return; const e = S.egg; if (e?.state === 'wild' && Date.now() - lastFetch > POLL_MS) fetchEgg(); else if (e?.state === 'soon' && now() >= (e.win?.[0] ?? Infinity) && Date.now() - lastFetch > 1000) fetchEgg('soon'); }); // quay lại tab trong khung chờ: đọc ngay
 
- // Báo giờ rơi ("đến 16:40 thông báo… 16h43, giấu giây"): thẻ nổi giữa trên, KHÔNG phủ màn
+  // Báo giờ rơi ("đến 16:40 thông báo… 16h43, giấu giây"): thẻ nổi giữa trên, KHÔNG phủ màn
   // chỉ hiện chuỗi Worker trả (egg.announce "HH:MM", bundle không có giờ thật). 1 lần / trình duyệt / ngày (egg-board-<ngày>); đang game / Đồng hành / Phòng thay đồ /
   // Photobooth thì chờ thoát (lần đọc kế ≤ 10 s). Đóng / sau 12 s thì thu thành chip tin đồn "🥚 Píp rơi lúc HH:MM · còn ~N'".
   let annShown = false, annCard = null;
@@ -274,7 +274,7 @@ export function mountBip(host) {
     annCard.addEventListener('click', (e) => { if (e.target.closest('.ba-ok, .ba-x')) close(); }); addEventListener('keydown', onK, true);
     const tm = setTimeout(close, 12_000);
   }
- // Khoe người nhặt trứng (qua Aha): dải chữ chạy ngang dưới topbar trong 3 phút kể từ egg.claimedAt (Worker chỉ trả trong 3 phút đầu)
+  // Khoe người nhặt trứng (qua Aha): dải chữ chạy ngang dưới topbar trong 3 phút kể từ egg.claimedAt (Worker chỉ trả trong 3 phút đầu)
   // vào muộn / tải lại thấy phần còn lại; ✕ thì tắt hẳn cho lần nhặt đó (localStorage egg-flex-<claimedAt>); không nhận chuột trừ nút ✕. 0 relay / Convex.
   let flexEl = null, flexAt = 0;
   const FLEX_MS = 3 * 60_000;
@@ -324,7 +324,7 @@ export function mountBip(host) {
     const g = host.myPet(); if (g || host.garden()?.data) return g || null;
     try { const d = await (await host.getStore()).garden(); return d?.pets?.find((p) => p.mine && p.plot < NEST && !p.leaving) || null; } catch { return null; }
   }
- // Flow: Space → B1 hộp thông tin [Nhường người khác] [Chọn nuôi] → chưa có pet: B5 claim ngay
+  // Flow: Space → B1 hộp thông tin [Nhường người khác] [Chọn nuôi] → chưa có pet: B5 claim ngay
   // có pet: B2 phân cảnh bịn rịn [Suy nghĩ lại → B1] [💧 Chia tay → B4 rưng rưng, mờ dần + B5 claim { replace: true }].
   function claim(where) { if (!claiming && !viewing && host.me()) infoBox(where); }
   function mini(cv, w, h, cz, ly) {
@@ -376,7 +376,7 @@ export function mountBip(host) {
     for (let i = 0; i < 18; i++) { const c = document.createElement('i'); c.style.cssText = `left:${10 + Math.random() * 80}%;background:${['#a855f7', '#c4b5fd', '#7c3aed', '#f0abfc'][i % 4]};animation-delay:${Math.random() * 0.4}s;--r:${Math.round(Math.random() * 720 - 360)}deg`; box.appendChild(c); }
     document.body.appendChild(box); setTimeout(() => box.remove(), 2600);
   }
- // B2 phân cảnh bịn rịn: khung 520 × 360, pet cũ đi qua đi lại buồn (chậm 50 %, đầu cúi), cuối lượt quay nhìn camera; câu 1 → 2 → 3 mỗi 2,5 s. Không tự hết giờ.
+  // B2 phân cảnh bịn rịn: khung 520 × 360, pet cũ đi qua đi lại buồn (chậm 50 %, đầu cúi), cuối lượt quay nhìn camera; câu 1 → 2 → 3 mỗi 2,5 s. Không tự hết giờ.
   async function farewellView(old, where) {
     const { createCat, STYLES } = await import('../pet-cat.js');
     const style = Object.keys(STYLES).find((k) => STYLES[k].breed === old.breed); if (!style) return doClaim(where, true);

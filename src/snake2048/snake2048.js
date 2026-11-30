@@ -78,7 +78,7 @@ export function createSnake2048({ client = null, token = null, me = null, lockWa
     if (a === 'play') (mode === 'over' ? again() : start()); else if (a === 'menu') showMenu(); else if (a === 'classic') { leave(); openClassic?.(); } else if (a === 'quit') leave(); else if (a === 'resume') resume(); else if (a === 'top3') import('../xephang.js').then((t) => t.openRank(GAME)).catch(() => {}); // lối tắt: cửa sổ 🏆 Xếp hạng chung ở mục Rắn (chunk riêng)
   }
 
- // Sảnh (Bảng Game, đã duyệt): khung "🏛️ KỶ LỤC MỌI THỜI" = top 5 scores:top (không reset, khỏi nhầm là bảng tuần) + 1 dòng người dẫn đầu
+  // Sảnh (Bảng Game, đã duyệt): khung "🏛️ KỶ LỤC MỌI THỜI" = top 5 scores:top (không reset, khỏi nhầm là bảng tuần) + 1 dòng người dẫn đầu
   // TUẦN NÀY (top3:week; bảng tuần đủ nằm ở nút 🏅 Top tuần / Bảng Game trong Game Room). Một lần client.query mỗi loại, cache 60 s; lỗi / chưa đăng nhập thì ẩn. lbCache.rows = { week, all }.
   async function loadTop() {
     if (lbCache && Date.now() - lbCache.at < LB_TTL) return lbCache.rows;
@@ -126,7 +126,7 @@ export function createSnake2048({ client = null, token = null, me = null, lockWa
     const st = table.stats(), n = st.players;
     const txt = table.spectator ? `👁 Xem · bàn ${n}/${MAX_PLAYERS}` : n > 1 ? `🪑 ${n}/${MAX_PLAYERS} người · ${st.snakes - st.humans} bot` : st.role === 'host' || st.role === 'client' ? 'Một mình · bot lấp chỗ' : '';
     if (info.textContent !== txt) info.textContent = txt; info.hidden = !txt;
- // Chip mạng (thiết kế WebRTC): ⚡ Trực tiếp / 📶 Qua máy chủ / 🐢 Mạng chậm (RTT > 250 ms); giữ trạng thái ≥ 5 s mới đổi, không nhấp nháy.
+    // Chip mạng (thiết kế WebRTC): ⚡ Trực tiếp / 📶 Qua máy chủ / 🐢 Mạng chậm (RTT > 250 ms); giữ trạng thái ≥ 5 s mới đổi, không nhấp nháy.
     if (n > 1 && (st.role === 'host' || st.role === 'client')) {
       const rtt = st.role === 'client' && st.p2p ? st.p2pRtt : st.relayRtt, want = rtt != null && rtt > 250 ? 'slow' : st.p2p ? 'dir' : 'relay', t = performance.now();
       if (want !== netState && t - netAt > 5000) { netState = want; netAt = t; }
@@ -168,7 +168,7 @@ export function createSnake2048({ client = null, token = null, me = null, lockWa
     mode = 'over'; audio.stopWind(); audio.stopMusic();
     // Điểm của máy khách lấy từ bản sao do chủ bàn gửi (S2: chủ bàn giả có thể bơm khối): chỉ ghi khi không vượt quá 4 lần kỷ lục cũ (tối thiểu 4.096).
     const p = table?.me || world.player, remote = !!table && table.role !== 'host', score = p.maxMass, isRecord = score > data.best && score <= SCORE_CAP && (!remote || score <= Math.max(4 * data.best, 20_000)); // SCORE_CAP: trần máy chủ (convex/scores.js CAP)
- // Top 3 tuần: điểm cao nhất của mình trong kỳ (thứ Sáu 07:00 → thứ Năm 21:00); khe nghỉ giữa hai kỳ thì không gửi.
+    // Top 3 tuần: điểm cao nhất của mình trong kỳ (thứ Sáu 07:00 → thứ Năm 21:00); khe nghỉ giữa hai kỳ thì không gửi.
     const wk = weekKey(Date.now());
     if (data.wk !== wk) { data.wk = wk; data.wkBest = 0; }
     const weekUp = !!wk && score > 0 && score > data.wkBest && score <= SCORE_CAP && (!remote || score <= Math.max(4 * data.best, 20_000));

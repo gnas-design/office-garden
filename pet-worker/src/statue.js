@@ -65,7 +65,7 @@ export function cleanStatueAvatar(a) {
  * Trả [] khi chuỗi < 7, hoặc đã có hạn tạm gác trong chuỗi này (không chốt hai lần). Các câu chạy trong batch của titles() nên ledger trùng thì lùi cả.
  */
 export async function statueStmts(db, w, prev, now, isTester) {
- // Chuỗi đếm từ clean_stats, không từ badges: ngày không ai mở vườn (chưa trao badge) không làm đứt chuỗi. Xét 40 ngày gần nhất.
+  // Chuỗi đếm từ clean_stats, không từ badges: ngày không ai mở vườn (chưa trao badge) không làm đứt chuỗi. Xét 40 ngày gần nhất.
   const tops = await dailyTops(db, addDays(prev, -40), prev, isTester);
   const days = [...tops].filter(([d, e]) => e === w.email && d !== prev).map(([d]) => d);
   const n = streakEnding(prev, days);

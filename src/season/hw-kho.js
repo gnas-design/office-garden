@@ -59,7 +59,7 @@ export async function createShop({ session, def, role, getStore, getDraft, setHa
   const list = () => (tab === 'pet' ? PET_ITEMS : tab === 'xm' ? XM_ITEMS : ITEMS).filter((i) => owned.has(i.id));
   const wornId = () => (tab === 'pet' ? pet?.look?.wear?.head ?? null : tab === 'xm' ? (getDraft().outfit || null) : ITEMS.some((i) => i.id === hat()) ? hat() : null);
   const cur = () => list()[sel] || null;
- // Bộ Noel khác dáng nhân vật đang chỉnh (g: 'u' chung, 'f' nữ, 'm' nam; thiết kế trang-phuc-noel): vẫn nằm trong kho nhưng không mặc được
+  // Bộ Noel khác dáng nhân vật đang chỉnh (g: 'u' chung, 'f' nữ, 'm' nam; thiết kế trang-phuc-noel): vẫn nằm trong kho nhưng không mặc được
   const gk = () => (getDraft()?.gender === 'female' ? 'f' : 'm');
   const offG = (x) => { const g = x?.xm && OUTFITS_XM[x.id]?.g; return !!g && g !== 'u' && g !== gk(); };
   const gName = (x) => (OUTFITS_XM[x.id]?.g === 'f' ? 'nữ' : 'nam');

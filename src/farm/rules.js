@@ -163,7 +163,7 @@ export function settle(b0, to, rob = null, noPest = false) { // noPest: dự bá
   let a = b.t; const t0 = b.t;
   const stop = Math.min(to, witherAt);
   for (let guard = 0; a < stop && guard < 400; guard++) {
- // 🐛 sâu khi đang lớn: mỗi ngày VN mỗi luống 15 % (hash tất định theo luống + ngày), mốc là một giờ ngẫu nhiên trong ngày
+    // 🐛 sâu khi đang lớn: mỗi ngày VN mỗi luống 15 % (hash tất định theo luống + ngày), mốc là một giờ ngẫu nhiên trong ngày
     const D = dayStartVN(a), on = pestOnset(b, D);
     if (!noPest && !b.gb && on != null && on >= t0 && on <= a && on > (b.gc || 0) && on >= b.p) b.gb = on;
     const cut = [stop, D + DAY];

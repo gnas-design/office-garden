@@ -78,7 +78,7 @@ test('planTitles (thuần): Phong Rắn + Caro + 💩 ⇒ người chọn; mặc
   assert.deepEqual(planTitles({ fight: [[E('A')]], splendor: [[E('A')]], cleaner: [[E('B')]] }).choosers, {}, 'không ai > 2 ⇒ không ai chọn');
   const t = planTitles({ fight: [[E('A')]], splendor: [[E('A')]], gym: [[E('A'), E('X')], [E('Y', 3)]] });
   assert.deepEqual(t.holders.gym.map((h) => h.name), ['X'], 'hoà nhóm đầu: người hoà còn lại giữ'); assert.equal(t.by.gym, undefined);
- // Chỉ trao tiếp trong top 3: hạng 2, 3 đều đã đủ 2 ⇒ hạng 4 KHÔNG nhận, danh hiệu không trao (by.rank null ⇒ bảng ẩn)
+  // Chỉ trao tiếp trong top 3: hạng 2, 3 đều đã đủ 2 ⇒ hạng 4 KHÔNG nhận, danh hiệu không trao (by.rank null ⇒ bảng ẩn)
   const t3 = planTitles({ fight: [[E('A')]], splendor: [[E('A')]], gym: [[E('A')]], photobooth: [[E('A')], [E('B', 2)], [E('C', 3)], [E('D', 4)]], snake2048: [[E('B')]], co_vua: [[E('B')]], co_tuong: [[E('C')]], co_caro: [[E('C')]] });
   assert.deepEqual(t3.holders.photobooth, []); assert.deepEqual(t3.by.photobooth, { rank: null, names: ['A', 'B', 'C'] });
   assert.equal(trimGames({ photobooth: [[E('A')], [E('B', 2)], [E('C', 3)], [E('D', 4)]] }).photobooth.length, 3, 'ảnh chụp chỉ giữ tới hạng 3');
@@ -132,7 +132,7 @@ test('Kỳ 05/11 ÁP NGAY: request đầu tiên dựng ảnh chụp bù + áp m�
   assert.deepEqual((await call('minh@x.vn', 'GET', '/top3', null, 'Minh')).body.mine.got, [{ game: 'snake2048', rank: 2, val: 5000, by: ['Phong'] }]);
   const tc = (await call('phong@x.vn', 'GET', '/top3', null, 'Phong')).body.mine.choose;
   assert.deepEqual(tc.keep, ['co_caro', 'cleaner']); assert.equal(tc.locked, true, 'đã xác nhận: không hiện popup nữa');
- // Xác nhận MỘT lần (đã): gọi lại ⇒ 409 da-chon kèm lựa chọn đã lưu, không đổi gì
+  // Xác nhận MỘT lần (đã): gọi lại ⇒ 409 da-chon kèm lựa chọn đã lưu, không đổi gì
   setNow(NOW + 60_000);
   const f = await call('phong@x.vn', 'POST', '/week/keep', { period: '2026-11-05', keep: ['snake2048', 'co_caro'] }, 'Phong');
   assert.equal(f.status, 409); assert.equal(f.body.error, 'da-chon'); assert.deepEqual(f.body.keep, ['co_caro', 'cleaner']);

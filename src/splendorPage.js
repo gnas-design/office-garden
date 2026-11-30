@@ -90,10 +90,10 @@ export async function bootSplendorPage() {
   const t0 = performance.now();
   const reveal = () => { if (shown) return; shown = true; bootEl?.classList.add('out'); setTimeout(() => bootEl?.remove(), 320); };
   // Nhịp của trang: splendor.update (đồng hồ lượt, nhạc, đếm ngược) 5 lần / giây; màn chờ chuyển sang bàn khi có dữ liệu.
- // Ô người chơi to theo chiều cao còn dư ("phần dư bên dưới nhiều, cho mấy ô của user to hơn"): đo khung người chơi ở cỡ gốc
+  // Ô người chơi to theo chiều cao còn dư ("phần dư bên dưới nhiều, cho mấy ô của user to hơn"): đo khung người chơi ở cỡ gốc
   // rồi đặt hệ số --pscale (0,75 → 1,3) trên bảng, giới hạn theo cả chiều cao cột (chừa ≥ 140 px cho nhật ký) lẫn chiều rộng cột.
   // Chỉ tính lại khi số người / cỡ cửa sổ / trạng thái bàn đổi (mỗi lần vẽ bảng chỉ so khoá, không đo lại).
- // Bàn game phóng theo chỗ trống (cột người chơi thu còn 3/4 thì bàn phải dùng hết bề ngang nhả ra): bố cục rộng (khung trái ≥ 905 px
+  // Bàn game phóng theo chỗ trống (cột người chơi thu còn 3/4 thì bàn phải dùng hết bề ngang nhả ra): bố cục rộng (khung trái ≥ 905 px
   // thẻ 108 px, cột hành động, cột token) phóng cả bàn bằng zoom --bz tới khi chạm bề ngang (905 px gốc) hoặc chiều cao (quý tộc + 3 hàng thẻ 148 px), trần 1,6.
   // Khung hẹp hơn 905 px: không phóng (thẻ tự co theo bề ngang, cột hành động dưới token).
   function fitBoard(ov) {

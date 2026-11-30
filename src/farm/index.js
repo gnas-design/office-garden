@@ -89,7 +89,7 @@ export function mountFarm(host) {
     if (gate2) path(X + 0.4, gate2.z, P9.x1, mz, 1.0); } // lối qua khe hàng hoa thứ hai: chéo nhẹ vào giữa khe hai ruộng, không lấn góc ruộng 12
   // Ruộng: nền cỏ sẫm hơn (rào, luống, hoa dại là instanced bên dưới).
   for (let n = 1; n <= PLOTS; n++) { const P = BOX[n]; flat(2 * HALF + 0.3, 2 * HALF + 0.3, '#5f8f45', P.cx, P.cz, 0.009); const [px, pz] = postXZ(P); put(cyl(0.05, 0.06, 1.15), '#7a4f2c', px, 0.57, pz); nav.blockCircle(px, pz, 0.12); }
- // 🪣 giếng, 🛒 chợ phiên, 🛠️ tiệm nông cụ, 🏆 bảng nông dân tuần, 🌳 cây đa (ghế đá dưới gốc), đèn lồng, chậu hoa, ụ rơm (ảnh 01–02).
+  // 🪣 giếng, 🛒 chợ phiên, 🛠️ tiệm nông cụ, 🏆 bảng nông dân tuần, 🌳 cây đa (ghế đá dưới gốc), đèn lồng, chậu hoa, ụ rơm (ảnh 01–02).
   const w0 = parts.length; // giếng tách lưới riêng: mờ 35 % khi che sạp Chợ phiên
   { const W = SPOT.well; // 🪣 giếng quê (ui-v2/05): thành đá xếp 3 lớp + rêu, vành gỗ, lòng nước tối, 2 cột gỗ, mái ngói đỏ nâu, trục quay + dây + gầu, gầu dưới đất, đá lót; ≈ 1.200 tam giác, cùng khối tĩnh
     for (let L = 0; L < 3; L++) for (let k = 0; k < 14; k++) { const a = ((k + (L % 2) * 0.5) / 14) * Math.PI * 2, g = box(0.44, 0.25, 0.3); g.rotateY(-a); put(g, (k + L) % 3 ? '#dcd8cc' : '#c6c1b3', W.x + Math.cos(a) * 0.92, 0.13 + L * 0.26, W.z + Math.sin(a) * 0.92); }
@@ -108,7 +108,7 @@ export function mountFarm(host) {
   const wellParts = parts.splice(w0);
   const CROPC = ['#f08a24', '#5fae3e', '#e3323f', '#f2c640', '#b9dd8e', '#ff8fb0'];
   const basket = (x, y, z, r, k) => { put(cyl(r, r * 0.78, r * 0.85, 10), '#c9a066', x, y + r * 0.42, z); put(cyl(r * 1.04, r * 1.04, 0.04, 10), '#9a6a3e', x, y + r * 0.85, z); for (let j = 0; j < 5; j++) { const a = j * 1.3 + k; put(ico(r * 0.36), CROPC[(k + j) % CROPC.length], x + Math.cos(a) * r * 0.45 * (j ? 1 : 0), y + r * 0.95, z + Math.sin(a) * r * 0.45 * (j ? 1 : 0)); } }; // sọt tre đầy củ quả
- // 🛒 Chợ phiên: sạp không tường, mái bạt sọc đỏ trắng có diềm răng cưa, sọt tre trên mặt sạp, 2 sọt + bao phân trước sạp, cân đòn, bảng phấn, dây cờ đuôi nheo
+  // 🛒 Chợ phiên: sạp không tường, mái bạt sọc đỏ trắng có diềm răng cưa, sọt tre trên mặt sạp, 2 sọt + bao phân trước sạp, cân đòn, bảng phấn, dây cờ đuôi nheo
   { const S = SPOT.stall; put(box(3.0, 0.95, 1.2), '#b07a45', S.x, 0.48, S.z); for (const sx of [-1.4, 1.4]) for (const sz of [-0.5, 0.5]) put(box(0.09, 2.2, 0.09), '#7a4f2c', S.x + sx, 1.1, S.z + sz);
     for (let i = 0; i < 7; i++) { const g = box(3.3 / 7, 0.06, 1.7); g.rotateX(-0.22); put(g, i % 2 ? '#fff4e0' : '#e8604a', S.x - 1.65 + (i + 0.5) * (3.3 / 7), 2.25, S.z + 0.05); }
     for (let i = 0; i < 7; i++) { const g = new THREE.ConeGeometry(0.235, 0.24, 3); g.rotateX(Math.PI); g.scale(1, 1, 0.25); put(g, i % 2 ? '#fff4e0' : '#e8604a', S.x - 1.65 + (i + 0.5) * (3.3 / 7), 2.31, S.z + 0.9); } // diềm răng cưa mép trước
@@ -119,7 +119,7 @@ export function mountFarm(host) {
     { const g = box(0.55, 0.7, 0.05); g.rotateX(-0.22); put(g, '#7a4f2c', S.x + 1.85, 0.4, S.z + 0.75); const g2 = box(0.45, 0.58, 0.03); g2.rotateX(-0.22); put(g2, '#2f4f3a', S.x + 1.85, 0.41, S.z + 0.785); nav.blockCircle(S.x + 1.85, S.z + 0.75, 0.3); } // bảng phấn "Giá hôm nay"
     put(box(2.8, 0.015, 0.015), '#5a3b22', S.x, 2.02, S.z + 0.52); for (let i = 0; i < 9; i++) { const g = new THREE.ConeGeometry(0.09, 0.2, 3); g.rotateX(Math.PI); g.scale(1, 1, 0.2); put(g, ['#e8453f', '#ffd23f', '#3b9be8', '#5fb53a', '#ff8fb0'][i % 5], S.x - 1.2 + i * 0.3, 1.92 - Math.sin((i / 8) * Math.PI) * 0.1, S.z + 0.52); } // dây cờ đuôi nheo
     nav.block(S.x - 1.55, S.x + 1.55, S.z - 0.65, S.z + 0.65); nav.block(S.x - 1.2, S.x + 1.3, S.z + 0.7, S.z + 1.3); }
- // 🛠️ Tiệm Nông Cụ: tường kem + chân tường đá, mái ngói xanh lá có gờ, bảng gỗ cuốc + cào bắt chéo trên cửa, giá dụng cụ phải cửa, thùng bao hạt trái cửa, cửa sổ khung chữ thập
+  // 🛠️ Tiệm Nông Cụ: tường kem + chân tường đá, mái ngói xanh lá có gờ, bảng gỗ cuốc + cào bắt chéo trên cửa, giá dụng cụ phải cửa, thùng bao hạt trái cửa, cửa sổ khung chữ thập
   const p0 = parts.length; // Tiệm dựng theo trục riêng (cửa +z) rồi xoay 90° quanh tâm: cửa quay về đông
   { const S = SPOT.shop, fz = S.z + 1.17; put(box(3.3, 1.9, 2.3), '#f0d3a0', S.x, 0.95, S.z); put(box(3.42, 0.32, 2.42), '#a9a397', S.x, 0.16, S.z);
     for (const s of [-1, 1]) { const g = box(2.0, 0.16, 2.7); g.rotateZ(-s * 0.62); put(g, '#4f8a3c', S.x + s * 0.82, 2.35, S.z);
@@ -135,7 +135,7 @@ export function mountFarm(host) {
     put(box(0.62, 0.36, 0.46), '#b07a45', S.x - 1.4, 0.18, S.z + 1.55); for (let i = 0; i < 3; i++) { const g = new THREE.SphereGeometry(1, 8, 6); g.scale(0.13, 0.17, 0.12); put(g, '#ece0c4', S.x - 1.57 + i * 0.17, 0.48, S.z + 1.55); put(cyl(0.04, 0.05, 0.05, 6), '#8a5a2b', S.x - 1.57 + i * 0.17, 0.66, S.z + 1.55); } // thùng bao hạt giống trước tường, trái cửa
     for (const g of parts.slice(p0)) { g.translate(-S.x, 0, -S.z); g.rotateY(Math.PI / 2); g.translate(S.x, 0, S.z); } // cửa +z ⇒ +x
     nav.blockCircle(S.x + 1.55, S.z + 1.4, 0.35); nav.block(S.x - 1.25, S.x + 1.25, S.z - 1.75, S.z + 1.75); } // khung xoay: x ± 1,25 · z ± 1,75 (mái tới z ± 1,7); cách lối chính và lối trước cổng làng nam, không chạm ruộng 7
- // 🤖 Trạm Rô-bốt: nhỏ, thân hộp xám nhạt bo góc, mái vòm xanh ngọc, cửa cuốn sọc + bánh răng vàng + ô cửa tròn; cửa quay về NAM (camera 45° thấy mặt cửa).
+  // 🤖 Trạm Rô-bốt: nhỏ, thân hộp xám nhạt bo góc, mái vòm xanh ngọc, cửa cuốn sọc + bánh răng vàng + ô cửa tròn; cửa quay về NAM (camera 45° thấy mặt cửa).
   // Ăng-ten đèn (vàng: chưa thuê · xanh lá: đang thuê, nháy 1 s) và rô-bốt nhỏ vẫy tay cạnh cửa là vật động riêng (bên dưới).
   { const S = SPOT.robot, fz = S.z + 0.76; put(box(2.3, 0.12, 1.7), '#9aa7ad', S.x, 0.06, S.z); put(box(2.0, 1.45, 1.4), '#cfd8dc', S.x, 0.8, S.z);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(cyl(0.12, 0.12, 1.45, 8), '#c2ccd1', S.x + sx * 1.0, 0.8, S.z + sz * 0.7); put(box(2.15, 0.1, 1.55), '#b8c4c9', S.x, 1.55, S.z);
@@ -178,7 +178,7 @@ export function mountFarm(host) {
   const wellMesh = new THREE.Mesh(mergeGeometries(wellParts), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 })); root.add(wellMesh); let wellOp = 1; // +1 lệnh vẽ: giếng mờ 35 % khi che sạp
   // 🤖 Vật động của Trạm Rô-bốt: đèn ăng-ten (đổi emissive, không thêm đèn thật) + rô-bốt nhỏ vẫy tay cạnh cửa (ẩn khi đang thuê: rô-bốt ra ruộng làm).
   const robLight = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshStandardMaterial({ color: '#ffd23f', emissive: '#ffd23f', emissiveIntensity: 1.2 })); robLight.position.set(SPOT.robot.x + 0.45, 2.5, SPOT.robot.z); root.add(robLight);
- // 🤖 Win đứng chờ cạnh cửa Trạm: nhún 2 cm, chớp mắt; người chơi tới gần < 4 m thì quay sang, mắt cười, vẫy tay + bong bóng "Thuê Win làm ruộng nhé!"; đang thuê thì ẩn (Win ra ruộng).
+  // 🤖 Win đứng chờ cạnh cửa Trạm: nhún 2 cm, chớp mắt; người chơi tới gần < 4 m thì quay sang, mắt cười, vẫy tay + bong bóng "Thuê Win làm ruộng nhé!"; đang thuê thì ẩn (Win ra ruộng).
   const ST0 = { x: SPOT.robot.x - 1.5, z: SPOT.robot.z + 1.15, ry: 0.5 }, stWin = makeWin(); stWin.g.position.set(ST0.x, 0, ST0.z); stWin.g.rotation.y = ST0.ry; root.add(stWin.g); nav.blockCircle(ST0.x, ST0.z, 0.3);
 
   // ---------- Cây: 1 InstancedMesh (thân + tán, màu đỉnh × màu từng cây): vài cây quanh làng + vành rừng ngoài cùng ----------
@@ -231,7 +231,7 @@ export function mountFarm(host) {
   slot(17, '🌱 Đất mở thêm sau', '', '#e6f5c8'); sign(17, 2.4, 1.2, X - 39.2, 1.25, Z + 2.25, 0.8);
   const signMesh = new THREE.Mesh(mergeGeometries(signs), new THREE.MeshBasicMaterial({ map: tex }));
   root.add(signMesh);
- // Biển treo cửa Trạm khi mình đang thuê: "Win đang ra ruộng · còn 1 ngày 4 giờ" (ô atlas 19, đổi chữ mỗi phút; chỉ người thuê thấy)
+  // Biển treo cửa Trạm khi mình đang thuê: "Win đang ra ruộng · còn 1 ngày 4 giờ" (ô atlas 19, đổi chữ mỗi phút; chỉ người thuê thấy)
   slot(19, 'Win đang ra ruộng', '', '#dff4f3');
   const doorSign = new THREE.Mesh(signGeo(19, 1.1, 0.55, SPOT.robot.x - 0.3, 0.95, SPOT.robot.z + 0.84, 0), new THREE.MeshBasicMaterial({ map: tex })); doorSign.visible = false; root.add(doorSign);
   document.fonts?.load(`800 40px ${FONT}`).then(() => { for (const [k, a] of Object.entries(SLOTS)) slot(Number(k), ...a, true); host.dirty?.(); }).catch(() => {}); // vẽ lại chữ khi font Baloo 2 tải xong
@@ -249,9 +249,9 @@ export function mountFarm(host) {
   const STILL = WEAK || !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const marks = makeDryMarks(root, N, { low: WEAK, still: STILL }); // 💧 khô / ẩm (kho-am): decal nứt / bóng ướt + icon 💧 🐛, +2 lệnh vẽ (máy yếu +1, không nhảy)
   const crops = makeCrops(root, N); // 🌱 cây 3 trạng thái (cropviz.js / cropmesh.js): 3 lưới dùng chung, thay bụi + quả cũ
- // 🌟 Cây Công Đức (thiết kế qua-len-cap 3.2b, đã duyệt ảnh): dáng theo mốc, cả khu chung 7 lưới (src/farm/merit3d.js).
+  // 🌟 Cây Công Đức (thiết kế qua-len-cap 3.2b, đã duyệt ảnh): dáng theo mốc, cả khu chung 7 lưới (src/farm/merit3d.js).
   const merit = makeMeritView({ root, camera, viewH: () => host.renderer.domElement.clientHeight || innerHeight }), meritRipe = {}; let meritSeen = false;
- // Rào gỗ pastel: cọc 0,12 m + nắp trắng, 2 thanh ngang, cổng 1,6 m giữa mép quay về quảng trường; màu theo trạng thái ruộng (vẽ lại khi bản đồ đổi).
+  // Rào gỗ pastel: cọc 0,12 m + nắp trắng, 2 thanh ngang, cổng 1,6 m giữa mép quay về quảng trường; màu theo trạng thái ruộng (vẽ lại khi bản đồ đổi).
   const FENCE = ['#e8a0b4', '#9cc7f0', '#f2cf6b', '#b9e09a', '#d9b3f0', '#f6b48a', '#8fd6c8', '#ffb3c7', '#f59e9e', '#a7b8f5', '#c7e39a', '#f7c6a3'];
   const fence = inst(new THREE.BoxGeometry(1, 1, 1), PLOTS * 48, { roughness: 0.75 }); const fenceOf = [];
   { let k = 0; const add = (n, w, h, d, x, y, z, cap) => { m4.compose(ps.set(x, y, z), q.identity(), sc.set(w, h, d)); fence.setMatrixAt(k, m4); fenceOf[k++] = cap ? -n : n; };
@@ -268,7 +268,7 @@ export function mountFarm(host) {
   const propGeo = mergeGeometries([tint(box(0.62, 0.36, 0.5).translate(0, 0.18, 0), '#d9ad73'), tint(box(0.66, 0.05, 0.54).translate(0, 0.28, 0), '#9a6a3e'), ...[0, 1, 2, 3, 4].map((i) => tint(new THREE.OctahedronGeometry(0.1, 0).translate(-0.18 + (i % 3) * 0.18, 0.42, -0.08 + (i > 2 ? 0.16 : 0)), ['#e8604a', '#ff9f3a', '#ffd23f', '#e8604a', '#9ad08a'][i])),
     tint(cyl(0.2, 0.14, 0.26, 8).translate(-0.85, 0.13, 0.05), '#c9683f'), tint(ico(0.22).translate(-0.85, 0.38, 0.05), '#6fae55'), ...[0, 1, 2].map((i) => tint(new THREE.OctahedronGeometry(0.07, 0).translate(-0.85 + Math.cos(i * 2.1) * 0.13, 0.52, 0.05 + Math.sin(i * 2.1) * 0.13), FLC[i]))]);
   const props = inst(propGeo.scale(1.2, 1.2, 1.2), PLOTS, { vertexColors: true });
- // Ruộng của mình (bỏ biển "RUỘNG CỦA BẠN", nhận ra bằng rào sáng): rào vàng sáng (màu instance > 1 nên sáng hơn ánh đèn thường)
+  // Ruộng của mình (bỏ biển "RUỘNG CỦA BẠN", nhận ra bằng rào sáng): rào vàng sáng (màu instance > 1 nên sáng hơn ánh đèn thường)
   // + một khung quầng vàng mờ trên đất ôm sát rào (1 lệnh vẽ, cộng sáng, không ghi chiều sâu). Ruộng người khác giữ màu nhạt.
   const WHITE = new THREE.Color('#ffffff'), MINE_RAIL = new THREE.Color().setRGB(1.2, 0.58, 0.0), MINE_POST = new THREE.Color().setRGB(1.3, 1.0, 0.3);
   const glowMat = new THREE.MeshBasicMaterial({ color: '#ffd84a', transparent: true, opacity: 0.38, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -305,7 +305,7 @@ export function mountFarm(host) {
     mapBusy = true;
     try { setData(await call('GET', '/farm/map')); } catch (e) { mapAt = Date.now(); if (e.code !== 'off') console.warn('[farm] map', e.code); } finally { mapBusy = false; }
   }
- // POST: không tự thử lại theo vòng; lỗi thì toast "Thử lại" để người bấm.
+  // POST: không tự thử lại theo vòng; lỗi thì toast "Thử lại" để người bấm.
   async function post(path, body, { quiet = false, soft = null } = {}) { // soft(e) true: người gọi tự xử lỗi nhẹ (không toast lỗi, không tải lại)
     if (sending) return null;
     sending = true;
@@ -333,12 +333,12 @@ export function mountFarm(host) {
         const k = (n - 1) * BEDS + i, b = beds[i] || F.emptyBed(0), s = F.stageOf(b, t, rob), [x, z] = bedXZ(n, i);
         soil.setColorAt(k, col.set(s.st === 'locked' ? SOIL.locked : s.st === 'dead' && b.c && !F.isMerit(b.c) ? SOIL.rot : s.st === 'hard' ? SOIL.hard : s.st === 'rest' ? SOIL.rest : s.st === 'needfert' ? SOIL.needfert : s.wet ? SOIL.wet : SOIL.empty));
         if (s.st === 'locked') { m4.compose(ps.set(x, 0, z), q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, (k * 2.3) % 6.28), sc.set(1, 1, 1)); wild.setMatrixAt(nw++, m4); continue; } // ô cỏ chưa mở: cỏ sẫm có hoa dại
- // 💧 khô / ẩm (kho-am): khô + cây đang lớn = đất cát nứt + 💧 nhảy + cây rũ; ẩm = nâu sẫm bóng ướt; ẩm còn < 2 giờ = 💧 mờ; có sâu = 🐛 (khô + sâu hiện cả hai).
+        // 💧 khô / ẩm (kho-am): khô + cây đang lớn = đất cát nứt + 💧 nhảy + cây rũ; ẩm = nâu sẫm bóng ướt; ẩm còn < 2 giờ = 💧 mờ; có sâu = 🐛 (khô + sâu hiện cả hai).
         // Trống khô: cát, không nứt, không icon. Cây Công Đức luôn ẩm (không khô); chín / héo / dập / hư không 💧.
         const grow = s.st === 'seed' || s.st === 'sprout' || s.st === 'grow', thirsty = !!b.c && grow && !s.wet && !F.isMerit(b.c);
         if (thirsty) marks.soil(x, z, 0); else if (s.wet && (b.c || s.st === 'empty')) marks.soil(x, z, 1);
         if (b.c && grow) { const drop = thirsty ? 1 : !F.isMerit(b.c) && wetLeft(s, t, rob) < DRY_SOON ? 2 : 0; if (drop || s.pest) marks.icon(x, 0.55, z, drop, !!s.pest); }
- // 🟤 độ tươi (do-tuoi): đất chai / nghỉ có 4 rãnh cuốc; dập viền cam nhấp nháy chậm; hư ⛏ trên đầu luống (dùng chung 2 lưới khô / ẩm, không thêm lệnh vẽ)
+        // 🟤 độ tươi (do-tuoi): đất chai / nghỉ có 4 rãnh cuốc; dập viền cam nhấp nháy chậm; hư ⛏ trên đầu luống (dùng chung 2 lưới khô / ẩm, không thêm lệnh vẽ)
         if (s.st === 'hard' || s.st === 'rest') marks.soil(x, z, 2);
         if (!b.c) continue;
         const fresh = F.isMerit(b.c) ? -1 : FR_OF[s.st] ?? -1;
@@ -370,14 +370,14 @@ export function mountFarm(host) {
       else if (st === 'mine') slot(n - 1, `Ruộng ${n} · ${myName()}`, '⚙️ bấm để cài đặt', '#ffd23f', '#4a2e1a', '#f0a800'); // bảng tên ruộng mình mở Cài đặt
       else slot(n - 1, p?.n || '?', st === 'held' ? '⏳ đang giữ chỗ' : `cấp ${p?.lv || 1}`, `#${col.set(FENCE[n - 1]).lerp(WHITE, 0.45).getHexString()}`);
     }
- // Ruộng của mình nổi bật: rào vàng sáng + quầng vàng mờ dưới chân rào, không còn biển lớn; ruộng người khác màu nhạt.
+    // Ruộng của mình nổi bật: rào vàng sáng + quầng vàng mờ dưới chân rào, không còn biển lớn; ruộng người khác màu nhạt.
     for (let k = 0; k < fence.count; k++) { const n = Math.abs(fenceOf[k]), st = plotState(n); fence.setColorAt(k, fenceOf[k] < 0 ? (st === 'mine' ? col.copy(MINE_POST) : col.set('#fffaf0')) : st === 'free' ? col.set('#f4efe2') : st === 'held' ? col.set('#fff1c8') : st === 'mine' ? col.copy(MINE_RAIL) : col.set(FENCE[n - 1]).lerp(WHITE, 0.45)); }
     const mp = myPlot(); mineGlow.visible = !!mp; if (mp && glowFor !== mp) { mineGlow.geometry.dispose(); mineGlow.geometry = glowFrame(BOX[mp]); glowFor = mp; }
     if (fence.instanceColor) fence.instanceColor.needsUpdate = true;
     host.dirty?.();
   }
 
- // ---------- HUD (thẻ trên trái, ảnh 02) + thanh công cụ ô to ----------
+  // ---------- HUD (thẻ trên trái, ảnh 02) + thanh công cụ ô to ----------
   function renderHud() {
     if (!ui || !me) return;
     const L2 = me.me, gifts = F.lvGiftsReady(L2.xp, L2.lvg || 0).length, S = F.SEASONS[me.season], day = Math.floor((now() - (me.seasonEnd - 92 * F.DAY)) / F.DAY) + 1;
@@ -408,8 +408,8 @@ export function mountFarm(host) {
   // ---------- Hành động trên ruộng mình ----------
   const myBeds = () => (myPlot() ? me.plot.beds : []);
   const rob0 = () => robOf(myPlot());
- // Mỗi cú bấm = một việc trên MỘT luống (bỏ Tưới hết / Thu hết / Gieo lại hết). Bấm nhiều luống liền tay chỉ gom 300 ms thành một request
- // (≤ 32 việc: ít POST hơn); không bao giờ gửi `buy`: hết hạt / phân thì báo ra Tiệm mua, không tự mua.
+  // Mỗi cú bấm = một việc trên MỘT luống (bỏ Tưới hết / Thu hết / Gieo lại hết). Bấm nhiều luống liền tay chỉ gom 300 ms thành một request
+  // (≤ 32 việc: ít POST hơn); không bao giờ gửi `buy`: hết hạt / phân thì báo ra Tiệm mua, không tự mua.
   let qActs = [], qT = 0;
   function act(acts) { qActs.push(...acts); clearTimeout(qT); qT = setTimeout(flushActs, 300); }
   async function flushActs() {
@@ -466,7 +466,7 @@ export function mountFarm(host) {
     body.querySelector('button').onclick = async () => { close(); const r = await post('/farm/expand', { cell: i }); if (r?.ok) floatText(`🌱 Ô ${n} · −${num(price)} 🪷`, '#16a34a'); };
   }
 
- // ---------- Thu hoạch ruộng mình: không mở thẻ ----------
+  // ---------- Thu hoạch ruộng mình: không mở thẻ ----------
   // Mỗi luống: "+điểm ⭐" nổi trên luống + dòng nhỏ "10 trái vào kho" (+ 🥕✨ Cà rốt vàng). Hàng chờ nhiều luống: hết hàng chờ mới hiện MỘT dòng toast nhỏ tổng.
   // Thu hộ ruộng người khác giữ toast riêng (visit). Ra chợ bán: nút 📖 Sổ → Chợ & Tiệm / Space cạnh sạp Chợ phiên.
   const harvBag = [];
@@ -490,11 +490,11 @@ export function mountFarm(host) {
     document.body.appendChild(e); setTimeout(() => e.remove(), 1500);
   }
 
- // ---------- Thẻ nhận ruộng: bản đồ minh hoạ nhìn từ trên xuống (ảnh 03, gameflow S02–S03) ----------
+  // ---------- Thẻ nhận ruộng: bản đồ minh hoạ nhìn từ trên xuống (ảnh 03, gameflow S02–S03) ----------
   const wellSteps = (n) => { const P = BOX[n]; return Math.max(1, Math.round(Math.hypot(P.cx - SPOT.well.x, P.gz - SPOT.well.z) / 1.6)); };
   const neighbors = (n) => { const P = BOX[n]; return BOX.filter((Q) => Q && Q.n !== n && Q.south === P.south && ((Q.far === P.far && Math.abs(Q.c - P.c) === 1) || (Q.c === P.c && Q.far !== P.far))).map((Q) => plotInfo(Q.n)).filter((p) => p && !p.free && p.n).map((p) => p.n); };
   const spotText = (n) => { const P = BOX[n]; return !P.far ? (P.c === 2 ? 'sát lối qua Vườn Pet' : P.c === 1 ? 'ngay trước quảng trường' : 'cạnh cây đa') : P.c === 2 ? 'hàng sau, gần Vườn Pet' : 'hàng sau, yên tĩnh'; };
- // Bản đồ ruộng xoay 45° + ép dẹt theo góc nghiêng camera (ui-v2/09): ruộng nằm đúng chỗ như trên màn hình (Vườn Pet dưới phải, Giếng Đình trên phải, Bờ Tre dưới trái).
+  // Bản đồ ruộng xoay 45° + ép dẹt theo góc nghiêng camera (ui-v2/09): ruộng nằm đúng chỗ như trên màn hình (Vườn Pet dưới phải, Giếng Đình trên phải, Bờ Tre dưới trái).
   // Toạ độ màn: u = (x − z)/√2, v = (x + z)/√2 × 0,6; chữ không xoay. Cây đa vẽ đúng chỗ ngoài làng phía tây.
   function claimMap(sel, sug, k) {
     const K = 0.6, S2 = Math.SQRT1_2, uv = (x, z) => [(x - z) * S2, (x + z) * S2 * K];
@@ -562,14 +562,14 @@ export function mountFarm(host) {
     loadMap(true).then(draw2);
   }
 
- // ---------- Ghé ruộng người khác: bảng nhỏ cạnh ô ruộng (ngắn gọn) · 💧 Tưới giùm · 🐛 Bắt sâu giùm · 🧺 Thu hoạch hộ (luật ở Worker) ----------
+  // ---------- Ghé ruộng người khác: bảng nhỏ cạnh ô ruộng (ngắn gọn) · 💧 Tưới giùm · 🐛 Bắt sâu giùm · 🧺 Thu hoạch hộ (luật ở Worker) ----------
   let cvRect = null, cvRectAt = -1e9; const _sv = new THREE.Vector3(); // khung canvas đọc 1 lần mỗi khung hình (đặt lại ở update, tối đa 100 ms)
   const canvasRect = () => { const t = performance.now(); if (!cvRect || t - cvRectAt > 100) { cvRect = host.renderer.domElement.getBoundingClientRect(); cvRectAt = t; } return cvRect; };
   const screenOf = (x, y, z) => { const v = _sv.set(x, y, z).project(camera), r = canvasRect(); return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height }; };
   const ripe8Of = (n) => { const p = plotInfo(n), t = now(); return bedsOf(n, t).map((b, i) => [F.stageOf(b, t, p.rob), i, b]).filter(([s]) => s.age >= R.pickMin && s.keep > 0); };
- // Bấm một luống ruộng hàng xóm (ảnh 12 / 15 / 16): bảng ≈ 300 px, 1 dòng thông tin + đúng 1 hành động hợp với luống đó.
+  // Bấm một luống ruộng hàng xóm (ảnh 12 / 15 / 16): bảng ≈ 300 px, 1 dòng thông tin + đúng 1 hành động hợp với luống đó.
   // Ruộng chưa trồng gì: chỉ đầu bảng + "Chưa có gì để giúp". Đang lớn mà khô: Tưới giùm (cả ruộng, +1 🪷 / lần). Có sâu (cả Cây Công Đức): Bắt sâu giùm (cả ruộng, +1 🪷 / lần;
- // thiết kế qua-len-cap; hai nút liền nhau. Chín: Hái giùm (1 luống). Đã hư: Dọn dẹp giùm (1 🪷 bạn · chủ −1 🪷).
+  // thiết kế qua-len-cap; hai nút liền nhau. Chín: Hái giùm (1 luống). Đã hư: Dọn dẹp giùm (1 🪷 bạn · chủ −1 🪷).
   function openVisit(n, bed0 = -1) {
     const p = plotInfo(n);
     if (!p || p.free) return myPlot() ? toast('Ruộng còn trống') : openClaim();
@@ -636,7 +636,7 @@ export function mountFarm(host) {
         helpOn(n, p.n, 1200); fx('pick', i, n);
         const mx = r.picked.find((x) => x.merit); // 🌟 Cây Công Đức: 🪷 vào ví, không có nông sản (máy gửi 1 luống / lần)
         if (mx) { floatAt(bx, bz, `+${num(r.lotus || mx.mine)} 🪷`, '#b45309'); toast(`🧺 Hái giùm Cây Công Đức của ${p.n} · bạn +${num(mx.mine)} 🪷, ${p.n} +${num(mx.theirs)} 🪷${mx.extra ? ' · ✨ Cây ra thêm 1 hạt cho chủ ruộng' : ''}`); loadMe(); loadMap(true); return; }
- // (hái giùm = hái trộm nông sản thật, thiết kế qua-len-cap 7.2; đơn vị trái): "🧺 Hái được 2 trái 🥬 Rau muống · +3 điểm"; nhiều luống "Hái được 4 luống: 8 trái nông sản".
+        // (hái giùm = hái trộm nông sản thật, thiết kế qua-len-cap 7.2; đơn vị trái): "🧺 Hái được 2 trái 🥬 Rau muống · +3 điểm"; nhiều luống "Hái được 4 luống: 8 trái nông sản".
         const mine = r.picked.reduce((a, x) => a + x.me, 0), took = r.picked.reduce((a, x) => a + (x.mine || 0), 0), c1 = F.CROPS[r.picked[0]?.c];
         const what = r.picked.length > 1 ? `${r.picked.length} luống: ${F.trai(took)} nông sản` : `${F.trai(took)} ${c1?.emoji || ''} ${c1?.name || ''}`;
         let hint = ''; if (took) { try { if (!localStorage.getItem('farm-steal-hint')) { localStorage.setItem('farm-steal-hint', '1'); hint = ' · Gom đủ 10 trái là bán được 1 phần ở Chợ nhé'; } } catch { /* ẩn danh */ } }
@@ -652,7 +652,7 @@ export function mountFarm(host) {
       });
     });
   }
- // Bảng luống / ruộng tự đóng khi nhân vật mình đi ra xa: đã rời chỗ đứng lúc mở ≥ 1 m và cách luống > 3 m (bấm từ xa thì không đóng ngay).
+  // Bảng luống / ruộng tự đóng khi nhân vật mình đi ra xa: đã rời chỗ đứng lúc mở ≥ 1 m và cách luống > 3 m (bấm từ xa thì không đóng ngay).
   let away = null;
   const awayGone = (a, p) => !!(a && p && Math.hypot(p.x - a.px, p.z - a.pz) >= 1 && Math.hypot(p.x - a.x, p.z - a.z) > 3);
   function watchAway(root, x, z) { const p = host.me(); away = p ? { root, x, z, px: p.x, pz: p.z } : null; }
@@ -672,7 +672,7 @@ export function mountFarm(host) {
   }
   function floatAt(x, z, text, color, ms = 1500) { const q2 = screenOf(x, 0.8, z), e = el('div', 'nt-float', esc(text)); e.style.left = `${q2.x}px`; e.style.top = `${q2.y}px`; e.style.color = color; if (ms !== 1500) { e.style.animationDuration = `${ms}ms`; e.classList.add('long'); } document.body.appendChild(e); setTimeout(() => e.remove(), ms); }
 
- // ---------- Đi tới luống rồi mới làm + hàng chờ việc ----------
+  // ---------- Đi tới luống rồi mới làm + hàng chờ việc ----------
   // Mọi việc trên luống / ruộng: nhân vật đi tới sát chỗ đó (A*), luống đánh dấu; tới nơi mới gửi máy chủ rồi chạy động tác ≈ 1 s.
   // Bấm luống khác khi đang làm / đang đi: việc mới XẾP HÀNG (tối đa 5), xong việc này tự đi sang việc kế. Phím di chuyển hoặc bấm chỗ trống trên cảnh: huỷ cả hàng.
   // Đứng sẵn trong 1,2 m thì làm luôn. Không tới được trong 20 s thì huỷ cả hàng, báo một dòng. Vị trí chỉ kiểm ở máy người chơi.
@@ -789,8 +789,8 @@ export function mountFarm(host) {
     host.dirty?.();
     winTick(tm, pnow, 83);
   }
- // 🤖 Win trên ruộng đang thuê: đi từng luống mở theo thứ tự (1,2 m/s trên lối, dừng 3 s), làm đúng việc của luống: đang lớn = tưới (mắt nheo, tia nước)
- // chín = giơ giỏ (mắt cười, "+N" vàng), trống = đứng nhìn (Win không gieo), đất chờ bón lót = cúi rắc phân nâu. Chỉ là hoạt ảnh ở máy người xem, tính từ /farm sẵn có
+  // 🤖 Win trên ruộng đang thuê: đi từng luống mở theo thứ tự (1,2 m/s trên lối, dừng 3 s), làm đúng việc của luống: đang lớn = tưới (mắt nheo, tia nước)
+  // chín = giơ giỏ (mắt cười, "+N" vàng), trống = đứng nhìn (Win không gieo), đất chờ bón lót = cúi rắc phân nâu. Chỉ là hoạt ảnh ở máy người xem, tính từ /farm sẵn có
   // ngực 3 chấm = số ngày thuê còn lại; bi ăng-ten xanh nháy 1 s. Không request, không relay, không Convex. Trong khu ≤ 12 lần / giây, ngoài khu 1 lần / giây.
   const fieldWins = new Map(), winBodies = [], winDwell = {}; let winAt = 0;
   function winTick(tm, pnow, every) {
@@ -827,7 +827,7 @@ export function mountFarm(host) {
   }
 
 
- // ---------- Bảng luống của mình (ui-v2/01): bấm luống → bảng nhỏ cạnh luống, 5 việc, mỗi việc 1 luống; bỏ thanh công cụ dưới ----------
+  // ---------- Bảng luống của mình (ui-v2/01): bấm luống → bảng nhỏ cạnh luống, 5 việc, mỗi việc 1 luống; bỏ thanh công cụ dưới ----------
   function openBed(i) {
     const b = myBeds()[i], t = now(), s0 = F.stageOf(b, t, rob0());
     if (s0.st === 'locked') return buyCell(i);
@@ -854,7 +854,7 @@ export function mountFarm(host) {
     const { body, root, close } = openCard({ title: head, sub, tone: 'c', at: screenOf(bx, 0.4, bz) });
     watchAway(root, bx, bz);
     root.classList.add('bed');
- // chỉ hiện việc dùng được cho luống này (không hiện nút mờ): có cây thì ẩn Gieo, đất ẩm ẩn Tưới, chưa chín / trống ẩn Thu.
+    // chỉ hiện việc dùng được cho luống này (không hiện nút mờ): có cây thì ẩn Gieo, đất ẩm ẩn Tưới, chưa chín / trống ẩn Thu.
     const need = A.filter(([, , , , ok, , short]) => ok || short); // hết phân / hết nước vẫn hiện, nút xám ghi "không đủ …", bấm không làm gì // Aha 12/11: nút Dọn dẹp (nhổ cây) vẫn hiện cho mọi luống có cây
     const note = growing ? (s0.wet ? '' : '🌵 Đất khô · cây đứng lại') : !need.length ? 'Chưa cần làm gì' : ''; // ảnh 27: bỏ dòng "🌱 chín sau …" cuối bảng; kho-am: khô thì dòng đỏ nâu + nút to "💧 Tưới ngay"
     if (timers) { // đồng hồ đếm ngược trong đầu bảng, cập nhật mỗi giây tới khi bảng đóng
@@ -868,7 +868,7 @@ export function mountFarm(host) {
       close(); goBed(i, () => { tool = k; useTool(i); });
     }; });
   }
- // 🟤 Thẻ luống theo độ tươi (do-tuoi ảnh 48): Dập (Thu ngay · 30 %, đếm tới THỐI) → Hư (⛏ Cuốc lại đất) → Đất nghỉ (đếm ngược) → Sẵn sàng (bón lót).
+  // 🟤 Thẻ luống theo độ tươi (do-tuoi ảnh 48): Dập (Thu ngay · 30 %, đếm tới THỐI) → Hư (⛏ Cuốc lại đất) → Đất nghỉ (đếm ngược) → Sẵn sàng (bón lót).
   // Chỉ client, luật như cũ: "Cuốc lại đất" luống hư = dọn + cày trong MỘT lần gửi (Worker: clear → đất chai → plow 1 🪷, nghỉ R.restDeadMs); đất chai sót lại chỉ cày.
   function openFreshBed(i, b, s0, c, bx, bz, fert) {
     const st = s0.st, nm = c ? `${c.emoji} ${c.name}` : '🟫 Luống', rest = R.restDeadMs / F.HOUR, bal = Number(me.balance ?? Infinity), poor = bal < R.plowCost; // ví thiếu 🪷: nút cuốc xám (Worker trả 409 'money' cho cả lượt)
@@ -903,11 +903,11 @@ export function mountFarm(host) {
     body.innerHTML = A.map(([k, ic, nm, sb, , cl]) => `<button class="nt-act ${cl}" data-k="${k}"><em>${ic}</em><span><b>${nm}</b>${esc(sb)}</span></button>`).join('') + `<div class="nt-help-n${A.length ? '' : ' big'}">${A.length ? 'Không cần tưới, không héo, không chết' : 'Đang lớn · không cần tưới, không bón'}</div>`;
     body.querySelectorAll('[data-k]').forEach((btn) => { btn.onclick = () => { const k = btn.dataset.k; close(); goBed(i, () => { tool = k; useTool(i); }); }; });
   }
- // 🎁 Bảng Quà lên cấp: chunk lười src/farm/lvgift.js (thiết kế qua-len-cap), mở khi bấm cụm "Cấp + thanh XP" trên HUD.
+  // 🎁 Bảng Quà lên cấp: chunk lười src/farm/lvgift.js (thiết kế qua-len-cap), mở khi bấm cụm "Cấp + thanh XP" trên HUD.
   function openGifts() {
     import('./lvgift.js').then(({ openLvGift }) => openLvGift({ me: () => me, post, after: () => renderHud(), seeds: () => { const k = myBeds().findIndex((b) => b.o && !b.c && !b.s); if (k < 0) return toast(myPlot() ? 'Chưa có luống trống · thu hoạch hoặc dọn một luống trước' : 'Bạn chưa có ruộng'); closeCard(); openSeeds(k); } })).catch(() => toast('Mạng chập chờn, thử lại nhé'));
   }
- // Khung "🌱 Gieo vào Luống N": bấm đất trống mở thẳng; bấm một thẻ còn hạt = gieo ngay (không nút Gieo, không nhấn đúp); không có giá.
+  // Khung "🌱 Gieo vào Luống N": bấm đất trống mở thẳng; bấm một thẻ còn hạt = gieo ngay (không nút Gieo, không nhấn đúp); không có giá.
   // Thẻ: "có N" / "hết hạt", emoji, tên, số giờ, "chín hh:mm". Hạt vừa gieo lần trước đứng đầu lưới. Khung vừa khung nhìn, nằm trên Dock, lưới cuộn bên trong.
   let lastSown = '';
   function openSeeds(i) {
@@ -940,7 +940,7 @@ export function mountFarm(host) {
     root.style.top = `${top}px`; root.style.maxHeight = `${Math.max(260, bottom - top)}px`;
   }
 
- // ---------- Sổ nông trại (Tab): 🏆 Xếp hạng · 🧺 Chợ & Tiệm · 📬 Tin (bỏ tab Rô-bốt, Cài đặt) ----------
+  // ---------- Sổ nông trại (Tab): 🏆 Xếp hạng · 🧺 Chợ & Tiệm · 📬 Tin (bỏ tab Rô-bốt, Cài đặt) ----------
   let bookTab = 'rank';
   async function openBook(tab = bookTab) {
     bookTab = ['rank', 'trade', 'inbox'].includes(tab) ? tab : 'rank';
@@ -954,7 +954,7 @@ export function mountFarm(host) {
     else if (bookTab === 'trade') tradePane(pane);
     else inboxPane(pane);
   }
- // Tab "🧺 Chợ & Tiệm": mua bán từ xa, 2 nút mở đúng hai khung như khi bấm nhà (chủ sản phẩm không phản đối nên giữ).
+  // Tab "🧺 Chợ & Tiệm": mua bán từ xa, 2 nút mở đúng hai khung như khi bấm nhà (chủ sản phẩm không phản đối nên giữ).
   function tradePane(pane) {
     pane.innerHTML = `<div class="nt-trade"><button data-o="stall"><em>🛒</em><span><b>Chợ phiên</b>Mua và bán: nông sản, hạt giống, phân pet</span></button><button data-o="shop" class="g"><em>🛠️</em><span><b>Tiệm Nông Cụ</b>Dụng cụ</span></button></div>
       <div class="nt-help-n">Mua bán từ xa ở đây, hoặc đi tới sạp / tiệm ở quảng trường rồi bấm Space. Thuê rô-bốt ở 🤖 Trạm Rô-bốt.</div>`;
@@ -971,8 +971,8 @@ export function mountFarm(host) {
       <div class="nt-row" style="background:#fdf2f8;border-radius:10px;padding:8px"><div class="f">${d.me ? `Bạn hạng <b>${d.me.rank}</b> · ${num(d.me.pts)} điểm${d.me.above ? ` · còn ${num(d.me.above.gap)} điểm để vượt ${esc(d.me.above.name)}` : d.me.lead != null ? ` · hơn hạng 2: ${num(d.me.lead)} điểm` : ''}` : 'Bạn chưa có điểm kỳ này'}<br><small>Chốt ${esc(close)} · điểm = 1,5 × lãi × ★ (trần ${num(R.dayCap)} / ngày)</small></div></div>`;
     pane.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => rankPane(pane, b.dataset.k); });
   }
- // ---------- Ba nhà, ba khung: 🛒 Chợ phiên = mua và bán (Bán nông sản + phân pet · Mua hạt + phân pet) · 🛠️ Tiệm Nông Cụ = chỉ dụng cụ · 🤖 Trạm Rô-bốt = thuê rô-bốt ----------
- // Chợ làm lại: không giỏ; mỗi dòng / thẻ tự có nút chỉ ghi "Bán" / "Mua"; số lượng ở bộ đếm, tổng tiền là dòng nhỏ dưới bộ đếm.
+  // ---------- Ba nhà, ba khung: 🛒 Chợ phiên = mua và bán (Bán nông sản + phân pet · Mua hạt + phân pet) · 🛠️ Tiệm Nông Cụ = chỉ dụng cụ · 🤖 Trạm Rô-bốt = thuê rô-bốt ----------
+  // Chợ làm lại: không giỏ; mỗi dòng / thẻ tự có nút chỉ ghi "Bán" / "Mua"; số lượng ở bộ đếm, tổng tiền là dòng nhỏ dưới bộ đếm.
   // Luật, giá (rules.js, bảng BA), route /farm/shop, sổ cái giữ nguyên; mỗi lần bấm gửi một món ("Bán hết" một request nhiều món).
   function openShop(kind, focus = '') { // focus 'buy': mở thẳng tab Mua của Chợ phiên
     const [title, sub, tone] = { stall: ['🛒 Chợ phiên', 'Mua và bán: nông sản, hạt giống, phân pet', ''], shop: ['🛠️ Tiệm Nông Cụ', 'Dụng cụ làm ruộng', 'g'], robot: ['🤖 Thuê Rô-bốt', `Trạm Rô-bốt · thuê ${R.robotHours} giờ`, 'b'] }[kind] || [];
@@ -983,7 +983,7 @@ export function mountFarm(host) {
     const pane = el('div'); body.appendChild(pane); if (kind === 'stall') pane.dataset.tab = focus === 'sell' ? 'sell' : 'buy'; // tab Mua đứng trước và mở mặc định (code chưa từng có luật "kho có hàng thì mở Bán")
     (kind === 'stall' ? stallPane : kind === 'shop' ? toolPane : robotPane)(pane);
   }
- // sau mỗi lần mua / bán thành công, số 🪷 (ô chợ + thanh trên + chip góc trên phải Vườn Pet) và số phân phải khớp ngay. Câu trả lời /farm/shop đã kèm ví + kho
+  // sau mỗi lần mua / bán thành công, số 🪷 (ô chợ + thanh trên + chip góc trên phải Vườn Pet) và số phân phải khớp ngay. Câu trả lời /farm/shop đã kèm ví + kho
   // nếu ví trong đó chưa đổi (đọc trễ) thì tạm cộng / trừ đúng số tiền, rồi đọc lại /farm/me một lần (1 request mỗi giao dịch) để chốt.
   async function afterTrade(pane, b0, delta, paint) {
     if (delta && me.balance === b0) { me.balance = b0 + delta; renderHud(); host.onBalance?.(me.balance); }
@@ -1003,11 +1003,11 @@ export function mountFarm(host) {
     return set;
   }
   const cropOf = (id) => F.CROPS[id] || F.RARE[id];
- // 🛒 Chợ phiên: MUA và BÁN đều gom giỏ, mỗi cột MỘT nút gửi cả giỏ trong MỘT request /farm/shop (Worker kiểm đủ cả giỏ rồi ghi một batch; một món thiếu thì từ chối cả giỏ).
+  // 🛒 Chợ phiên: MUA và BÁN đều gom giỏ, mỗi cột MỘT nút gửi cả giỏ trong MỘT request /farm/shop (Worker kiểm đủ cả giỏ rồi ghi một batch; một món thiếu thì từ chối cả giỏ).
   // Trái cột Bán (tím): dòng nông sản + phân pet, bộ đếm − n + ×5 ×10 (mặc định 0), "Bán hết" đưa cả kho vào giỏ; đáy "Giỏ: N món · nhận X 🪷" + "Bán giỏ này".
   // Phải cột Mua (xanh): thẻ phân pet (kho chung) + hạt đúng mùa, chỉ bộ đếm (không nút Mua từng thẻ); đáy "Giỏ: N món · trả X 🪷" + "Mua giỏ này", thiếu 🪷 thì nút xám + chữ đỏ "thiếu N 🪷".
   function stallPane(pane) {
- // 🎁 Chip "Cửa hàng đặc biệt": mốc cfg.specialShopAt (admin dời được), mặc định 20/11/2026 00:00 giờ VN; null / 0 thì ẩn. Đếm ngày → giờ → "sắp mở!"; tới mốc thành nút vàng "đang mở" (chưa có hàng).
+    // 🎁 Chip "Cửa hàng đặc biệt": mốc cfg.specialShopAt (admin dời được), mặc định 20/11/2026 00:00 giờ VN; null / 0 thì ẩn. Đếm ngày → giờ → "sắp mở!"; tới mốc thành nút vàng "đang mở" (chưa có hàng).
     const spAt = me.cfg?.specialShopAt === undefined ? Date.UTC(2026, 10, 19, 17) : Number(me.cfg.specialShopAt) || 0, spLeft = spAt - now();
     const special = () => !spAt ? '' : `<button class="nt-special${spLeft <= 0 ? ' open' : ''}" data-sp>🎁 Cửa hàng đặc biệt · ${spLeft <= 0 ? 'đang mở' : spLeft >= F.DAY ? `trong <b>${Math.ceil(spLeft / F.DAY)}</b> ngày nữa` : spLeft >= F.HOUR ? `trong <b>${Math.ceil(spLeft / F.HOUR)}</b> giờ nữa` : '<b>sắp mở!</b>'}<span class="bub">Đang chuẩn bị hàng hiếm… quay lại sau nhé 👀</span></button>`;
     const tab = pane.dataset.tab === 'sell' ? 'sell' : 'buy'; // Bán / Mua là 2 tab, mỗi tab một giỏ riêng (đổi tab không xoá giỏ, không lẫn giỏ)
@@ -1018,7 +1018,7 @@ export function mountFarm(host) {
     const PS = R.poopSellPer, poopN = inv.poop || 0, have = F.poopHave(inv), poopLeft = Math.max(0, (T.poopSellMax ?? R.poopSellDay) - (T.poopSell || 0));
     const poopMax = Math.min(poopN - (poopN % PS), poopLeft - (poopLeft % PS)), stock = me.stock?.poop || 0, off = stock <= 0;
     const t0 = now(), seeds = Object.entries(F.CROPS).filter(([id]) => F.cropInSeason(id, t0));
- // Thẻ theo mẫu chủ sản phẩm (13/11): "Đang có N" · icon · "Tên - giá công đức" · bộ đếm − n + · đường kẻ · dòng thông tin.
+    // Thẻ theo mẫu chủ sản phẩm (13/11): "Đang có N" · icon · "Tên - giá công đức" · bộ đếm − n + · đường kẻ · dòng thông tin.
     const cd = (n) => `${Math.round(n * 10) / 10} 🪷`; // icon 🪷, không ghi chữ
     const row = (k, ic, head, info, have2) => `<div class="nt-it s" data-k="${k}"><i>Đang có ${have2}</i><em>${ic}</em><b>${head}</b><div class="nt-ctr">${qtyBox(0)}</div><hr><small class="inf">${info}</small></div>`;
     const seedCard = ([id, c]) => { const n = inv[`s:${id}`] || 0;
@@ -1074,16 +1074,16 @@ export function mountFarm(host) {
       if (r?.ok) { toast(`Đã mua giỏ ${items.length} món · −${num(r.amount)} 🪷`); afterTrade(pane, b0, -r.amount, stallPane); } else { await loadMe(); if (pane.isConnected) stallPane(pane); } // một món thiếu: Worker từ chối cả giỏ (toast lý do), vẽ lại theo ví / kho chợ mới
     };
   }
- // 🛠️ Tiệm Nông Cụ: chỉ bán dụng cụ, không bán hạt / phân. Worker chưa có món dụng cụ nào (bình, giỏ, cuốc đang dùng là đồ có sẵn) ⇒ ghi "chưa có món".
+  // 🛠️ Tiệm Nông Cụ: chỉ bán dụng cụ, không bán hạt / phân. Worker chưa có món dụng cụ nào (bình, giỏ, cuốc đang dùng là đồ có sẵn) ⇒ ghi "chưa có món".
   function toolPane(pane) {
     const TOOLS_SOLD = []; // món dụng cụ từ Worker khi có (op buy hiện chỉ nhận 'fert' và 's:<hạt>')
     pane.innerHTML = `<div class="nt-shop"><div class="nt-awn g"><span>Tiệm Nông Cụ · dụng cụ</span><b>🪷 ${num(me.balance)}</b></div>
       <section class="nt-mua"><h3>🛠️ Dụng cụ <small>bình tưới, giỏ, cuốc…</small></h3>${TOOLS_SOLD.length ? '' : '<div class="nt-empty">Tiệm chưa có món nào để bán. Bình tưới, giỏ, cuốc bạn đang dùng là đồ có sẵn.<br>Hạt giống và phân pet mua ở <a href="#" data-a="stall">🛒 Chợ phiên</a>.</div>'}</section></div>`;
     pane.querySelector('[data-a=stall]')?.addEventListener('click', (e) => { e.preventDefault(); openShop('stall', 'buy'); });
   }
- // 🤖 Khung thuê ở Trạm (bảng đọc dễ hơn "bản 2", ``, đã duyệt): đầu thẻ xanh (mặt Win + "Thuê Win · 12 giờ" / "Win đang làm ruộng · Ruộng n · thuê tới …")
+  // 🤖 Khung thuê ở Trạm (bảng đọc dễ hơn "bản 2", ``, đã duyệt): đầu thẻ xanh (mặt Win + "Thuê Win · 12 giờ" / "Win đang làm ruộng · Ruộng n · thuê tới …")
   // dòng trạng thái (chưa thuê: xanh dương · đang thuê: thanh còn bao lâu / 3 ngày · không thuê được: KHUNG ĐỎ một câu theo lý do: chưa có ruộng / chỉ được thuê tối đa 3 ngày / không đủ 🪷),
- // 4 ô việc "Win sẽ làm" + chip "Win không" GIỮ NGUYÊN ở cả 3 trạng thái, chân thẻ giá bên trái + nút cam to (không bấm được: xám, disabled). Ba trạng thái cùng cỡ cố định (.nt-winc). Không nhắc tới bạn bè.
+  // 4 ô việc "Win sẽ làm" + chip "Win không" GIỮ NGUYÊN ở cả 3 trạng thái, chân thẻ giá bên trái + nút cam to (không bấm được: xám, disabled). Ba trạng thái cùng cỡ cố định (.nt-winc). Không nhắc tới bạn bè.
   // Chỉ chữ / bố cục: luật, giá, route /farm/robot giữ nguyên (R.robotHours, R.robotPrice, R.robotMaxMs).
   function robotPane(pane) {
     const rb = me.me.robot, left = rb ? Math.max(0, rb.until - now()) : 0, B = esc(WIN()), H = R.robotHours, maxDays = Math.round(R.robotMaxMs / F.DAY), maxLeft = R.robotMaxMs - H * F.HOUR;
@@ -1104,8 +1104,8 @@ export function mountFarm(host) {
       <div class="nt-wft">${left && why ? alert : ''}<div class="wrow"><div class="pr">${left ? `<b>+${H} giờ · ${R.robotPrice} 🪷</b>${over ? `tối đa ${maxDays} ngày` : `sẽ còn ${dayText(left + H * F.HOUR)}`}` : `<b>${R.robotPrice} 🪷 / ${H} giờ</b>thuê nối tiếp, tối đa ${maxDays} ngày`}</div><button class="nt-wgo" data-rent ${why ? 'disabled' : ''}>${left ? `Thuê thêm ${H} giờ` : `Thuê ${H} giờ · ${R.robotPrice} 🪷`}</button></div></div>`;
     pane.querySelectorAll('[data-rent]').forEach((b) => { b.onclick = async () => { const r = await post('/farm/robot', { hours: R.robotHours }); if (r?.ok) { toast(`🤖 Đã thuê ${WIN()} · −${r.price} 🪷`); if (!left) rentAnimAt = performance.now(); robotPane(pane); } }; }); // vừa thuê: Win ở Trạm nhảy rồi chạy ra ruộng
   }
- // 📬 Tin: chỉ thông báo, không trả lời; dữ liệu lấy từ GET /farm/me, không dùng relay.
- // ("ghi nhận rõ hơn ai làm gì với luống của bạn"): gộp các dòng cùng người + cùng việc + cùng lần gửi (thu hộ nhiều luống một lần = 1 dòng)
+  // 📬 Tin: chỉ thông báo, không trả lời; dữ liệu lấy từ GET /farm/me, không dùng relay.
+  // ("ghi nhận rõ hơn ai làm gì với luống của bạn"): gộp các dòng cùng người + cùng việc + cùng lần gửi (thu hộ nhiều luống một lần = 1 dòng)
   // ghi số luống, giờ + "n phút trước". Chỉ client: Worker vẫn trả 20 dòng gần nhất trong 14 ngày (thu hộ ghi mỗi luống một dòng).
   const agoText = (at) => { const m = Math.round((Date.now() - at) / 60_000); return m < 1 ? 'vừa xong' : m < 60 ? `${m} phút trước` : m < 24 * 60 ? `${Math.floor(m / 60)} giờ trước` : `${Math.floor(m / 1440)} ngày trước`; };
   const whenText = (at) => new Date(at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
@@ -1143,7 +1143,7 @@ export function mountFarm(host) {
     const ib = me.inbox || [];
     pane.innerHTML = ib.length ? evRows(helpEvents(ib)) + (ib.length >= 20 ? '<div class="nt-help-n">Hiện 20 tin gần nhất trong 14 ngày</div>' : '') : '<div class="nt-row"><small>Chưa có ai giúp ruộng bạn trong 14 ngày qua.</small></div>';
   }
- // ⚙️ Cài đặt ruộng: chỉ mở khi bấm bảng tên ruộng mình; không còn tab trong Sổ, không phím tắt.
+  // ⚙️ Cài đặt ruộng: chỉ mở khi bấm bảng tên ruộng mình; không còn tab trong Sổ, không phím tắt.
   function openSettings() {
     const n = myPlot(); if (!n || !me) return;
     const { body } = openCard({ title: `⚙️ Ruộng ${n} · ${myName()}`, tone: 'y' });
@@ -1156,7 +1156,7 @@ export function mountFarm(host) {
       ${myPlot() ? '<div class="nt-row"><div class="f">🪧 Trả ruộng<br><small>Trả xong 7 ngày mới nhận ruộng khác. Cây, luống mất; kho, cấp, ô đã mua giữ.</small></div><button class="nt-btn ghost" data-a="leave">Trả ruộng</button></div>' : ''}`;
     pane.querySelector('[data-a=leave]')?.addEventListener('click', async () => { if (!confirm('Trả ruộng? Cây đang trồng sẽ mất, 7 ngày nữa mới nhận ruộng khác.')) return; const r = await post('/farm/leave', { confirm: true }); if (r?.ok) { closeCard(); loadMap(true); } });
   }
- // "Trong lúc bạn vắng" (gameflow 2.1a; tóm tắt theo người): tin mới hơn lần vào khu trước (hiện khi vào khu, chỉ tin chưa xem).
+  // "Trong lúc bạn vắng" (gameflow 2.1a; tóm tắt theo người): tin mới hơn lần vào khu trước (hiện khi vào khu, chỉ tin chưa xem).
   // Mốc "đã xem" lưu localStorage farm-away-at:<tên>, đặt mỗi lần vào khu (có hay không có thẻ); máy mới thì lấy readAt (lần làm ruộng gần nhất).
   // Thẻ: một dòng mỗi người (gom việc + số luống + lần gần nhất); nút "Xem chi tiết" mở danh sách từng lần theo giờ ngay trong thẻ.
   let awaySeen = 0; // dự phòng khi localStorage hỏng (ẩn danh): không hiện lại cùng tin trong phiên
@@ -1187,7 +1187,7 @@ export function mountFarm(host) {
     openVisit(n, i);
   };
   soil.userData.title = ''; // '' (không phải null: main.js lấy null làm 'Bật nhạc chill ♪', chủ sản phẩm ảnh 30) · ảnh 14: chỉ một bong bóng (của chunk này), bỏ khung đen trùng của main.js
- // cọc tên (vùng bấm cao hơn) không được "ăn" cú bấm khi dưới con trỏ có luống: luống thắng.
+  // cọc tên (vùng bấm cao hơn) không được "ăn" cú bấm khi dưới con trỏ có luống: luống thắng.
   const downNdc = new THREE.Vector2(), downRay = new THREE.Raycaster();
   host.renderer.domElement.addEventListener('pointerdown', (e) => { const r = host.renderer.domElement.getBoundingClientRect(); downNdc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); document.querySelector('.nt-card.nt-seedpick')?.close?.(); }, true); // bấm ra ngoài khung chọn hạt: đóng, không gieo
   function bedFirst() { downRay.setFromCamera(downNdc, camera); const h = downRay.intersectObject(soil, false)[0]; if (!h) return false; soil.userData.action.hit = h; soil.userData.action(); return true; }
@@ -1198,12 +1198,12 @@ export function mountFarm(host) {
     const h = plotHit.clone(); h.scale.set(w, 1, d); h.position.set(S.x, 1, S.z); h.userData.action = () => interact(k); h.userData.title = { well: '🪣 Giếng làng: múc nước', stall: '🛒 Chợ phiên · mua và bán', shop: '🛠️ Tiệm Nông Cụ · dụng cụ', board: '🏆 Bảng nông dân tuần', robot: '🤖 Trạm Rô-bốt · thuê rô-bốt' }[k]; root.add(h); actionHits.push(h); spotHits.push(h); HIT[k] = h;
   }
   for (let n = 1; n <= PLOTS; n++) { const [px, pz] = postXZ(BOX[n]), h = new THREE.Mesh(signHitGeo, plotHit.material); h.position.set(px + 0.06, 1.05, pz + 0.06); h.userData.action = function act() { const y = act.hit?.point?.y; return (y != null && Math.abs(y - SY) <= SH / 2 + 0.06) || !bedFirst() ? (n === myPlot() ? openSettings() : plotInfo(n)?.free !== false ? (myPlot() ? toast('Ruộng còn trống') : openClaim()) : openVisit(n)) : undefined; }; Object.defineProperty(h.userData, 'prio', { get: () => n === myPlot() }); /* bấm vào mặt biển (phần thấy được) thì biển thắng luống phía sau; phần vùng bấm dưới biển vẫn nhường luống; biển ruộng mình ưu tiên trong main.js */ h.userData.title = () => (n === myPlot() ? `Ruộng ${n} · ${myName()} · ⚙️ cài đặt ruộng` : `Ruộng ${n}${plotInfo(n)?.n ? ` · ${plotInfo(n).n}` : ' · còn trống'}`); root.add(h); actionHits.push(h); spotHits.push(h); }
- // Nhãn luống: [biểu tượng, dòng đậm, dòng phụ] (bong bóng tròn khi trỏ chuột).
+  // Nhãn luống: [biểu tượng, dòng đậm, dòng phụ] (bong bóng tròn khi trỏ chuột).
   function tipParts(id) {
     if (id == null || !me) return null;
     const n = Math.floor(id / BEDS) + 1, i = id % BEDS, b = bedsOf(n)[i] || F.emptyBed(0), t = now(), s = F.stageOf(b, t, robOf(n)), mine = n === myPlot(), who = mine ? '' : `${plotInfo(n)?.n || `Ruộng ${n}`} · `;
     if (s.st === 'locked') return mine ? ['🌿', `Ô cỏ · mua ô thứ ${F.popcount(me.me.cells) + 1}`, `${num(F.cellPrice(F.popcount(me.me.cells) + 1, me.cfg.cell, me.event?.cell))} 🪷 · bấm để mua`] : ['🌿', `Ruộng ${n}`, plotInfo(n)?.n ? `của ${plotInfo(n).n}` : 'còn trống'];
- // dòng ẩm / khô (kho-am): [chữ, 'w' ẩm | 'd' khô, dòng gợi ý]; chín / hư / Cây Công Đức / trống khô thì không có
+    // dòng ẩm / khô (kho-am): [chữ, 'w' ẩm | 'd' khô, dòng gợi ý]; chín / hư / Cây Công Đức / trống khô thì không có
     const grow = s.st === 'seed' || s.st === 'sprout' || s.st === 'grow', wl = s.st === 'empty' || (grow && !F.isMerit(b.c)) ? (s.wet ? [`💧 Ẩm còn ${F.durText(wetLeft(s, t, robOf(n)))}`, 'w'] : b.c ? ['🌵 Đất khô · cây đứng lại', 'd', mine ? `Bấm 💧 tưới · ẩm ${Math.round(R.wetMs / 3600_000)} giờ` : ''] : null) : null;
     if (!b.c) return ['🟫', `${who}Luống ${i + 1}`, `${ST_TEXT[s.st]}${s.st === 'rest' ? ` · còn ${F.durText(s.restLeft)}` : ''}`, wl];
     const c = F.plantOf(b.c) || { emoji: '🌱', name: 'Cây' };
@@ -1286,7 +1286,7 @@ export function mountFarm(host) {
     else if (kind === 'fert') { for (let j = 0; j < 4; j++) bit('drop', '🟤', at.x + (j - 1.5) * 9, at.y - 60, at.x + (j - 1.5) * 9, at.y, j * 60, 400); setTimeout(() => { bit('ring y', '', at.x, at.y, at.x, at.y, 0, 600); fxSnd(); }, 400); }
   }
 
- // ---------- Giờ chín hiện ngay trên luống (ui-v2/11): ruộng mình đủ mọi luống; ruộng người khác đủ đồng hồ cho luống trong khung hình; zoom xa (< 0,75) ẩn hết ----------
+  // ---------- Giờ chín hiện ngay trên luống (ui-v2/11): ruộng mình đủ mọi luống; ruộng người khác đủ đồng hồ cho luống trong khung hình; zoom xa (< 0,75) ẩn hết ----------
   const lblWrap = el('div', 'nt-lbls'); document.body.appendChild(lblWrap);
   const lbls = []; let lblAt = 0, camKey = '';
   const _pv = new THREE.Vector3();
@@ -1336,7 +1336,7 @@ export function mountFarm(host) {
     loadMap(); // bản đồ mới tải < 60 s (lúc nạp module) thì không tải lại khi bước vào xóm
     legendOnce();
   }
- // Chú thích khô / ẩm lần đầu vào khu sau bản này (kho-am): 8 giây ở giữa dưới, nhớ bằng localStorage.
+  // Chú thích khô / ẩm lần đầu vào khu sau bản này (kho-am): 8 giây ở giữa dưới, nhớ bằng localStorage.
   function legendOnce() {
     try { if (localStorage.getItem('farm-legend-kho-am')) return; localStorage.setItem('farm-legend-kho-am', '1'); } catch { return; }
     const g = el('div', 'nt-legend', `<span><i style="background:${SOIL.wet}"></i>Ẩm · đang lớn</span><span><i style="background:${SOIL.empty}"></i>Khô · cần tưới 💧</span><span>🐛 Có sâu</span>`); document.body.appendChild(g);
@@ -1375,7 +1375,7 @@ export function mountFarm(host) {
       const p = host.me(), inNow = inV(p);
       if (inNow && !inside) enter(); else if (!inNow && inside) leaveV();
       const tm = now();
- // Nhịp tải bản đồ: chỉ khi trong xóm, tab hiện, đang di chuyển / thao tác trong FARM_MOVING_MS (trước: thao tác trong 3 phút)
+      // Nhịp tải bản đồ: chỉ khi trong xóm, tab hiện, đang di chuyển / thao tác trong FARM_MOVING_MS (trước: thao tác trong 3 phút)
       if (p && (Math.abs(p.x - lastPos.x) > 0.02 || Math.abs(p.z - lastPos.z) > 0.02)) { lastPos.x = p.x; lastPos.z = p.z; movedAt = performance.now(); }
       const moving = performance.now() - movedAt < FARM_MOVING_MS || host.idleMs() < FARM_MOVING_MS;
       if (inside && !document.hidden && moving && Date.now() - mapAt > MAP_MS) loadMap();

@@ -310,7 +310,7 @@ export class Room extends DurableObject {
   onPos(ws, s, m) {
     if (!num(m.x, 500) || !num(m.z, 500) || !num(m.rot, 100)) return;
     const pos = { x: m.x, z: m.z, rot: m.rot, atSeat: !!m.atSeat, sit: !!m.sit, ...(m.sit && num(m.sitH, 10) ? { sitH: m.sitH } : {}) };
- // Chuyển động (tuỳ chọn): v = [vx, vz] m/s khi đi bằng phím (máy khác ngoại suy), hoặc path = [x1, z1, x2, z2…]
+    // Chuyển động (tuỳ chọn): v = [vx, vz] m/s khi đi bằng phím (máy khác ngoại suy), hoặc path = [x1, z1, x2, z2…]
     // ≤ POS_PATH_MAX điểm + spd m/s khi tự đi theo A* (máy khác đi theo đường). Nhờ vậy client chỉ gửi khi đổi hướng / dừng / mỗi ~1 s.
     if (Array.isArray(m.v) && m.v.length === 2 && m.v.every((n) => num(n, 15))) pos.v = [m.v[0], m.v[1]];
     else if (Array.isArray(m.path) && m.path.length >= 2 && m.path.length <= POS_PATH_MAX * 2 && m.path.length % 2 === 0 && m.path.every((n) => num(n, 500)) && num(m.spd, 15) && m.spd >= 0) { pos.path = m.path; pos.spd = m.spd; }
@@ -401,9 +401,9 @@ export class Room extends DurableObject {
 
   // Lô tô: kết nối đang làm cái của bàn 'lt:cv' (attachment ltHost), hoặc null.
   ltHostWs() { for (const o of this.ctx.getWebSockets()) { const st = this.state(o); if (st?.ok && st.ltHost && st.watch?.includes(LT_CH)) return o; } return null; }
- // Rời bàn: chỉ phát bye khi tên đó không còn tab nào ở bàn; còn tab khác mà tab rời là cái thì vẫn báo cái rời (h = 1, stay = 1: giữ tên trong danh sách).
+  // Rời bàn: chỉ phát bye khi tên đó không còn tab nào ở bàn; còn tab khác mà tab rời là cái thì vẫn báo cái rời (h = 1, stay = 1: giữ tên trong danh sách).
   ltLeave(ws, s) { const stay = this.others(ws, (st) => st.name === s.name && st.watch.includes(LT_CH)).length > 0; if (stay && !s.ltHost) return; this.broadcast(ws, { t: 'lt', k: 'bye', from: s.name, d: { h: s.ltHost ? 1 : 0, ...(stay ? { stay: 1 } : {}) } }, (st) => st.watch.includes(LT_CH) && st.name !== s.name); }
- // Lô tô: chuyển {t:'lt', k, from, d} cho cả bàn 'lt:cv' (hoặc đích danh `to` với sync). Kiểm
+  // Lô tô: chuyển {t:'lt', k, from, d} cho cả bàn 'lt:cv' (hoặc đích danh `to` với sync). Kiểm
   onLt(ws, s, m) {
     if (!LT_KINDS.includes(m.k) || !s.watch.includes(LT_CH)) return;
     if (!m.d || typeof m.d !== 'object' || Array.isArray(m.d) || JSON.stringify(m.d).length > LT_MAX) return;
@@ -431,7 +431,7 @@ export class Room extends DurableObject {
     if (why) this.send(ws, { t: 'sn', k: 'off', d: { why } });
   }
   // ⛄ Tin ném / đập băng: kiểm ở SnowDesk rồi chuyển cho mọi kết nối đang watch 'sn:vp' (trừ người gửi).
- // Cú trúng thứ 3: ký vé {by, to, at, nonce} bằng SNOW_SECRET, gửi riêng kết nối người ném. Chưa đặt SNOW_SECRET thì không ký (tắt thưởng, game vẫn chơi).
+  // Cú trúng thứ 3: ký vé {by, to, at, nonce} bằng SNOW_SECRET, gửi riêng kết nối người ném. Chưa đặt SNOW_SECRET thì không ký (tắt thưởng, game vẫn chơi).
   async onSn(ws, s, m) {
     const who = (h) => { for (const o of this.others(ws, (st) => st.watch.includes(SN.CH) && st.name !== s.name)) { const n = this.state(o).name; if (h8(n) === h) return n; } return null; };
     const pos = (n) => { let b = null; for (const w of this.ctx.getWebSockets()) { const st = this.state(w); if (st?.ok && st.name === n && st.pos && (!b || st.at > b.at)) b = { ...st.pos, at: st.at }; } return b; }; // W1: vị trí gần nhất của tên (mọi tab)

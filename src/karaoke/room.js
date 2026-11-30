@@ -168,7 +168,7 @@ export function mountKaraRoom(P) {
   const sung = new Map(), SP = newPose(), MOM_S = MOMENT_BEATS * BEAT; let fr = 0;
   const stale = (st, m) => { if (st.f !== fr) dropSing(m); };
   const loadDance = () => (dLoad ||= import('./dance.js').then((m) => { D = m; return m; }).catch((e) => { dLoad = null; console.warn('[karaoke] dance', e); }));
- // 🎵 nhạc nhảy (danceMusic.js): nạp khi bấm 💃; khoá máy office-garden-dance-music ('off' = tắt), mặc định bật.
+  // 🎵 nhạc nhảy (danceMusic.js): nạp khi bấm 💃; khoá máy office-garden-dance-music ('off' = tắt), mặc định bật.
   let DM = null, dmLoad = null, dmLofi = null, dmWas = false, dmYield = false, dmOn = (() => { try { return localStorage.getItem(DM_KEY) !== 'off'; } catch { return true; } })();
   const loadDM = () => (dmLoad ||= import('./danceMusic.js').then((m) => { DM = m; chipKey = ''; syncMusic(); }).catch((e) => { dmLoad = null; console.warn('[karaoke] dance music', e); }));
   // Chỉ phát khi đang nhảy, không mở màn hát / không cầm mic (loa lọt mic làm sai điểm), 🎵 riêng + 🎵 chung bật. tab ẩn thì tắt. Phát thì giữ máy hát (lofi) tới khi tắt;
@@ -344,7 +344,7 @@ export function mountKaraRoom(P) {
   };
   function reset(m) { wasDance.delete(m); const c = m.ch; c.pelvis.rotation.set(0, 0, 0); c.pelvis.position.x = 0; c.legL.hip.rotation.z = c.legR.hip.rotation.z = 0; }
   function dropSing(m) { sung.delete(m); const c = m.ch; if (!c) return; c.pelvis.rotation.set(0, 0, 0); c.pelvis.position.x = 0; c.legL.hip.rotation.z = c.legR.hip.rotation.z = 0; }
- // Đứng hát. on = đang có act 'sing'. Trả false khi không còn gì để diễn (để pose làm tiếp nhánh khác).
+  // Đứng hát. on = đang có act 'sing'. Trả false khi không còn gì để diễn (để pose làm tiếp nhánh khác).
   // Hết bài (cờ vừa tắt) mà vẫn đứng ở mic: cúi chào BOW_S; đi bộ (pose không được gọi ⇒ tick trả hông) hoặc rời mic thì huỷ.
   function singer(m, t, on, st) {
     const c = m.ch, p = c.root.position;

@@ -32,7 +32,7 @@ export const submit = mutation({
     if (CAP[game] && score > CAP[game]) return; // quá trần: bỏ lặng lẽ
     const s = Math.max(0, Math.min(999999, score | 0));
     const now = Date.now();
- // Rắn Công Sở: điểm cao nhất TRONG KỲ top 3 tuần (kỳ thứ Sáu 07:00 → thứ Năm 21:00 giờ VN, weekKey = mốc chốt `to`). Ván trong khe
+    // Rắn Công Sở: điểm cao nhất TRONG KỲ top 3 tuần (kỳ thứ Sáu 07:00 → thứ Năm 21:00 giờ VN, weekKey = mốc chốt `to`). Ván trong khe
     // thứ Năm 21:00 → thứ Sáu 07:00 không tính. Vẫn chung một lần patch với kỷ lục: không thêm bảng, không thêm lần ghi khi điểm không tăng.
     let week = null;
     if (game === 'snake2048' && s > 0) {

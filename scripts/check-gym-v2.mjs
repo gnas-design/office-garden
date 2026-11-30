@@ -231,7 +231,7 @@ ok(playRep(LEGS[0], { golden: true }).fx.golden === 1, 'Leg Day: chân có rep c
   ok(TOWERS[1][0].x > TOWERS[0][0].x && TOWERS[1][0].y < TOWERS[0][0].y && TOWERS[2].length === 2, 'tháp xa hơn, cao hơn, cấp 3 có hai kệ');
   const still = kickE(q, { tries: 0 }); for (let i = 0; i < 300; i++) still.step(DT); ok(still.ko === 0 && still.cans.every((c) => !c.down), 'tháp đứng yên khi chưa sút (lon có đỡ)');
   for (let lv = 0; lv < 3; lv++) { let okN = 0; for (let sd = 0; sd < 3; sd++) { const e = kickE(q, { auto: true, tries: lv, seed: sd, fx: (k, v) => (e.fxd = [k, v]) }); for (let i = 0; i < 60 * 80 && !e.res; i++) e.step(DT); if (e.res?.ok && e.balls <= 5 && e.fxd?.[0] === 'legdone') okN++; } ok(okN === 3, `cấp ${lv}: bot ngắm giỏi + bấm PERFECT đạt cả 3 lần, phát fx legdone`); }
- // Bản 2: thanh năng lượng + phím góc + 3 kiểu đá.
+  // Bản 2: thanh năng lượng + phím góc + 3 kiểu đá.
   ok(PERF === 0.06 && OKZ === 0.44 && zoneOf(0.5) === 2 && zoneOf(0.44) === 2 && zoneOf(0.43) === 1 && zoneOf(0.07) === 1 && zoneOf(0.05) === 0 && zoneOf(0.97) === 0, 'vùng thanh: PERFECT 12 % giữa, Ổn 38 % mỗi bên, HỤT 6 % mỗi đầu');
   ok(barPeriod(0, 0) === 1.6 && barPeriod(4, 2) >= 1.2 && barPeriod(4, 2) < barPeriod(0, 0) && barPeriod(0, 0, true) > 2, `thanh qua-lại 1,6 s, nhanh dần theo quả / cấp, sàn 1,2 s (${barPeriod(4, 2).toFixed(2)} s), onboarding chậm`);
   { const e = kickE(q, { tries: 0 }); let lo = 1, hi = 0; for (let i = 0; i < 200; i++) { e.step(DT); lo = Math.min(lo, e.u); hi = Math.max(hi, e.u); } ok(lo < 0.03 && hi > 0.97 && !e.ball && e.balls === 0, 'con trỏ chạy tới chạy lui hết thanh, chưa bấm thì không đá'); }

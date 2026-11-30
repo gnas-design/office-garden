@@ -195,7 +195,7 @@ test('chợ làng: bán theo danh sách trắng, trừ kho n >= ? + GUARD, một
   assert.equal([a, b].filter((r) => r.status === 200 && r.body.ok).length, 1, 'bán cùng hàng từ 2 tab: chỉ một lần');
   assert.equal((await q1("SELECT balance FROM players WHERE email = 'an@x.vn'")).balance, bal0 + 8); // 2 phần (20 trái) × 4 🪷 (lãi ×3)
   assert.equal((await q1("SELECT COUNT(*) AS c FROM ledger WHERE kind = 'farm_sell' AND email = 'an@x.vn'")).c, 1);
- // mua hạt: một dòng farm_buy (phân không còn bán sẵn: kho chung 0 ⇒ het-hang-cho)
+  // mua hạt: một dòng farm_buy (phân không còn bán sẵn: kho chung 0 ⇒ het-hang-cho)
   assert.equal((await post('an@x.vn', '/farm/shop', { op: 'buy', items: [{ item: 'fert', n: 3 }] })).body.error, 'het-hang-cho');
   const buy = await post('an@x.vn', '/farm/shop', { op: 'buy', items: [{ item: 's:carot', n: 3 }] });
   assert.equal(buy.body.amount, 3); assert.equal(buy.body.inv['s:carot'], 3);
@@ -285,11 +285,11 @@ test('hái giùm: thu được NGAY khi vừa chín, chia chủ 80 % / người 
   assert.equal((await q1("SELECT n FROM farm_inv WHERE email = 'cuong@x.vn' AND item = 'c:caibap'")).n, 2);
   const msg = (await call('binh@x.vn', 'GET', '/farm/me')).body.inbox.find((x) => x.kind === 'pick');
   assert.equal(msg.line, 2); assert.equal(msg.n, 2); assert.equal(msg.q, 10); assert.equal(msg.beds, 1); assert.equal(msg.from_email, undefined); // chỉ tên người hái
- // chỉ thông báo, không trả lời: không còn /farm/reply, /farm/me không trả replies, hộp tin không có cột reply
+  // chỉ thông báo, không trả lời: không còn /farm/reply, /farm/me không trả replies, hộp tin không có cột reply
   assert.equal((await post('binh@x.vn', '/farm/reply', { id: msg.id, r: 1 })).status, 404);
   assert.equal((await call('cuong@x.vn', 'GET', '/farm/me')).body.replies, undefined);
   assert.ok(!(await env.DB.prepare("SELECT name FROM pragma_table_info('farm_inbox')").all()).results.some((x) => x.name === 'reply'));
- // Bỏ công tắc Nhận giúp (bảo mật): /farm/help trả 410; không có cột help_on
+  // Bỏ công tắc Nhận giúp (bảo mật): /farm/help trả 410; không có cột help_on
   assert.equal((await post('binh@x.vn', '/farm/help', { on: false })).status, 410);
   const cols = (await env.DB.prepare("SELECT name FROM pragma_table_info('farm_users')").all()).results.map((x) => x.name); assert.ok(!cols.includes('help_on'));
 });
@@ -571,7 +571,7 @@ test('bán / mua phân pet: 4 phân = 1 🪷 (dư giữ lại), cộng kho chung
   // hai tab bán cùng 16 phân: chỉ một lần
   tick(); const [x, y] = await Promise.all([post(E1, '/farm/shop', { op: 'sell', items: [{ item: 'poop', n: 12 }] }), post(E1, '/farm/shop', { op: 'sell', items: [{ item: 'poop', n: 12 }] })]);
   assert.equal([x, y].filter((r) => r.status === 200 && r.body.ok).length, 1); assert.equal(await inv(E1, 'poop'), 4); assert.equal(await stock(), st0 + 16);
- // mua từ kho chung: 1 🪷 / phân (3 phân = 3 🪷, chủ sản phẩm chốt), vào 'fert' (không bán lại được)
+  // mua từ kho chung: 1 🪷 / phân (3 phân = 3 🪷, chủ sản phẩm chốt), vào 'fert' (không bán lại được)
   await env.DB.prepare('UPDATE players SET balance = 30 WHERE email = ?').bind(E2).run();
   tick(); const f2 = await inv(E2, 'fert'), m = await post(E2, '/farm/shop', { op: 'buy', items: [{ item: 'fert', n: 6 }] });
   assert.equal(m.status, 200, JSON.stringify(m.body)); assert.equal(m.body.amount, 6); assert.equal(await bal(E2), 24); assert.equal(await inv(E2, 'fert'), f2 + 6); assert.equal(await stock(), st0 + 10);

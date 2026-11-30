@@ -94,7 +94,7 @@ export async function wishDel(env, user, body) {
     const by = (await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind(`wishby:${k}`).first())?.v;
     if (!by) return { ok: true, gone: false };
     if (by !== String(user.email).toLowerCase()) fail(403, 'not-mine');
- // chủ tự gỡ chỉ xoá dòng thẻ, GIỮ dòng wishby (trần 5 thẻ / ngày và 20 giây vẫn tính thẻ đã gỡ: treo-gỡ lặp không lách trần).
+    // chủ tự gỡ chỉ xoá dòng thẻ, GIỮ dòng wishby (trần 5 thẻ / ngày và 20 giây vẫn tính thẻ đã gỡ: treo-gỡ lặp không lách trần).
     const r = await env.DB.prepare('DELETE FROM kv WHERE k = ?').bind(k).run();
     CACHE = { at: -1e15, rows: null };
     return { ok: true, gone: (r.meta?.changes || 0) > 0 };

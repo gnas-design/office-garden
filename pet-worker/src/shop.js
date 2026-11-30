@@ -41,7 +41,7 @@ export const XM_ITEMS = {
   onggia: { price: 360, cap: 4 }, bagia: { price: 360, cap: 4 }, vaynoel: { price: 240, cap: 6 }, damnhung: { price: 240, cap: 6 }, congchua: { price: 360, cap: 4 },
   thienthan: { price: 240, cap: 6 }, mangto: { price: 160, cap: 8 }, truotbang: { price: 160, cap: 8 }, vestdo: { price: 160, cap: 8 }, daxam: { price: 160, cap: 8 },
   haugai: { price: 1500, cap: 1 }, // bộ 21 Hầu gái Noel ("siêu cao"). Bảng giá nâng 03/11 theo số ví thật: ví trung vị ~200 🪷, thu ~30 🪷/ngày, mùa 48 ngày (~1.440 🪷) nên 1.500 là mục tiêu dài hơi; tổng 21 bộ 5.300
- // 💞 4 bộ nam "bản đôi": cùng giá / suất với bộ nữ đôi (Công chúa tuyết, Thiên thần, Đồ trượt băng, Đầm nhung xanh). Tổng 25 bộ, 171 suất.
+  // 💞 4 bộ nam "bản đôi": cùng giá / suất với bộ nữ đôi (Công chúa tuyết, Thiên thần, Đồ trượt băng, Đầm nhung xanh). Tổng 25 bộ, 171 suất.
   hoangtu: { price: 360, cap: 4 }, thiensu: { price: 240, cap: 6 }, truotnam: { price: 160, cap: 8 }, vestnhung: { price: 240, cap: 6 },
 };
 export const XM_AVATAR = Object.fromEntries(Object.entries(XM_ITEMS).map(([id, x]) => [`xm-${id}`, { slot: 'avatar', price: x.price, cap: x.cap }]));

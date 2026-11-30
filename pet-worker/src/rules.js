@@ -76,21 +76,21 @@ export const R = { // thưởng; cleanOwn / cleanHelp: Công Đức dọn lẻ t
   feed: { coin: 20, xp: 15 }, clean: { coin: 15, xp: 10, max: 2, sach: 50 }, stroke: { coin: 0, xp: 5, max: 3, vui: 10, vuiMore: 3, than: 3 }, // từ lượt thành công thứ 4 chỉ Vui +3 (sửa 28/10)
   strokeOther: { coin: 0, xp: 2, max: 3, vui: 5, vuiMax: 15 }, help: { coin: 10, xp: 3, owners: 2, perWeek: 2 }, helpCoinMax: 20,
   game: { 1: { xp: 15, max: 2, vui: 25 }, 2: { xp: 20, max: 1, vui: 30, level: 3 } }, gameXpMax: 50, gameCoin: 0, // gameCoin: 0 = trò riêng không 🪷; > 0 thì bật lại 🪷 theo điểm, trần gameCap loài
- // Dọn lẻ (thay "dọn hết pet người khác +3 🪷, ≤ 3 pet / ngày trong trần 20"): pet mình +1 🪷 mỗi 4 cục, pet người khác +1 🪷 mỗi 3 cục
+  // Dọn lẻ (thay "dọn hết pet người khác +3 🪷, ≤ 3 pet / ngày trong trần 20"): pet mình +1 🪷 mỗi 4 cục, pet người khác +1 🪷 mỗi 3 cục
   // (không ăn trần 20 giúp chăm). Đếm cục < 3 giờ theo ngày VN ở me.daily, phần dư cộng dồn trong ngày, sang ngày về 0. Ledger kind 'clean_own' / 'clean_help'.
- // "point mà từ hốt phân thì ko tính trần, hốt bao nhiêu được bấy nhiêu": bỏ trần 8 / 12 🪷 / ngày và KHÔNG tính vào trần 300 / ngày
+  // "point mà từ hốt phân thì ko tính trần, hốt bao nhiêu được bấy nhiêu": bỏ trần 8 / 12 🪷 / ngày và KHÔNG tính vào trần 300 / ngày
   // mỗi cục vẫn chỉ tính một lần (Worker xoá cục khỏi pets.poops trong cùng batch, ver chống ghi đè).
- // (sổ 🪷 mới): dọn lẻ 1 🪷 / 4 cục như nhau cho pet mình và pet người khác; trần 150 🪷 / người / ngày từ hốt phân (poopDay: dọn lẻ + dọn chung
+  // (sổ 🪷 mới): dọn lẻ 1 🪷 / 4 cục như nhau cho pet mình và pet người khác; trần 150 🪷 / người / ngày từ hốt phân (poopDay: dọn lẻ + dọn chung
   // sổ clean_own / clean_help / pile; thưởng top ngày Chiến thần nằm ngoài). Trần chăm coinDay 300 → 200 (quà lên cấp 50 nằm ngoài).
   cleanOwn: { per: 4 }, cleanHelp: { per: 4 }, poopDay: 150, coinDay: 200, xpCareDay: 120,
- // Chơi tự do: Vui +0,3 / chạm (3 / 10), trần +20 Vui / pet / ngày chung mọi người
+  // Chơi tự do: Vui +0,3 / chạm (3 / 10), trần +20 Vui / pet / ngày chung mọi người
   // 3 snack / pet / ngày (Vui +3, ưa thích ×2), ≥ 50 s giữa hai lần ghi của một người,
 // tối đa 60 lần ghi play / người / ngày.
- // 🛁 Tắm: Sạch +20 (kẹp 100), tối đa 2 lần có thưởng / pet / ngày VN, Vui +3 mỗi lần trong trần +20 Vui / pet / ngày chung với chơi tự do
+  // 🛁 Tắm: Sạch +20 (kẹp 100), tối đa 2 lần có thưởng / pet / ngày VN, Vui +3 mỗi lần trong trần +20 Vui / pet / ngày chung với chơi tự do
   // ≥ 10 s ở trong hồ (durMs máy khách chỉ để kiểm tối thiểu); chỉ chủ; không là chăm, không Công Đức / XP / Thân. Lần 3+ không ghi (≈ 40 dòng / ngày cả vườn).
   bath: { sach: 20, vui: 3, perDay: 2, minMs: 10_000 },
- // 🥛 Nước / 🌿 Cỏ ("làm nước"): thanh đầy = 100 − dropH × giờ thật từ lần cuối (ai cho cũng tính, mốc ở pets.daily.drinkAt / grazeAt
- // giữ qua ngày; chỉ nhận khi thanh < again (chủ sản phẩm chốt 60). dropH là đề xuất: nước 10 / giờ (uống lại sau 4 giờ), cỏ 6 / giờ (≈ 6 giờ 40).
+  // 🥛 Nước / 🌿 Cỏ ("làm nước"): thanh đầy = 100 − dropH × giờ thật từ lần cuối (ai cho cũng tính, mốc ở pets.daily.drinkAt / grazeAt
+  // giữ qua ngày; chỉ nhận khi thanh < again (chủ sản phẩm chốt 60). dropH là đề xuất: nước 10 / giờ (uống lại sau 4 giờ), cỏ 6 / giờ (≈ 6 giờ 40).
   drink: { key: 'drinkAt', dropH: 10, again: 60 }, graze: { key: 'grazeAt', dropH: 6, again: 60 },
   play: { vuiMax: 20, tapNum: 3, tapDen: 10, gap: 50_000, snack: 3, snackVui: 3, perDay: 60 }, // perDay: tối đa 60 lần ghi play / người / ngày (≈ 360 dòng D1 khi một người spam cả ngày, F4d)
 };
@@ -142,7 +142,7 @@ export function muaDrops(ids) {
   const from = muaFrom(), out = [], order = [...ids].sort((a, b) => hashInt(`mua:${MUA.day}:${a}`) - hashInt(`mua:${MUA.day}:${b}`) || (a < b ? -1 : 1)); // trộn tất định, rải đều: mỗi pet tối đa ceil(10 / số pet) cục
   for (let i = 0; i < MUA.n; i++) {
     let at = from + (hashInt(`mua:${MUA.day}:${i}:t`) % (MUA.spanMin * 60)) * 1000;
- // chủ sản phẩm 16:08 "giảm thời gian hiện đến 4h30 xuống 4h20": cục có mốc cũ < 16:20 giữ nguyên (đã thả thì trùng mốc, không thả lại); cục mốc cũ 16:20–16:30
+    // chủ sản phẩm 16:08 "giảm thời gian hiện đến 4h30 xuống 4h20": cục có mốc cũ < 16:20 giữ nguyên (đã thả thì trùng mốc, không thả lại); cục mốc cũ 16:20–16:30
     // (chưa rơi lúc đổi) dồn vào 16:15–16:20, mốc mới chưa từng tồn tại nên không trùng.
     const end = from + MUA.endMin * 60_000; if (at >= end) at = end - 5 * 60_000 + Math.floor((at - end) / 2000) * 1000;
     const ts = Math.floor((at - MUA.ages[i % 2]) / 1000) * 1000 + MUA.mark;

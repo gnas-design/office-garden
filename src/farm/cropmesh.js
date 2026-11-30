@@ -16,7 +16,7 @@ export function makeCrops(root, beds, low = WEAK) {
   });
   const cache = new Map(), e = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), M = new THREE.Matrix4(), B = new THREE.Matrix4();
   const n = [0, 0, 0];
- // dry: đất khô (lá / thân nhạt, tintOf 'dry'); bug: có sâu (2 lá đầu lốm đốm + 1–2 con sâu nâu trên tán; kho-am).
+  // dry: đất khô (lá / thân nhạt, tintOf 'dry'); bug: có sâu (2 lá đầu lốm đốm + 1–2 con sâu nâu trên tán; kho-am).
   const entry = (id, st, v, dry, bug) => {
     const key = `${id}|${v.vs}|${v.g}|${v.fl ? 1 : 0}|${v.fr || 0}|${st}|${dry ? 1 : 0}${bug ? 1 : 0}`;
     let r = cache.get(key); if (r) return r;
@@ -27,7 +27,7 @@ export function makeCrops(root, beds, low = WEAK) {
       const worm = (t, dy, a) => ({ m: 2, p: [t.p[0], t.p[1] + Math.max(2, t.s[1] * 0.5) + dy, t.p[2]], e: [0, a, 0], s: [5, 2.6, 2.6], r: 'k', c: '#7a4a24', st });
       ps.push(worm(hi, 0, 0.4)); if (!low && side !== hi) ps.push(worm(side, 0.5, 2.2));
     }
- // độ tươi (do-tuoi): héo / dập / hư nghiêng quanh gốc + lùn lại (SAG), trừ trái rụng dưới đất (gd); ma trận có thể xiên nhẹ, lưới dẹt / flatShading không lộ.
+    // độ tươi (do-tuoi): héo / dập / hư nghiêng quanh gốc + lùn lại (SAG), trừ trái rụng dưới đất (gd); ma trận có thể xiên nhẹ, lưới dẹt / flatShading không lộ.
     const [tilt, hy] = SAG[v.fr || 0], S = new THREE.Matrix4().makeRotationZ(-tilt).multiply(new THREE.Matrix4().makeScale(1, hy, 1));
     r = ps.map((t) => { const mat = new THREE.Matrix4().compose(p.fromArray(t.p), q.setFromEuler(e.set(t.e[0], t.e[1], t.e[2], 'YXZ')), s.fromArray(t.s)); if (v.fr && !t.gd) mat.premultiply(S); return { m: t.m, mat, col: new THREE.Color(tintOf(t.st, t.r, t.c)) }; });
     r.k = scaleOf(v); r.top = Math.max(...ps.filter((t) => !t.gd).map((t) => t.p[1] + Math.max(...t.s) * 0.6)) * r.k * SAG[v.fr || 0][1]; cache.set(key, r); return r;

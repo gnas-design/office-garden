@@ -38,7 +38,7 @@ let callAt = 0; // 📣 lần gọi đồng đội gần nhất (mỗi người 
 export function createPile(ctx) {
   const { THREE, host } = ctx;
   const style = document.createElement('style');
- // Bản GỌN ("hơi to" → duyệt): rộng 290 px, 2 hàng, cao ~50–56 px, cách thanh công cụ 12 px
+  // Bản GỌN ("hơi to" → duyệt): rộng 290 px, 2 hàng, cao ~50–56 px, cách thanh công cụ 12 px
   style.textContent = `.pl-hud{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:6;width:290px;max-width:calc(100vw - 32px);box-sizing:border-box;background:rgba(20,16,12,.92);color:#fff;border:2px solid #facc15;border-radius:12px;padding:7px 10px;font:600 11px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:auto;user-select:none}
 .pl-hud[hidden],.pl-hud [hidden]{display:none!important}.pl-hud .r1,.pl-hud .r2{display:flex;align-items:center;gap:6px}.pl-hud .r2{margin-top:3px}
 .pl-hud .t1{flex:1;min-width:0;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl-hud .t2{flex:1;min-width:0;font-size:11px;font-weight:500;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -70,10 +70,10 @@ export function createPile(ctx) {
   const crowd = (list) => withAha(crowdOf(host.getMe?.(), ctx.meName(), ctx.others(), list), Date.now() < ahaRest ? null : ctx.aha?.()?.holder); // ai đang đứng quanh (vị trí relay sẵn có, 0 tin mới) + Aha nếu người mượn ở trong vòng
   function watch(pet, on) { const r = ctx.relay(); if (r?.connected) r.send({ t: 'watch', table: `pile:${pet}`, on }); }
   function send(k, d) { const r = ctx.relay(); return !!r?.send?.({ t: 'pile', pet: cur?.pet, k, d: { ...d, tier: cur?.tier } }); }
- // Thẻ dọn chung đang "rảnh" (không có trận, hoặc đang tụ người mà mình không đứng trong vòng: tự mở trong 2,5 m) thì nhường thẻ gọn cục 1 người.
+  // Thẻ dọn chung đang "rảnh" (không có trận, hoặc đang tụ người mà mình không đứng trong vòng: tự mở trong 2,5 m) thì nhường thẻ gọn cục 1 người.
   const teamIdle = () => !cur || (cur.st === 'gather' && !crowd(tp()).has(ctx.meName()));
   const soloLive = () => !!soloQ && !soloOut && !hint && teamIdle();
- // (cục 1 người): garden gọi mỗi khung với cục gần nhất ≤ 1 m (hoặc null). Thẻ dọn chung / thẻ khoá được ưu tiên.
+  // (cục 1 người): garden gọi mỗi khung với cục gần nhất ≤ 1 m (hoặc null). Thẻ dọn chung / thẻ khoá được ưu tiên.
   function solo(q, fn) {
     if (q) { soloQ = q; soloFn = fn; soloOut = 0; if (soloLive() && (hud.hidden || !hud.classList.contains('solo'))) renderSolo(); }
     else if (soloQ && !soloOut) soloOut = performance.now();
@@ -86,7 +86,7 @@ export function createPile(ctx) {
   function show(on) { if (hud.hidden === !on) return; hud.hidden = !on; document.body.classList.toggle('pl-hud-on', on); }
 
   // Bấm cục ≥ 3 giờ (garden.queueClean): chạy tới điểm cách cục 0,7 m theo góc riêng của mình (4 chỗ không chồng), rồi mở chế độ tụ người.
- // auto: mình tự đi tới sát cục (không bấm) → mở chế độ tụ người tại chỗ, không chạy tới; đi xa > PILE.away thì tự thôi (đứng sát phải luôn có dấu hiệu).
+  // auto: mình tự đi tới sát cục (không bấm) → mở chế độ tụ người tại chỗ, không chạy tới; đi xa > PILE.away thì tự thôi (đứng sát phải luôn có dấu hiệu).
   function join(pet, q, auto = false) {
     if (!relayOk()) { const msg = locked ? '🔒 Hôm nay hết lượt dọn chung, để mai nhé' : '🔒 Relay đang tiết kiệm, cục này cần đồng đội nên để sau nhé'; if (auto) showHint(q, msg); else ctx.toast(msg); return false; }
     const tier = needOf(ctx.nowT() - q.t), list = tier ? teamPoops(pet, tier) : []; if (!list.length) return false;
@@ -134,7 +134,7 @@ export function createPile(ctx) {
       const k = Math.max(need, cur.parts.size), r = cur.res, cn = ctx.coin || { icon: '🪷', name: 'Công Đức' };
       if (cur.st === 'send') { H.t1.textContent = '💥 BÙM!'; H.t2.textContent = 'Đang chốt…'; }
       else {
- // Chỉ "Sạch bong!" khi Worker báo xoá thật (người đứng xem không bấm cú nào thì Worker trả wait, cục còn)
+        // Chỉ "Sạch bong!" khi Worker báo xoá thật (người đứng xem không bấm cú nào thì Worker trả wait, cục còn)
         if (r?.cleared) { H.t1.textContent = `✨ Sạch bong! Cả ${k} người${r.aha ? ' (có 💡 Aha)' : ''}`; H.fx.textContent = '🎉'; H.t2.textContent = `${r.coin ? `+${r.coin} ${cn.icon} ${cn.name} · ` : ''}+${r.pts || 0} điểm Lao công`; }
         else if (r?.wait && cur.ahaNo) { hud.className = 'pl-hud'; H.t1.textContent = '⏳ Aha cần nghỉ 5 phút'; H.t2.textContent = 'Lần này cần thêm người thật cùng dọn'; }
         else if (r?.wait) { hud.className = 'pl-hud'; H.t1.textContent = '⏳ Đã góp, chờ đồng đội'; H.t2.textContent = 'Mỗi người cần bấm ít nhất 1 cú'; }
@@ -159,7 +159,7 @@ export function createPile(ctx) {
     if (!vis && soloLive()) renderSolo(); else show(vis); // ngoài vòng dọn chung mà đứng sát cục 1 người: thẻ gọn
     host.dirty?.();
   }
- // 📣 Gọi đồng đội (chủ sản phẩm cho CÓ, qua Aha 12:20): 1 dòng chat thường bằng chat:send sẵn có, ≤ 1 lần / 60 s mỗi người; 0 hàm / bảng / tin relay mới
+  // 📣 Gọi đồng đội (chủ sản phẩm cho CÓ, qua Aha 12:20): 1 dòng chat thường bằng chat:send sẵn có, ≤ 1 lần / 60 s mỗi người; 0 hàm / bảng / tin relay mới
   function callMates() {
     if (!cur || cur.st !== 'gather' || Date.now() - callAt < PILE.callS * 1000 || !ctx.say) return;
     const lack = Math.max(1, cur.need - crowd(tp()).size);

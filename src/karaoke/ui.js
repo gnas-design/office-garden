@@ -295,7 +295,7 @@ export function openKaraoke(o) {
     const d = dur || player?.getDuration?.() || 0, s = sel, progress = ended ? 1 : d ? Math.min(1, maxT / d) : 0;
     stopPlayer(); if (started) o.onSing?.(false);
     const r = sc.result(progress), secSong = Math.round(s.sec || d), secSung = Math.min(secSong, Math.round(progress * secSong));
- // Số đo ẩn: bật bằng ?kdebug=1 hoặc localStorage.kdebug = '1'; chỉ in console ở máy này, không gửi đi đâu.
+    // Số đo ẩn: bật bằng ?kdebug=1 hoặc localStorage.kdebug = '1'; chỉ in console ở máy này, không gửi đi đâu.
     try { if (/[?&]kdebug=1\b/.test(location.search) || localStorage.getItem('kdebug') === '1') { console.info('🎤 kdebug', s.title, r.score, r.parts.join('/')); console.table(r.dbg); window.__kdebug = r.dbg; } } catch { /* ẩn danh */ }
     view = 'result';
     let saved = null, why = '';
@@ -315,8 +315,8 @@ export function openKaraoke(o) {
   function resultView(s, r, saved, why) {
     title.textContent = '🎤 Kết quả'; sub.textContent = '';
     const card = E('div', 'ka-card');
- // Bố cục ("điểm final to nằm giữa, các phân tích nằm dưới") + thiết kế thiết kế 3c: tên bài nhỏ → vòng điểm RẤT TO giữa → sao + danh xưng →
- // dòng mục tiêu → lưới 2 × 2 phân tích → huy hiệu hạng / điểm tuần + dòng lưu → nút. Không có ô mẹo (chủ sản phẩm: "bỏ cái lần sau đi").
+    // Bố cục ("điểm final to nằm giữa, các phân tích nằm dưới") + thiết kế thiết kế 3c: tên bài nhỏ → vòng điểm RẤT TO giữa → sao + danh xưng →
+    // dòng mục tiêu → lưới 2 × 2 phân tích → huy hiệu hạng / điểm tuần + dòng lưu → nút. Không có ô mẹo (chủ sản phẩm: "bỏ cái lần sau đi").
     const n = stars(r.score), rv = review(r), goal = nextGoal(r.score);
     const ring = E('div', 'ka-sring'); ring.innerHTML = '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#2a2545" stroke-width="2.6"/><circle class="v" cx="18" cy="18" r="15.9" fill="none" stroke="#e879f9" stroke-width="2.6" stroke-linecap="round"/></svg>';
     ring.querySelector('.v').setAttribute('stroke-dasharray', `${r.score} 100`); ring.append(E('div', 'in', null, [E('b', null, String(r.score)), E('small', null, '/ 100 điểm')]));

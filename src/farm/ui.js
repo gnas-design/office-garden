@@ -311,7 +311,7 @@ export function openCard({ title, sub = '', tone = '', mid = false, wide = false
   root.innerHTML = `<header class="${tone}">${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ''}</header><button class="x" title="Đóng (Esc)">✕</button>`;
   root.appendChild(body);
   const close = () => { if (cardEl === root) cardEl = null; root.remove(); onClose?.(); };
- // đóng bằng ✕ không để cú bấm xuyên xuống thứ nằm dưới (chip 🪷 → Sổ giao dịch): nuốt click / pointerup trong 350 ms sau khi đóng.
+  // đóng bằng ✕ không để cú bấm xuyên xuống thứ nằm dưới (chip 🪷 → Sổ giao dịch): nuốt click / pointerup trong 350 ms sau khi đóng.
   root.querySelector('.x').onclick = (e) => { e.stopPropagation(); e.preventDefault(); close(); const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; for (const t of ['click', 'pointerup', 'mouseup', 'pointerdown']) addEventListener(t, eat, true); setTimeout(() => { for (const t of ['click', 'pointerup', 'mouseup', 'pointerdown']) removeEventListener(t, eat, true); }, 350); };
   root.addEventListener('keydown', (e) => e.stopPropagation()); root.addEventListener('pointerdown', (e) => e.stopPropagation());
   document.body.appendChild(root); cardEl = root; root.close = close;

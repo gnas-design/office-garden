@@ -2,13 +2,13 @@
 // Copyright (c) 2026 SangLN
 'use node';
 // Đăng ký / đăng nhập: băm mật khẩu bằng scrypt và sinh token phiên ngẫu nhiên (Node crypto).
-// Các action này không cần token nên mọi kiểm tra rẻ (email thuộc team, đã có mật khẩu, đang bị khoá) chạy TRƯỚC scrypt.
+// Các action này không cần token nên mọi kiểm tra rẻ (mã mời, đang bị khoá, gửi quá nhiều) chạy TRƯỚC scrypt.
 import { action, internalAction } from './_generated/server';
 import { internal } from './_generated/api';
 import { v, ConvexError } from 'convex/values';
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import nodemailer from 'nodemailer';
-import { normEmail, signupKind, cleanName, SIGNUP_DEPTS, canUse, mailEnabled } from './lib/team.js';
+import { normEmail, signupKind, cleanName, SIGNUP_DEPTS, canUse, mailEnabled, knownDomain } from './lib/team.js';
 const RESET_WINDOW_MS = 30 * 60_000; // = auth.js RESET_WINDOW_MS (file 'use node' không import hàm Convex của auth.js)
 const resetActive = (u) => !!u?.mustReset && (u.mustResetAt ?? 0) + RESET_WINDOW_MS > Date.now();
 
@@ -20,54 +20,60 @@ async function newSession(ctx, email) {
   return token;
 }
 
-// Lần đầu: tạo mật khẩu. Nếu đặt biến INVITE_CODE trên Convex thì phải nhập thêm mã mời (mặc định không cần).
-// Chỉ dùng khi CHƯA đặt SMTP: người trong team.config.json (tên theo config) và tài khoản đã có đang tạo lại mật khẩu (mustReset).
-// Đã đặt SMTP thì mọi lần tạo / tạo lại mật khẩu đi qua link email (sendSignupLink / sendResetLink), để không ai đặt mật khẩu
-// trước chủ email. Email công ty ngoài config luôn phải kích hoạt qua link.
+// Không lộ email nào có trong team / đã có mật khẩu (P1): đăng nhập sai, tạo mật khẩu không được, nhờ admin đặt lại đều
+// trả MỘT câu chung cho mọi trường hợp; thời gian cũng như nhau (luôn băm scrypt một lần, kể cả khi không có tài khoản).
+export const SIGNIN_FAIL = 'Sai email hoặc mật khẩu';
+export const REGISTER_FAIL = 'Không tạo được mật khẩu: mã mời chưa đúng, hoặc email này không tạo mật khẩu được lúc này (đã có mật khẩu thì quay lại đăng nhập; quên mật khẩu thì bấm "Quên mật khẩu?" hoặc nhờ admin đặt lại).';
+const EMAIL_SHAPE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]+$/; // = auth.js EMAIL_SHAPE (chỉ hình thức, không biết gì về team)
+const shapeOk = (e) => e.length <= 254 && EMAIL_SHAPE.test(e);
+const sha256 = (s) => createHash('sha256').update(s).digest('hex');
+// So mã mời không lộ độ dài / vị trí sai qua thời gian.
+const inviteOk = (code) => !process.env.INVITE_CODE || timingSafeEqual(Buffer.from(sha256((code || '').trim()), 'hex'), Buffer.from(sha256(process.env.INVITE_CODE), 'hex'));
+const DUMMY_SALT = randomBytes(16).toString('hex');
+
+// Tạo mật khẩu: người trong team.config.json lần đầu, và tài khoản đang được admin đặt lại trực tiếp (mustReset, 30 phút) — cả người
+// tự đăng ký. Đặt INVITE_CODE trên Convex thì phải có mã mời; mã mời được kiểm TRƯỚC mọi thứ về email, nên người không có mã chỉ nhận
+// một câu REGISTER_FAIL. Đã đặt SMTP thì tạo / tạo lại mật khẩu đi qua link email (sendSignupLink / sendResetLink), để không ai đặt
+// mật khẩu trước chủ email. Email công ty ngoài config tạo tài khoản mới luôn qua link.
 export const register = action({
   args: { email: v.string(), password: v.string(), inviteCode: v.optional(v.string()), name: v.optional(v.string()), dept: v.optional(v.string()) },
   handler: async (ctx, { email, password, inviteCode }) => {
-    const e = normEmail(email);
-    const kind = signupKind(e);
-    if (!kind) throw new ConvexError('Email không có trong team');
-    if (process.env.INVITE_CODE && (inviteCode || '').trim() !== process.env.INVITE_CODE) throw new ConvexError('Sai mã mời');
-    if (password.length < 8) throw new ConvexError('Mật khẩu cần ít nhất 8 ký tự');
+    if (password.length < 8) throw new ConvexError('Mật khẩu cần ít nhất 8 ký tự'); // không phụ thuộc email / mã mời
+    if (!inviteOk(inviteCode)) throw new ConvexError(REGISTER_FAIL);
     if (mailEnabled()) throw new ConvexError('Tạo mật khẩu qua link gửi tới email: bấm "Gửi link" nhé');
+    const e = normEmail(email);
+    const kind = shapeOk(e) && knownDomain(e) ? signupKind(e) : null;
+    if (!kind) throw new ConvexError(REGISTER_FAIL);
     const { user } = await ctx.runQuery(internal.auth.loginState, { email: e });
-    // Email ngoài config (chỉ còn tới đây khi SMTP từng bật rồi bị gỡ): một câu chung cho có / chưa có / không còn quyền, trừ tài
-    // khoản đang được admin đặt lại (mustReset, chính admin vừa mở cửa sổ đó) — để register không thành chỗ dò email nào có tài khoản.
-    if (kind.self && !(canUse(kind, user) && resetActive(user))) throw new ConvexError('Chưa bật gửi email nên chưa tự đăng ký / đặt lại được, nhờ admin nhé');
-    if (!canUse(kind, user)) throw new ConvexError('Email không có trong team');
-    if (user && !resetActive(user)) throw new ConvexError(user.pendingAt ? 'Đăng ký đang chờ admin duyệt' : user.mustReset ? 'Lượt đặt lại đã hết hạn (30 phút), nhờ admin duyệt lại nhé' : 'Email này đã có mật khẩu, hãy đăng nhập');
+    if (!canUse(kind, user)) throw new ConvexError(REGISTER_FAIL);
+    // Chưa có tài khoản: chỉ người trong config (người tự đăng ký tạo tài khoản qua link email). Đã có: chỉ khi đang được đặt lại.
+    if (user ? !resetActive(user) || user.pendingAt : !kind.member) throw new ConvexError(REGISTER_FAIL);
     const salt = randomBytes(16).toString('hex');
     await ctx.runMutation(internal.auth.createUser, { email: e, name: kind.member?.name ?? user.name, salt, passwordHash: hash(password, salt), ...(kind.self ? { selfKind: true } : {}) });
     return { token: await newSession(ctx, e) };
   },
 });
 
+// Đăng nhập. Mọi lần sai (email lạ, chưa có mật khẩu, không còn quyền, đang được admin đặt lại, sai mật khẩu) -> SIGNIN_FAIL và đếm
+// vào khoá 5 lần sai / 15 phút của email đó, như nhau cho mọi email. Chỉ khi ĐÚNG mật khẩu mới báo trạng thái riêng (chờ duyệt…).
 export const signIn = action({
   args: { email: v.string(), password: v.string() },
   handler: async (ctx, { email, password }) => {
     const e = normEmail(email);
+    // Sai hình thức / tên miền ngoài config (lib/team.js knownDomain): câu chung ngay, không băm, không ghi dòng khoá.
+    if (!shapeOk(e) || !knownDomain(e)) throw new ConvexError(SIGNIN_FAIL);
     const kind = signupKind(e);
-    if (!kind) throw new ConvexError('Sai email hoặc mật khẩu');
     const res = await ctx.runQuery(internal.auth.loginState, { email: e });
-    // Người bị bỏ khỏi team.config.json (tài khoản không phải tự đăng ký): như không có tài khoản, không băm.
-    const user = res.user && canUse(kind, res.user) ? res.user : null;
     if (res.wait) throw new ConvexError(`Sai mật khẩu nhiều lần quá, thử lại sau ${Math.ceil(res.wait / 60_000)} phút nhé`);
-    // Người trong team: trạng thái tài khoản vốn hiện ở auth:status, báo ngay (không băm). Email ngoài config: chỉ báo sau khi đúng
-    // mật khẩu, và vẫn đếm lần sai khi chưa có tài khoản, để thông báo / khoá không cho biết email nào đã có tài khoản.
-    if (kind.member && resetActive(user)) throw new ConvexError('Tài khoản đang chờ tạo mật khẩu mới (admin đã đặt lại)');
-    if (!user) {
-      if (!kind.member) await ctx.runMutation(internal.auth.signInFailed, { email: e });
-      throw new ConvexError('Sai email hoặc mật khẩu');
-    }
-    if (!timingSafeEqual(Buffer.from(hash(password, user.salt), 'hex'), Buffer.from(user.passwordHash, 'hex'))) {
+    // Người bị bỏ khỏi team.config.json (tài khoản không phải tự đăng ký), email ngoài team: như không có tài khoản.
+    // Tài khoản đang được admin đặt lại: mật khẩu cũ hết hiệu lực, cũng như không có (tạo mật khẩu mới bằng mã mời / link email).
+    const user = kind && res.user && canUse(kind, res.user) && !resetActive(res.user) ? res.user : null;
+    const got = hash(password, user?.salt ?? DUMMY_SALT); // luôn băm một lần để thời gian không lộ email có tài khoản
+    if (!user || !timingSafeEqual(Buffer.from(got, 'hex'), Buffer.from(user.passwordHash, 'hex'))) {
       await ctx.runMutation(internal.auth.signInFailed, { email: e });
-      throw new ConvexError('Sai email hoặc mật khẩu');
+      throw new ConvexError(SIGNIN_FAIL);
     }
-    if (resetActive(user)) throw new ConvexError('Tài khoản đang chờ tạo mật khẩu mới (admin đã đặt lại)');
-    if (user.pendingAt) throw new ConvexError('Đăng ký đang chờ admin duyệt'); // chưa duyệt: không vào được
+    if (user.pendingAt) throw new ConvexError('Đăng ký đang chờ admin duyệt'); // chưa duyệt: không vào được (đã đúng mật khẩu)
     await ctx.runMutation(internal.auth.clearResetRequest, { email: e });
     return { token: await newSession(ctx, e) };
   },
@@ -75,24 +81,27 @@ export const signIn = action({
 
 
 // Quên mật khẩu (nội bộ): người dùng tự nhập mật khẩu MỚI, admin chỉ cần duyệt trong app. Mật khẩu băm scrypt ngay tại đây.
+// Trả {ticket} cho MỌI email đúng hình thức (có tài khoản hay không, auth:putResetRequest quyết định có ghi yêu cầu không); màn chờ
+// hỏi auth:resetRequestState bằng vé này.
 export const requestAdminReset = action({
   args: { email: v.string(), password: v.string() },
   handler: async (ctx, { email, password }) => {
     if (password.length < 8) throw new ConvexError('Mật khẩu cần ít nhất 8 ký tự');
     const e = normEmail(email);
-    const kind = signupKind(e);
-    if (!kind) throw new ConvexError('Email không có trong team');
-    if (!kind.member) throw new ConvexError('Email ngoài danh sách team đặt lại mật khẩu qua link gửi tới email: bấm "Quên mật khẩu?"');
-    await ctx.runQuery(internal.auth.checkResetRequest, { email: e }); // chưa có tài khoản / vừa gửi / gửi quá nhiều -> ném lỗi, khỏi băm
+    if (!shapeOk(e)) throw new ConvexError('Email không hợp lệ');
+    // Tên miền ngoài config: trả vé như mọi email (màn chờ thấy 'pending' tới hết 30 phút), không băm, không ghi gì.
+    if (!knownDomain(e)) return { ok: true, ticket: `${Date.now()}.${randomBytes(32).toString('hex')}` };
+    await ctx.runQuery(internal.auth.checkResetRequest, { email: e }); // vừa gửi / gửi quá nhiều (như nhau cho mọi email) -> ném lỗi, khỏi băm
     const salt = randomBytes(16).toString('hex');
-    await ctx.runMutation(internal.auth.putResetRequest, { email: e, passwordHash: hash(password, salt), salt });
+    const at = Date.now(), ticket = `${at}.${randomBytes(32).toString('hex')}`;
+    await ctx.runMutation(internal.auth.putResetRequest, { email: e, passwordHash: hash(password, salt), salt, ticketHash: sha256(ticket), at });
+    return { ok: true, ticket };
   },
 });
 
 // ---- Link qua email: kích hoạt tài khoản tự đăng ký / đặt lại mật khẩu (giới hạn và lưu token ở auth.js) ----
 // Cấu hình trên Convex: SMTP_HOST, SMTP_PORT (465 = SSL, 587 = STARTTLS), SMTP_USER, SMTP_PASS, MAIL_FROM (tuỳ chọn),
 // APP_URL (tuỳ chọn, mặc định bản prod). Chưa đặt SMTP thì hai nút gửi link báo lỗi cho mọi email như nhau.
-const sha256 = (s) => createHash('sha256').update(s).digest('hex');
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/; // 32 byte base64url
 const appUrl = () => (process.env.APP_URL || 'http://localhost:5173').replace(/\/+$/, '');
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -126,12 +135,13 @@ async function sendLinkMail(to, kind, link, name) {
   });
 }
 
-// Xin gửi link (kind signup / reset). Kết quả luôn {ok: true} cho email hợp lệ, có gửi thật hay không: auth:reserveMail quyết định
+// Xin gửi link (kind signup / reset). Kết quả luôn {ok: true} cho email đúng hình thức (trong team hay không), có gửi thật hay không: auth:reserveMail quyết định
 // và hẹn job nền deliverLink gửi thư, nên phản hồi và thời gian như nhau (lỗi SMTP chỉ ghi log, người dùng bấm "Gửi lại").
 async function sendLink(ctx, email, kind) {
   const e = normEmail(email);
-  if (!signupKind(e)) throw new ConvexError('Email không có trong team');
+  if (!shapeOk(e)) throw new ConvexError('Email không hợp lệ');
   if (!mailEnabled()) throw new ConvexError('Chưa bật gửi email. Nhờ admin đặt SMTP trên Convex, hoặc dùng "Nhờ admin đặt lại"');
+  if (!knownDomain(e)) return { ok: true }; // tên miền ngoài config: như đã nhận, không ghi gì
   return ctx.runMutation(internal.auth.reserveMail, { email: e, kind });
 }
 // Job nền: sinh token (chỉ có trong thư, DB lưu băm), lưu, gửi. SMTP lỗi -> bỏ token, cho xin lại ngay.
@@ -173,7 +183,7 @@ export const completeSignup = action({
   args: { token: v.string(), name: v.optional(v.string()), dept: v.optional(v.string()), password: v.string(), inviteCode: v.optional(v.string()) },
   handler: async (ctx, { token, name, dept, password, inviteCode }) => {
     if (!TOKEN_RE.test(token)) throw new ConvexError(BAD_LINK);
-    if (process.env.INVITE_CODE && (inviteCode || '').trim() !== process.env.INVITE_CODE) throw new ConvexError('Sai mã mời');
+    if (!inviteOk(inviteCode)) throw new ConvexError('Sai mã mời');
     if (password.length < 8) throw new ConvexError('Mật khẩu cần ít nhất 8 ký tự');
     const nm = name != null ? cleanName(name) : null;
     const tokenHash = sha256(token);

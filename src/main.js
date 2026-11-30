@@ -273,7 +273,7 @@ const layout = { corridors: [] };
   // Vườn Pet: sân ngoài trời sát tường tây, vào bằng cửa hông ở giữa chiều sâu vườn (doorZ); nằm cạnh mép sau sàn, chưa tới gym.
   { const g0 = layout.floor.z0 + 1.2, gd = GARDEN_D, doorZ = Math.min(g0 + gd / 2, layout.floor.z1 - GARDEN_DOOR_HW - 1); // cửa hông phải nằm trên tường tây của sàn
     const g = layout.garden = { x0: layout.floor.x0 - 0.25 - GARDEN_W, x1: layout.floor.x0 - 0.25, z0: g0, z1: g0 + gd, doorZ, wallZ1: layout.floor.z1 }; // wallZ1: tường tây văn phòng tới đây, phía nam đó garden.js tự rào
- // Hai hồ (thiết kế 5.7 + 5.11): hồ lớn hình hạt đậu 11 × 7 m giữa sân lệch về cổng, eo giữa có cầu gỗ (dải |dx| < bridge
+    // Hai hồ (thiết kế 5.7 + 5.11): hồ lớn hình hạt đậu 11 × 7 m giữa sân lệch về cổng, eo giữa có cầu gỗ (dải |dx| < bridge
     // không tính là nước); hồ tắm 5 × 4 m giữa cánh bắc (cánh phải khi nhìn từ camera) và hồ lớn (thiết kế vòng 2). Người đi vào nước là bơi (máy khác suy từ vị trí, 0 tin mới).
     g.ponds = [{ x: g.x0 + 17, z: g.doorZ + 3.6, rx: 5.5, rz: 3.5, pinch: 0.45, bridge: 0.8 }, { x: g.x0 + 16, z: g.z0 + 9.5, rx: 2.5, rz: 2, pinch: 0 }];
     g.mud = { x: g.x0 + 11.5, z: g.doorZ + 9, r: 1.4 }; // bãi bùn heo ở bờ tây nam hồ lớn
@@ -281,7 +281,7 @@ const layout = { corridors: [] };
     g.inPond = (p, x, z, pad = 0) => { const dx = (x - p.x) / (p.rx + pad), dz = (z - p.z) / (p.rz + pad); return Math.hypot(dx, dz) < g.pondR(p, Math.atan2(dz, dx)); };
     g.bridgeY = (x, z) => { const p = g.ponds[0], u = (z - p.z) / 2.4; return Math.abs(x - p.x) < p.bridge && Math.abs(u) < 1 ? 0.08 + 0.22 * (1 - u * u) : 0; }; // mặt cầu gỗ cong (người / pet đi trên)
     g.pondAt = (x, z) => (x < g.x0 || x > g.x1 ? null : g.ponds.find((p) => g.inPond(p, x, z) && !(p.bridge && Math.abs(x - p.x) < p.bridge)) || null);
- // 💧 Hồ bậc thang đá trắng (thiết kế vòng 6): ao to 8,6 × 5,8 m sát mép nam là hồ thứ 3 (bơi / tránh như hồ khác; ô 15–20 xếp lại dãy giữa vườn: thac-geo.js plotLayout); suối về hồ lớn chỉ là cảnh (người đi qua, cây / đèn né)
+    // 💧 Hồ bậc thang đá trắng (thiết kế vòng 6): ao to 8,6 × 5,8 m sát mép nam là hồ thứ 3 (bơi / tránh như hồ khác; ô 15–20 xếp lại dãy giữa vườn: thac-geo.js plotLayout); suối về hồ lớn chỉ là cảnh (người đi qua, cây / đèn né)
     g.thac = thacGeo(g); g.ponds.push(g.thac.pond); g.nearStream = (x, z, r = 0) => streamDist(g.thac, x, z) < 0.75 + r; }
   // Khu Gym & Hồ bơi: khối phía dưới (trước) văn phòng; rộng bằng khu làm việc;
   // lối đi kính nối từ mép trước, ngay giữa khu Engineering (phía đối diện photobooth ở khu QC).
@@ -289,7 +289,7 @@ const layout = { corridors: [] };
   const gwx = eng ? eng.c[0] : 0;
   layout.gym = { x0: layout.floor.x0, x1: layout.lounge.x1, z0: layout.floor.z1 + GYM_WALK, z1: layout.floor.z1 + GYM_WALK + GYM_D }; // kéo dài tới hết Game Room
   layout.gymWalk = { x0: gwx - GYM_WALK_W / 2, x1: gwx + GYM_WALK_W / 2, z0: layout.floor.z1, z1: layout.gym.z0 };
- // Võ đài (gian ARENA_W × GYM_D gắn bên phải Gym (x 35,6 → 49,6; z 41,4 → 64,4), vào bằng
+  // Võ đài (gian ARENA_W × GYM_D gắn bên phải Gym (x 35,6 → 49,6; z 41,4 → 64,4), vào bằng
   // lối kính có mái từ mép dưới Game Room (arenaWalk, x 44,55 → 47,25) hoặc cửa 3 m trên vách chung với Gym (z gym.z0 + 1,6 → + 4,6, ngang khu Đấm bốc).
   layout.arena = { x0: layout.gym.x1, x1: layout.gym.x1 + ARENA_W, z0: layout.gym.z0, z1: layout.gym.z1 };
   layout.arenaWalk = { x0: layout.arena.x0 + ARENA_WALK_X - ARENA_WALK_W / 2, x1: layout.arena.x0 + ARENA_WALK_X + ARENA_WALK_W / 2, z0: layout.floor.z1, z1: layout.gym.z0 };
@@ -606,14 +606,14 @@ const rooms = { screens: [], player: null, ball: null };
   scene.add(cafeLabel);
 
   await boot.slice(0.35); // màn tải: nhường trình duyệt giữa các phòng (src/boot.js)
- // Game Room: arcade, TV chơi game, đèn neon. (Chỗ bàn bi lắc cũ X0 + 1.6, Z1 - 1.5 nay là Góc Vinh Danh, bi lắc đã xoá 27/10/2026; chỗ bàn bóng bàn cũ X1 - 1.6, Z1 - 2.6 để trống: gỡ 31/10/2026, chủ sản phẩm không làm nữa.)
+  // Game Room: arcade, TV chơi game, đèn neon. (Chỗ bàn bi lắc cũ X0 + 1.6, Z1 - 1.5 nay là Góc Vinh Danh, bi lắc đã xoá 27/10/2026; chỗ bàn bóng bàn cũ X1 - 1.6, Z1 - 2.6 để trống: gỡ 31/10/2026, chủ sản phẩm không làm nữa.)
   const neonTop = add(createNeon(X1 - wallX, '#f472b6'), (wallX + X1) / 2, MID + 0.1);
   neonTop.position.y = 2.25;
   const neonBottom = add(createNeon(X1 - wallX, '#22d3ee'), (wallX + X1) / 2, MID + 0.1);
   neonBottom.position.y = 0.12;
   const s2 = makeGameScreen('snake'), s3 = makeGameScreen('racer');
   rooms.screens.push(s2, s3);
- // Bàn Rắn ở phần trái, TV sát vách kính phía trong; Splendor ở giữa. Máy arcade bắn ong cũ (wallX + 0,5; MID + 1,5) gỡ 05/11/2026 (chủ sản phẩm), góc đó nay là chậu trầu bà lá xẻ.
+  // Bàn Rắn ở phần trái, TV sát vách kính phía trong; Splendor ở giữa. Máy arcade bắn ong cũ (wallX + 0,5; MID + 1,5) gỡ 05/11/2026 (chủ sản phẩm), góc đó nay là chậu trầu bà lá xẻ.
   rooms.arcades = [{ machine: null, screen: s2 }]; // bàn Rắn Công Sở nhiều ghế (dựng ngay dưới), thay máy arcade rắn cũ
   add(createMonstera(1), wallX + 0.55, MID + 0.6); // góc vách kính / vách giữa (chỗ máy bắn ong cũ): cây thấp, không chặn đường
   // Bàn Rắn Công Sở (M1, 27/10/2026): bàn tròn 2,0 m + 8 ghế đẩu ở phần trái Game Room, cạnh góc vách kính; chặn mặt bàn (r ≈ 1,15), ghế ngồi được.
@@ -625,13 +625,13 @@ const rooms = { screens: [], player: null, ball: null };
   addSeats(rooms.snakeTable, SNAKE_TABLE.standAngles.map((deg) => { const a = (deg * Math.PI) / 180; return { x: Math.sin(a) * SNAKE_TABLE.standR, z: Math.cos(a) * SNAKE_TABLE.standR, rot: a + Math.PI, h: 0.98, name: 'chỗ đứng bàn Rắn', pose: 'snakestand' }; }));
   rooms.snakeStands = seats.slice(-SNAKE_TABLE.stands);
   rooms.snakeBlock = { x: SNK.x, z: SNK.z, r: SNAKE_TABLE.r + 0.15 };
- // Xếp lại Game Room: Rắn + chỗ chừa 2 thùng arcade (trái trên), Góc Vinh Danh góc trái dưới.
- // Từ 09/11 (Karaoke VIP chiếm cả nửa phải): Splendor ra giữa sảnh, Đua xe lên vách trên sảnh giữa.
+  // Xếp lại Game Room: Rắn + chỗ chừa 2 thùng arcade (trái trên), Góc Vinh Danh góc trái dưới.
+  // Từ 09/11 (Karaoke VIP chiếm cả nửa phải): Splendor ra giữa sảnh, Đua xe lên vách trên sảnh giữa.
   const SPL = { x: X1 - 3.6, z: Z1 - 6.9 }; // (32,0; 31,5); 05/11 → 09/11 ở (GE.x0 + 6,3; Z1 − 6,0) = (42,5; 32,4)
   rooms.splendor = add(createSplendorTable(), SPL.x, SPL.z);
   rooms.splendorBlock = { x: SPL.x, z: SPL.z, r: 1.5 }; // chỉ chặn mặt bàn, ghế quanh bàn vẫn ngồi được
   addSeats(rooms.splendor, [0, 1, 2, 3].map((i) => { const a = (i / 4) * Math.PI * 2 + Math.PI / 4; return { x: Math.sin(a) * 2.1, z: Math.cos(a) * 2.1, rot: a + Math.PI, h: 0.58, name: 'ghế Splendor' }; }));
- // Góc Vinh Danh (31/10, backlog 10): bảng điện tử đứng ở chỗ bi lắc cũ, tâm (X0+0,8; Z1−1,5). Thiết kế
+  // Góc Vinh Danh (31/10, backlog 10): bảng điện tử đứng ở chỗ bi lắc cũ, tâm (X0+0,8; Z1−1,5). Thiết kế
   // ghi quay +x nhưng nhìn từ camera mặc định bị xiên khó đọc: xoay gần về camera (yaw = góc camera + 0,15 rad, vẫn hơi hướng ra giữa phòng),
   // dời tâm vào 0,4 m để chân không chạm vách kính; chỉ chặn đường ở 2 chân. Từ 06/11 mặt bảng là bảng hướng dẫn "🎮 GAME ROOM có gì" (vẽ một lần, chunk lười src/vinhdanh.js).
   { const FB = { x: X0 + 0.8, z: Z1 - 1.5, yaw: Math.atan2(CAM_OFFSET.x, CAM_OFFSET.z) + 0.15 };
@@ -813,7 +813,7 @@ const rooms = { screens: [], player: null, ball: null };
     const neon = add(createNeon(gw, '#f472b6'), gcx, GE.z0 + 0.1); neon.position.y = 2.25;
   }
 
- // ---------- Võ đài (từ 05/11/2026: gian ARENA_W × GYM_D gắn bên phải Gym, sàn tối, vách kính 3 m, neon hồng vách trên.
+  // ---------- Võ đài (từ 05/11/2026: gian ARENA_W × GYM_D gắn bên phải Gym, sàn tối, vách kính 3 m, neon hồng vách trên.
   // Vào bằng lối kính có mái từ mép dưới Game Room (arenaWalk) hoặc cửa 3 m trên vách chung với Gym (arenaDoor, ngang khu Đấm bốc; vách đó dựng ở khối Gym).
   // Đài nâng 0,45 m, bậc lên quay về phía Gym (−x); khán đài 2 sofa ở đầu kia, 2 ghế dài đỏ phía nam đài, bảng "🥊 Võ đài · BXH tuần" góc dưới trái; đèn sân khấu. ----------
   {
@@ -981,7 +981,7 @@ const rooms = { screens: [], player: null, ball: null };
       plantSpots.push({ x: gx, z: row[0].top + 0.6, make: plants[k++ % plants.length] });
     }
   }
- /* Chậu cây nhỏ (createPlant, chậu nâu) gần tâm sàn nhất nhường chỗ cho 🚪 Cánh cửa thần kỳ (ảnh chủ sản phẩm; src/door.js đọc layout.door): không vẽ chậu đó (chậu vốn không có va chạm) */
+  /* Chậu cây nhỏ (createPlant, chậu nâu) gần tâm sàn nhất nhường chỗ cho 🚪 Cánh cửa thần kỳ (ảnh chủ sản phẩm; src/door.js đọc layout.door): không vẽ chậu đó (chậu vốn không có va chạm) */
   { const cx = (f.x0 + f.x1) / 2, cz = (f.z0 + f.z1) / 2; let best = null;
     for (const sp of plantSpots) if (sp.make === createPlant && (!best || Math.hypot(sp.x - cx, sp.z - cz) < Math.hypot(best.x - cx, best.z - cz))) best = sp;
     if (best) { layout.door = { x: best.x, z: best.z }; plantSpots.splice(plantSpots.indexOf(best), 1); } }
@@ -1866,7 +1866,7 @@ function zoneJump(x, z, rot, zoom) {
 // UI
 // ---------------------------------------------------------------------------
 function renderTopbar() {
- // Ô đếm To do / In progress / Done trên thanh trên đã ẩn: không dựng (#stats đã bỏ khỏi index.html); TASKS / STATUS vẫn dùng ở Dự án.
+  // Ô đếm To do / In progress / Done trên thanh trên đã ẩn: không dựng (#stats đã bỏ khỏi index.html); TASKS / STATUS vẫn dùng ở Dự án.
   const label = { sample: 'Dữ liệu mẫu', jira: 'Jira', linear: 'Linear', custom: 'API riêng' }[board.source] || board.source;
   const time = board.fetchedAt ? new Date(board.fetchedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
   const src = $('#source');
@@ -3071,9 +3071,10 @@ const games = () => [moto, snake2048, splendor, racer, fight, ...arcadeGames].fi
 const avatarKey = (a) => JSON.stringify(a ? Object.keys(a).sort().map((k) => [k, a[k]]) : null);
 
 // Admin đặt lại mật khẩu cho một người: xác nhận rồi gọi Convex; người đó đăng nhập lại sẽ tạo mật khẩu mới.
-async function adminResetPassword(name) {
+async function adminResetPassword(name, n = 1) {
   if (!session?.me?.isAdmin) return;
-  if (!confirm(`Duyệt đổi mật khẩu cho ${name}? Mọi phiên đăng nhập cũ của họ sẽ bị đăng xuất.`)) return;
+  const warn = n >= 2 ? `⚠️ Có ${n} yêu cầu cho email này trong 30 phút, gọi xác nhận trực tiếp trước khi duyệt.\n\n` : '';
+  if (!confirm(`${warn}Duyệt đổi mật khẩu cho ${name}? Chỉ duyệt khi người đó vừa nhắn trực tiếp cho anh. Mọi phiên đăng nhập cũ của họ sẽ bị đăng xuất.`)) return;
   try {
     const r = await session.client.mutation('auth:adminReset', { token: session.token, name });
     const m = members.find((x) => x.def.name === name);
@@ -3749,7 +3750,7 @@ function updateMe(dt) {
   for (const k of keys) { ix += MOVE[k][0]; iz += MOVE[k][1]; }
   if (!ix && !iz && !me.autoTarget) moveIntent = false; // thả phím / tới nơi: lần đi kế tiếp là "bắt đầu đi" (bật camFollow)
   const pos = me.ch.root.position;
- // ☁️ Thang cuốn Đảo Đền ("thang di chuyển, người đứng yên, thang đưa người đi"): bước vào vùng phiến là NEO vào phiến dưới chân —
+  // ☁️ Thang cuốn Đảo Đền ("thang di chuyển, người đứng yên, thang đưa người đi"): bước vào vùng phiến là NEO vào phiến dưới chân —
   // vị trí mỗi khung = DEN.ridePos(neo, giờ chung) (cùng hàm vẽ phiến nên đứng cố định trên một phiến), dáng đứng, không quay, phím / lệnh đi chờ tới đích.
   // Tới đích tự bước xuống (denOff, tới khi ra khỏi làn) rồi mới đi tiếp. Gửi đúng 1 tin lúc lên phiến + 1 tin lúc bước xuống xong (máy khác tự tính đường chở theo giờ).
   const denT = Date.now() / 1000;
@@ -4136,7 +4137,7 @@ if (session) {
   bar.hidden = false;
   document.body.classList.add('signed-in');
   bar.querySelector('.me-name').textContent = session.me.name; bar.querySelector('.me-card').title = session.me.name; bar.querySelector('.me-av').prepend(Array.from(String(session.me.name || '?'))[0] || '?');
- // 🏆 Xếp hạng ("một nút chung", thiết kế): một cửa sổ cho mọi bảng xếp hạng, chunk lười src/xephang.js.
+  // 🏆 Xếp hạng ("một nút chung", thiết kế): một cửa sổ cho mọi bảng xếp hạng, chunk lười src/xephang.js.
   // Mở ở khu đang đứng (Thiên Cảnh Đài → cờ, Gym → Gym, nơi khác → Danh hiệu tuần). Chấm vàng: sau chốt thứ Năm 21:00 mà chưa mở cửa sổ (localStorage rank-seen-chot).
   { const rb = $('#meRank'), seen = () => { try { return Number(localStorage.getItem('rank-seen-chot')) || 0; } catch { return 0; } };
     const dot = () => rb.classList.toggle('dot', seen() < chot(Date.now()).last);
@@ -4145,7 +4146,7 @@ if (session) {
   // Người đạt > 2 danh hiệu (cả 💩 / 🍂) chưa chọn: popup chọn 2 (src/chon2.js) MỘT lần, TRƯỚC toast cập nhật (2,5 s sau khi app yên); người được trao từ hạng kế: thẻ chúc mừng
   // một lần. 0 Convex; /top3 cache ở src/top3.js.
   if (!session.local || /[?&]top3demo=/.test(location.search)) boot.after(() => import('./top3.js').then((t) => t.checkMine()).catch(() => {}), 2500);
- // 15 giờ đầu sau chốt thứ Năm 21:00: app đang mở gọi lại /top3 mỗi 10 phút để người được trao tiếp thấy thông báo trong ≤ 10 phút (vận hành ~6.000 request / tuần).
+  // 15 giờ đầu sau chốt thứ Năm 21:00: app đang mở gọi lại /top3 mỗi 10 phút để người được trao tiếp thấy thông báo trong ≤ 10 phút (vận hành ~6.000 request / tuần).
   if (!session.local) setInterval(() => { const n = Date.now(); if (document.visibilityState === 'visible' && n - chot(n).last < 15 * 3600e3) import('./top3.js').then((t) => t.checkMine(true)).catch(() => {}); }, 600_000);
   // Chạy local (src/local.js): không có đăng nhập thật -> ẩn nút Đăng xuất (trước là "Chỉ xem"; ?guest vẫn dùng được).
   if (session.local) {
@@ -4167,7 +4168,7 @@ if (session) {
     // Mỗi tấm chụp: nháy đèn flash studio cạnh buồng trên máy mình và báo cho mọi người qua relay (tin {t:'fx'}, không tốn
     // Convex) để ai đang ở văn phòng cũng thấy buồng nháy sáng + 📸 cạnh tên người đang chụp. Không có relay thì chỉ máy mình thấy.
     const flashBooth = () => { const fx = rooms.boothFx, t = clock.elapsedTime; fx.until = t + 0.35; fx.next = Math.max(fx.next, t + 4); };
- // Photobooth + Album nạp lười (T-1, QA /): chunk photobooth.js chỉ tải khi bấm vào buồng / Album / ảnh trên tường (hoặc nạp nền lúc rảnh)
+    // Photobooth + Album nạp lười (T-1, QA /): chunk photobooth.js chỉ tải khi bấm vào buồng / Album / ảnh trên tường (hoặc nạp nền lúc rảnh)
     // nên JS tải ngay nhẹ đi và truy vấn Convex kho ảnh (watchUsage) chỉ chạy khi đã mở. Hai object dưới là vỏ cùng giao diện cũ (open / close / isOpen / …).
     let pbObj = null, galObj = null, pbLoad = null;
     const pbReady = () => (pbLoad ||= import('./photobooth.js').then(({ createPhotobooth, createGallery }) => {
@@ -4233,7 +4234,7 @@ if (session) {
     };
     $('#meBooth').onclick = goBooth;
     $('#meGym').onclick = () => { loadGym(); if (busyInGame()) return; me.autoTarget = { x: rooms.gymEntry.x, z: rooms.gymEntry.z, rot: 0 }; focusOn(rooms.gym.center, 1.6, true); };
- // ♟ 🀄 ❌⭕ bàn cờ đảo am (UX): đi bộ tới chỗ chơi của bàn (qua thang cuốn / cầu như đường sẵn có); tới nơi thì mở màn chơi nếu cảnh đền đã nạp
+    // ♟ 🀄 ❌⭕ bàn cờ đảo am (UX): đi bộ tới chỗ chơi của bàn (qua thang cuốn / cầu như đường sẵn có); tới nơi thì mở màn chơi nếu cảnh đền đã nạp
     for (const [id, game, k] of [['meCoVua', 'vua', 'hh'], ['meCoTuong', 'tuong', 'hh']]) $(`#${id}`).onclick = () => { // cờ tướng dời sang Am Học Hành, bàn thứ hai spots.js ben2
       if (busyInGame()) return;
       const t = den?.coTables?.find((c) => c.game === game); if (t) { t.go(); return; }
@@ -4243,7 +4244,7 @@ if (session) {
     $('#meCaro').onclick = () => openCaroLobby(); // ❌⭕ Caro online: mở Sảnh Caro tại chỗ (không đi bộ, -s)
     $('#meRing').onclick = () => { if (busyInGame()) return; me.autoTarget = { x: rooms.ringEntry.x, z: rooms.ringEntry.z, rot: Math.PI / 2 }; focusOn(rooms.ringAnchor.position, 1.8, true); };
     boot.after(pollPetSummary, 4000); // d6: tóm tắt Vườn Pet sau khi app yên
- // 🧭 Cột nút cạnh phải (chunk lười src/quest/dock.js): 📋 Nhiệm vụ (bảng, phím Q; Worker GET /quest ≤ 1 / 10 phút, Convex quest:mine chỉ khi mở bảng) · 🪷 Công Đức (sổ + / −, GET /wallet khi mở)
+    // 🧭 Cột nút cạnh phải (chunk lười src/quest/dock.js): 📋 Nhiệm vụ (bảng, phím Q; Worker GET /quest ≤ 1 / 10 phút, Convex quest:mine chỉ khi mở bảng) · 🪷 Công Đức (sổ + / −, GET /wallet khi mở)
     // · 🌾 Lịch sử Nông Trại (GET /farm/me khi mở, chỉ hiện khi Nông Trại đã mở cho mình). Thay chip "📋 n/7" trên thanh trên và chip ví 🪷 / 🔥 của Vườn Pet.
     if (session.client || /[?&]petdev=/.test(location.search)) boot.after(() => Promise.all([import('./quest/dock.js'), import('./pet/store.js')]).then(([{ mountDock }, { sharedStore }]) => { const store = sharedStore(session); if (store.on) mountDock({ session, store, onBalance: (n) => garden?.setBalance?.(n), busy: inGame, getBalance: () => garden?.data?.me?.balance ?? null, farmOn: () => !$('#zFarm')?.hidden, onFarmMe: (d) => farmNote?.markSeen?.(d.inbox || []) }); }).catch((e) => console.warn('[quest]', e)), 5000);
     // Bảng cập nhật 📢 (chunk updates.js, file tĩnh updates.json, chấm mới ở localStorage; 0 Convex / 0 relay): nạp 5 s sau khi app yên để hiện chấm.
@@ -4253,10 +4254,10 @@ if (session) {
     boot.after(() => updLoad().then((u) => { if (u) rooms.news.userData.hit.userData.title = () => u.title; }), 4000); // sau khi app yên: chấm đỏ, tờ MỚI, toast một lần
     rooms.news.userData.hit.userData.action = () => { if (inGame() || garden?.modal) return; updLoad().then((u) => u?.open()); }; // không bắt nhân vật đi tới
     $('#meUpdates').onclick = () => updLoad().then((u) => u?.open());
- // 🎄 Nhạc nền Noel: chỉ nạp chunk khi ngày VN trong mùa XM_SEASON (11-14..12-31, khớp pet-worker/src/shop.js, scripts/check-xm-nhac.mjs kiểm)
+    // 🎄 Nhạc nền Noel: chỉ nạp chunk khi ngày VN trong mùa XM_SEASON (11-14..12-31, khớp pet-worker/src/shop.js, scripts/check-xm-nhac.mjs kiểm)
     // không import xm-time.js ở đây vì kéo shop.js vào JS tải ngay. QA local ?xmnow=YYYY-MM-DD. Chunk tự kiểm lại bằng xmSeason().
     { if (XM_ON) boot.after(() => import('./season/xm-nhac.js').then(({ startNoelMusic }) => startNoelMusic({ busy: inGame, jukebox: () => lofi.playing })).catch((e) => console.warn('[xm-nhac]', e)), 3000); }
- // Boss Gym khổng lồ thấy từ view tổng quan: chỉ ngày Boss thức (thứ Ba / thứ Sáu giờ VN; QA local ?gymday=) mới nạp chunk lười gym/bossLook.js; chunk tự kiểm lại bằng lịch gymcore.
+    // Boss Gym khổng lồ thấy từ view tổng quan: chỉ ngày Boss thức (thứ Ba / thứ Sáu giờ VN; QA local ?gymday=) mới nạp chunk lười gym/bossLook.js; chunk tự kiểm lại bằng lịch gymcore.
     { const q = /^(localhost|127\.)/.test(location.hostname) && new URLSearchParams(location.search).get('gymday'), t = q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? Date.parse(`${q}T12:00:00+07:00`) : Date.now(), w = new Date(t + 7 * 3600e3).getUTCDay();
       if (w === 2 || w === 5) boot.after(() => import('./gym/bossLook.js').then((L) => L.mountFar({ scene, nav, yoga: rooms.yoga, actionHits, goGym: () => $('#meGym').onclick?.() })).catch((e) => console.warn('[boss]', e)), 3000); } // dòng chạy chữ Boss tuần khi vào app (chunk lười, 0 Convex; client mục Boss chung)
     $('#mePets').onclick = () => { if (busyInGame()) return; if (garden?.hasPet()) { garden.open(); return; } /* đã có pet: chỉ bay camera tới chuồng của mình, không kéo nhân vật đi */ me.autoTarget = { x: layout.garden.x1 + 1.6, z: layout.garden.doorZ, rot: -Math.PI / 2 }; if (gardenFailed) { gardenFailed = false; gardenLoading = null; } loadGarden().then((g) => g?.open()); };
@@ -4277,13 +4278,13 @@ if (session) {
       const gate = () => { farmGateLoad(); const off = !farmOpen(); $('#zFarm').hidden = off; if ($('#meFarm')) $('#meFarm').hidden = off; if (!off) mountFarmNote(); }; gate(); // trước giờ mở: ẩn 🌾 với người ngoài danh sách thử, tới giờ tự hiện
       setInterval(() => { mark(); gate();
         const f = farm?.data, n = f?.plot?.plot; $('#zFarm').title = `Tự đi tới Nông Trại · 12 ruộng · ${n ? `bạn có ruộng ${n}` : 'nhận ruộng miễn phí'}`; }, 500); }
- // 🌾 Thông báo cho chủ ruộng (ui-v2/24): toast góc phải + chấm đỏ trên nút 🌾 Nông Trại; chunk nhỏ src/farm/notify.js, đọc hộp thư /farm/me (không relay).
+    // 🌾 Thông báo cho chủ ruộng (ui-v2/24): toast góc phải + chấm đỏ trên nút 🌾 Nông Trại; chunk nhỏ src/farm/notify.js, đọc hộp thư /farm/me (không relay).
     function mountFarmNote() { if (mountFarmNote.on || !(session.client || /[?&]petdev=/.test(location.search))) return; mountFarmNote.on = true; /* gọi từ gate() của hàng nút khu khi Nông Trại đã mở cho mình */ boot.after(() => import('./farm/notify.js').then(({ mountFarmNotify }) => {
       farmNote = mountFarmNotify({ session, email: session.me.name, button: () => $('#zFarm'), inFarm: () => !!farm?.inside, idleMs: () => performance.now() - lastInput,
         goMine: () => { if (busyInGame()) return; loadFarm().then((f) => f?.lookMine()); } });
     }).catch((e) => console.warn('[farm-note]', e)), 8000); }
     $('#mePool').onclick = () => { if (busyInGame()) return; me.autoTarget = { x: rooms.poolEntry.x, z: rooms.poolEntry.z, rot: 0 }; focusOn(rooms.pool.center, 1.8, true); };
- // Admin: ⚙️ Cài đặt (quà Công Đức cả đội), chunk lười src/admin-settings.js. Máy chủ tự kiểm quyền.
+    // Admin: ⚙️ Cài đặt (quà Công Đức cả đội), chunk lười src/admin-settings.js. Máy chủ tự kiểm quyền.
     if (session.me.isAdmin && $('#meAdmin')) { $('#meAdmin').hidden = false; $('#meAdmin').onclick = () => import('./admin-settings.js').then((m) => m.openAdminSettings(session)).catch((e) => alert(`Không mở được cài đặt: ${e?.message || e}`)); }
     // Admin: bảng yêu cầu đặt lại mật khẩu đang chờ (realtime), duyệt một chạm.
     if (session.me.isAdmin) {
@@ -4306,7 +4307,9 @@ if (session) {
         const kept = new Map([...panel.querySelectorAll('[data-dept-of]')].filter((el) => el.dataset.deptOf !== forget).map((el) => [el.dataset.deptOf, el.value]));
         const pending = signups.filter((r) => !r.recent), fresh = signups.filter((r) => r.recent && !seen.has(seenKey(r)));
         panel.hidden = !resets.length && !pending.length && !fresh.length;
-        panel.innerHTML = (resets.length ? `<div><b>🔑 Yêu cầu đổi mật khẩu</b> <span class="muted">(họ đã nhập mật khẩu mới, bạn chỉ cần duyệt)</span></div>` + resets.map((r) => `<div class="row"><b>${esc(r.name)}</b><span class="muted">${hhmm(r.at)}</span><button data-approve="${esc(r.name)}">Duyệt</button></div>`).join('') : '')
+        // (30/11): ai biết email cũng gửi được yêu cầu kèm mật khẩu của họ -> nhắc cố định cạnh nút Duyệt; n ≥ 2 (nhiều yêu
+        // cầu cho cùng email trong 30 phút, yêu cầu sau thay mật khẩu) -> cảnh báo đỏ, gọi xác nhận trước khi duyệt.
+        panel.innerHTML = (resets.length ? `<div><b>🔑 Yêu cầu đổi mật khẩu</b> <span class="muted">(họ đã nhập mật khẩu mới, bạn chỉ cần duyệt)</span></div><div class="muted reset-note">⚠️ Chỉ duyệt khi người đó vừa nhắn trực tiếp cho anh</div>` + resets.map((r) => `<div class="row"><b>${esc(r.name)}</b><span class="muted">${hhmm(r.at)}</span><button data-approve="${esc(r.name)}" data-approve-n="${Number(r.n) || 1}">Duyệt</button></div>${(r.n ?? 1) >= 2 ? `<div class="reset-warn">Có ${Number(r.n)} yêu cầu cho email này trong 30 phút, gọi xác nhận trực tiếp trước khi duyệt</div>` : ''}`).join('') : '')
           + (pending.length ? `<div><b>⏳ Đăng ký chờ duyệt</b> <span class="muted">(đã xác nhận email)</span></div>` + pending.map((r) => `<div class="row signup">${who(r)}${deptSelect(r)}<button data-signup-ok="${esc(r.name)}">Duyệt</button><button class="no" data-signup-no="${esc(r.name)}">Từ chối</button></div>`).join('') : '')
           + (fresh.length ? `<div><b>👋 Người mới tự đăng ký</b> <span class="muted">(3 ngày gần đây; đổi bộ phận / xoá nếu đăng ký nhầm)</span></div>` + fresh.map((r) => `<div class="row signup">${who(r)}<span class="muted">${ddmm(r.at)}</span>${deptSelect(r)}<button class="no" data-remove-new="${esc(r.name)}" title="Xoá tài khoản">🗑</button><button class="seen" data-seen="${esc(seenKey(r))}" title="Đã xem, ẩn khỏi bảng">✓</button></div>`).join('') : '');
         for (const el of panel.querySelectorAll('[data-dept-of]')) if (kept.has(el.dataset.deptOf)) el.value = kept.get(el.dataset.deptOf);
@@ -4322,7 +4325,7 @@ if (session) {
       });
       panel.addEventListener('click', (e) => {
         const b = e.target.closest('[data-approve]');
-        if (b) return adminResetPassword(b.dataset.approve);
+        if (b) return adminResetPassword(b.dataset.approve, Number(b.dataset.approveN) || 1);
         const ok = e.target.closest('[data-signup-ok]');
         if (ok) { const n = ok.dataset.signupOk; return run(n, ok, () => adminApproveSignup(n, panel.querySelector(`[data-dept-of="${CSS.escape(n)}"]`)?.value ?? '')); }
         const no = e.target.closest('[data-signup-no], [data-remove-new]');
@@ -4384,8 +4387,8 @@ if (session) {
     if (SNAKE_CLOSED) { const sb = $('#meArcade'); sb.disabled = true; sb.textContent = '🐍 Rắn · 🚧 Đang bảo trì'; sb.title = 'Rắn Công Sở đang bảo trì, sắp có bản mượt hơn'; }
     $('#meSplendor').onclick = () => walkTo(rooms.splendor, 2.2, 1.6);
     $('#meFind').onclick = () => focusOn(me.ch.root.position, 2.2);
- // 🚪 Cánh cửa thần kỳ = Phòng thay đồ #/thay-do (chủ sản phẩm 29–30/10, src/door.js + src/thay-do.js nạp lười, ở lại suốt): trang gộp 👤 Nhân vật (Tuỳ chỉnh cũ) + 🎄 Cửa hàng Noel (chỉ trong mùa) + 🎒 Kho đồ (chỉ khi máy có cờ hw-owned: đồ Halloween / Noel đã mua).
- // Chỉ vào qua cánh cửa (hoặc F5 ở #/thay-do); nút 👤 Nhân vật trên thanh dưới đã gỡ, nút 🛒 cũ đã bỏ.
+    // 🚪 Cánh cửa thần kỳ = Phòng thay đồ #/thay-do (chủ sản phẩm 29–30/10, src/door.js + src/thay-do.js nạp lười, ở lại suốt): trang gộp 👤 Nhân vật (Tuỳ chỉnh cũ) + 🎄 Cửa hàng Noel (chỉ trong mùa) + 🎒 Kho đồ (chỉ khi máy có cờ hw-owned: đồ Halloween / Noel đã mua).
+    // Chỉ vào qua cánh cửa (hoặc F5 ở #/thay-do); nút 👤 Nhân vật trên thanh dưới đã gỡ, nút 🛒 cũ đã bỏ.
     { const hasKho = String(me.avatar?.hat || '').startsWith('hw-') || String(me.avatar?.outfit || '').startsWith('xm-') || (() => { try { return localStorage.getItem('hw-owned'); } catch { return null; } })(); // đang đội mũ Halloween / mặc đồ Noel, hoặc cờ do kho / cửa hàng ghi khi tải kho có đồ
       const withPet = (a) => (me.avatar?.pet ? { ...a, pet: me.avatar.pet } : a); // 🦇 giữ avatar.pet (Píp) khi đổi đồ
       const petStore = async () => (petSum.store ||= (await import('./pet/store.js')).createStore(session));
@@ -4598,7 +4601,7 @@ if (session) {
         position = rp ?? { x: 0, z: 0, rot: 0, atSeat: true, sit: false, updatedAt: Date.now() };
       }
       // Đang ở trang Splendor riêng (có ghế trong splendor:label, không còn trong relay / vị trí Convex đã cũ): vẽ ngồi đúng ghế Splendor.
- // 0 tin relay / 0 đọc Convex mới: splendor:label mọi máy đã theo dõi sẵn (7.15).
+      // 0 tin relay / 0 đọc Convex mới: splendor:label mọi máy đã theo dõi sẵn (7.15).
       if (u.name !== session.me.name && !(viaRelay && relay.people.has(u.name))) {
         const away = splAway.get(u.name);
         if (away && (viaRelay || !position || position.atSeat || Date.now() - (position.updatedAt ?? 0) > OFFLINE_AFTER)) position = { x: away.x, z: away.z, rot: away.rot, atSeat: false, sit: true, sitH: 0.58, updatedAt: Date.now() };
@@ -4738,16 +4741,16 @@ function loadDen() {
       busy: () => inGame() || !!garden?.modal || document.body.classList.contains('route-on') || document.body.classList.contains('pc-open'), walkTo: denWalkTo, musicOn: () => lofi.playing, members: () => members,
       // quỳ lắc xăm (khu-den 15.2): chỗ ngồi pose 'quy' sẵn có, tin vị trí 1 lần lúc quỳ + 1 lần lúc đứng (như ngồi ghế), relay / Convex không thêm gì
       kneel: (seat) => { if (!me) return false; if (!seat) { if (me.sitting?.pose === 'quy') { standUp(me); sendPosition(true); } return true; } if (seatTaken(seat)) return false; me.autoTarget = null; sitOn(me, seat); sendPosition(true); return true; },
- // bàn cờ đảo am: ngồi / đứng như ghế đá (1 tin vị trí mỗi lần, không kênh mới); màn chơi mở thì khoá đi lại (phím thuộc màn chơi)
+      // bàn cờ đảo am: ngồi / đứng như ghế đá (1 tin vị trí mỗi lần, không kênh mới); màn chơi mở thì khoá đi lại (phím thuộc màn chơi)
       sit: (seat) => { if (!me) return false; if (!seat) { if (me.sitting?.co) { standUp(me); sendPosition(true); } return true; } if (seatTaken(seat)) return false; me.autoTarget = null; sitOn(me, seat); sendPosition(true); return true; },
- // 🥣 buổi bát xướng (sound-bath): ngồi / đứng bồ đoàn nghe bát như ghế đá (seat.bat, 1 tin vị trí mỗi lần); camera zoom 0,8 s vào cô + bát
+      // 🥣 buổi bát xướng (sound-bath): ngồi / đứng bồ đoàn nghe bát như ghế đá (seat.bat, 1 tin vị trí mỗi lần); camera zoom 0,8 s vào cô + bát
       // (nửa khung `half` m), trả mức zoom cũ để viewBack về lại
       batSit: (seat) => { if (!me) return false; if (!seat) { if (me.sitting?.bat) { standUp(me); sendPosition(true); } return true; } if (seatTaken(seat)) return false; me.autoTarget = null; sitOn(me, seat); sendPosition(true); return true; },
       // (maxZoom 4 của OrbitControls nới tạm tới ≤ 8 trong buổi rồi trả lại sau khi camera về xong, để cận cảnh không bị kẹp giật)
       view: (x, z, half) => { const z0 = camera.zoom, want = Math.min(8, (camera.top - camera.bottom) / (2 * half)); clearTimeout(batZoomT); controls.maxZoom = Math.max(4, want); focusOn(new THREE.Vector3(x, 0, z), want); return z0; },
       viewBack: (z0) => { if (me) focusOn(me.ch.root.position, Math.min(4, z0 || camera.zoom), true); clearTimeout(batZoomT); batZoomT = setTimeout(() => { controls.maxZoom = 4; }, 900); },
       seatTaken, lockWalk: (on) => { walkLocked = on; keys.clear(); }, openCaro: () => openCaroLobby(),
- // bàn cờ chơi với người (co-xep-hang): tên người khác đang ngồi đúng chỗ đó (cờ ngồi / chỗ ngồi đang tới), 0 tin
+      // bàn cờ chơi với người (co-xep-hang): tên người khác đang ngồi đúng chỗ đó (cờ ngồi / chỗ ngồi đang tới), 0 tin
       seatWho: (seat) => members.find((m) => m !== me && ((m.sitting && Math.hypot(m.sitting.x - seat.x, m.sitting.z - seat.z) < SEAT_EPS) || (m.remote?.chair && Math.hypot(m.remote.x - seat.x, m.remote.z - seat.z) < SEAT_EPS)))?.def.name || null });
     if (/^(localhost|127\.)/.test(location.hostname)) window.__den = den; // QA local
   }).catch((e) => { denLoad = null; denFailAt = Date.now(); console.warn('[den]', e); });

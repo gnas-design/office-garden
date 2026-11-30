@@ -33,7 +33,7 @@ const server = http.createServer(async (req, res) => {
       const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
       if (!process.env.PET_DEV_SECRET || !local) { res.writeHead(404); res.end(); return; }
       const { sign } = await import('../pet-worker/src/token.js');
- // ?as=<tên> (tab local ?as=…): mỗi tên một email dev riêng để thử nhiều người (dọn phân chung đếm email khác nhau)
+      // ?as=<tên> (tab local ?as=…): mỗi tên một email dev riêng để thử nhiều người (dọn phân chung đếm email khác nhau)
       const as = (url.searchParams.get('as') || '').trim().slice(0, 40), slug = as.normalize('NFD').replace(/[^\w]/g, '').toLowerCase();
       const iat = Math.floor(Date.now() / 1000), email = (slug ? `${slug}@example.vn` : process.env.PET_DEV_EMAIL || 'admin@example.vn').toLowerCase();
       const token = await sign('v1.', { e: email, n: as || process.env.PET_DEV_NAME || 'SangLN', m: 1, a: 0, aud: 'pet-dev', iat, exp: iat + 12 * 3600 }, process.env.PET_DEV_SECRET);

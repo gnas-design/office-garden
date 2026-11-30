@@ -72,7 +72,7 @@ export function mountBoss({ scene, nav, seats, seatHits, actionHits, rooms, ctx,
   zz.g.font = '900 64px Inter, system-ui, sans-serif'; zz.g.fillStyle = '#2563eb'; zz.g.fillText('z', 10, 86); zz.g.font = '900 48px Inter, system-ui, sans-serif'; zz.g.fillText('z', 52, 56); zz.g.font = '900 34px Inter, system-ui, sans-serif'; zz.g.fillText('z', 90, 30); zz.t.needsUpdate = true;
   zzS.scale.set(0.6, 0.45, 1); root.add(zzS);
   nav.block(bx - 0.5, bx + 0.5, bz - 0.5, bz + 0.5);
- // Hình Đại ca khổng lồ + dải cảnh báo trong Gym: chunk lười riêng bossLook.js, chỉ hiển thị.
+  // Hình Đại ca khổng lồ + dải cảnh báo trong Gym: chunk lười riêng bossLook.js, chỉ hiển thị.
   let look = null; import('./bossLook.js').then((L) => { look = L.mountLook({ root, bx, bz, nav, hide: old, boardS, zzS, onGo: () => onBag() }); faceK = boardK = ''; paint(); }, (e) => console.warn('[gym] bossLook', e));
   // Chỗ đứng đấm hai bên bao (mặt hướng vào bao) + vùng bấm; bấm thân bao: đang thức thì tới chỗ trống, gục thì mở bảng đóng góp.
   const mine = [];
@@ -184,7 +184,7 @@ export function mountBoss({ scene, nav, seats, seatHits, actionHits, rooms, ctx,
     t.needsUpdate = true;
   }
 
- // ---- Bảng đóng góp: DOM, tên bằng textContent ----
+  // ---- Bảng đóng góp: DOM, tên bằng textContent ----
   function openBoard() {
     closeBoard(); const list = data?.list || [], total = list.reduce((a, x) => a + x.n, 0) || 1, dead = state() === 'dead', myName = s()?.me?.name;
     const b = el('div', 'bboard'); b.setAttribute('role', 'dialog');
@@ -251,7 +251,7 @@ export function mountBoss({ scene, nav, seats, seatHits, actionHits, rooms, ctx,
     return `Góp ${n} cú cho Boss chung · đang gửi…`;
   }
 
- // ---- Nhảy Audition: chunk lười bossFx.js (Boss trúng đòn / cười khẩy / ngửa ra sau, người khác nhảy theo act boss:*) ----
+  // ---- Nhảy Audition: chunk lười bossFx.js (Boss trúng đòn / cười khẩy / ngửa ra sau, người khác nhảy theo act boss:*) ----
   let fx = null, fxP = null;
   const loadFx = () => (fxP ||= import('./bossFx.js').then((x) => { fx = x.mountFx({ look: () => look, toScr, bx, bz, wob }); }, () => { fxP = null; }));
   const onFx = (ev) => { if (fx) fx.onFx(ev.detail || {}); else loadFx(); };
@@ -288,7 +288,7 @@ export function mountBoss({ scene, nav, seats, seatHits, actionHits, rooms, ctx,
     if (mineRun) hudTick(r); else if (hudEl) { hudEl.remove(); hudEl = null; hudK = ''; }
     if (t - tagAt > 1) { tagAt = t; tags(st); }
   }
- // Cụm HUD một cột: máu chung + khúc vàng cú lượt này (chưa gửi) + dòng lượt / tuần / hạng, đặt trên 10 chấm vòng của st/box.js.
+  // Cụm HUD một cột: máu chung + khúc vàng cú lượt này (chưa gửi) + dòng lượt / tuần / hạng, đặt trên 10 chấm vòng của st/box.js.
   function hudTick(r) {
     const host = r.st?.el?.querySelector('.bdh'); if (!host) return; // khối trên thanh phím của st/bossDance.js (boxing v5 không còn dùng cho Boss chung)
     if (!hudEl || hudEl.parentElement !== host) { hudEl?.remove(); hudEl = el('div', 'bsh'); hudEl.innerHTML = '<div class="bsr"><span>😈</span><div class="bsb"><i></i><u></u></div><span class="bsn"></span></div><div class="bsl"><b></b> <span></span></div>'; host.prepend(hudEl); hudK = ''; }
